@@ -512,3 +512,45 @@ html.c2d-aberto body > :not(.c2d), html.c2d-aberto body > :not(.c2d) *{ animatio
   .c2d.c2d-com-toque .c2d-luzes{ top:46% }
   .c2d.c2d-com-toque .c2d-bandeira{ top:30% }
 }
+
+/* ═══ a corrida em 3D (vista3d.js): o que muda no painel, a troca de câmera e o carregamento ═══ */
+.c2d:not([data-vista="3d"]) [data-so="3d"], .c2d[data-vista="3d"] [data-so="2d"]{ display:none !important }
+.c3d-cam{ position:absolute; left:max(12px, env(safe-area-inset-left)); top:calc(max(12px, env(safe-area-inset-top)) + 46px); width:38px; height:38px; border-radius:10px; display:grid; place-items:center;
+  background:rgba(11,12,14,.8); border:1px solid #353941; color:#eef0f2; z-index:3; padding:0; cursor:pointer }
+.c3d-cam svg{ width:20px; height:20px; fill:currentColor }
+.c3d-cam:active{ transform:scale(.94) }
+@media (hover:hover){ .c3d-cam:hover, .c2d-pausar:hover{ border-color:#8a919b } }
+.c2d[data-torre="faixa"] .c3d-cam{ top:calc(max(12px, env(safe-area-inset-top)) + 78px) }
+.c3d-cam-nome{ position:absolute; left:50%; bottom:clamp(118px, 20vh, 168px); transform:translateX(-50%); padding:7px 14px; border-radius:6px; background:rgba(11,12,14,.8); color:#eef0f2; font-size:14px; font-weight:700; white-space:nowrap; pointer-events:none; z-index:3 }
+.c3d-cam-nome.entra{ animation:c2d-av-entra .2s cubic-bezier(.2,.8,.2,1) both }
+/* na visão do piloto com tela no volante, a velocidade e a marcha já estão no próprio volante */
+.c2d[data-vista="3d"][data-cam="piloto"][data-painel="1"]:not(.c2d-com-toque) .c2d-baixo{ left:max(12px, env(safe-area-inset-left)); transform:none; padding:7px 12px }
+.c2d[data-vista="3d"][data-cam="piloto"][data-painel="1"] :is(.c2d-rpm, .c2d-velo, .c2d-marcha){ display:none }
+.c2d[data-vista="3d"][data-cam="piloto"][data-painel="1"] .c2d-baixo:not(:has(.c2d-extra > :not([hidden]))){ display:none }
+
+.c3d-carga{ z-index:7; letter-spacing:0; color:#eef0f2; background:#0b0c0e radial-gradient(120% 90% at 50% 30%, #1a1d22, #0b0c0e 62%); padding:24px }
+.c3d-carga-in{ display:grid; justify-items:center; gap:18px; width:min(460px, 100%) }
+.c3d-traco{ width:min(300px, 62vw, 42vh); height:auto; overflow:visible }
+.c3d-traco path{ fill:none; stroke-linejoin:round; stroke-linecap:round }
+.c3d-traco .f{ stroke:#2a2e35; stroke-width:7 }
+.c3d-traco .r{ stroke:#e10600; stroke-width:3.4; stroke-dasharray:100; stroke-dashoffset:100; transition:stroke-dashoffset .35s ease-out }
+.c3d-carga-tx{ display:grid; gap:7px; justify-items:center; text-align:center; width:100% }
+.c3d-carga-tx small{ font-size:13px; font-weight:600; color:#a8aeb7 }
+.c3d-carga-tx b{ font-size:clamp(24px, 5.4vw, 38px); line-height:1.02; font-weight:800; font-variation-settings:'wdth' 74; text-transform:uppercase; text-wrap:balance }
+.c3d-passo{ font-size:14px; font-weight:600; color:#d4d8dd; min-height:20px; margin-top:4px }
+.c3d-barra{ display:block; width:100%; height:4px; border-radius:2px; background:#24282e; overflow:hidden }
+.c3d-barra i{ display:block; height:100%; background:#e10600; transform:scaleX(0); transform-origin:0 50%; transition:transform .35s ease-out }
+.c3d-carga-tx p{ margin:4px 0 0; font-size:12.5px; font-weight:500; line-height:1.4; color:#8a919b; max-width:40ch }
+@media (max-height:460px){ .c3d-carga-in{ grid-template-columns:auto 1fr; align-items:center; width:min(620px, 100%) } .c3d-carga-tx{ justify-items:start; text-align:left } .c3d-traco{ width:min(220px, 32vw) } }
+@media (prefers-reduced-motion: reduce){ .c3d-traco .r, .c3d-barra i{ transition:none } .c3d-cam-nome.entra{ animation:none } }
+@media (max-width: 560px), (max-height: 520px){
+  .c2d.c2d-com-toque .c3d-cam{ top:calc(var(--m-ms) + var(--m-fx) + 37px); left:var(--m-me); width:32px; height:32px; border-radius:8px; background:rgba(11,12,14,.62); border-color:rgba(255,255,255,.14) }
+  .c2d.c2d-com-toque .c3d-cam svg{ width:17px; height:17px }
+  .c2d.c2d-com-toque .c3d-cam-nome{ bottom:auto; top:38%; font-size:13px }
+}
+/* celular deitado: a torre ocupa a esquerda, então o botão da câmera fica ao lado do mapa */
+@media (max-height: 520px) and (min-width: 561px){
+  .c2d.c2d-com-toque .c3d-cam{ top:calc(var(--m-ms) + var(--m-fx)); left:auto; right:calc(var(--m-md) + var(--m-mapa) + 8px) }
+}
+/* o volume no menu de pausa: a barra inteira, não só a bolinha */
+.c2d .c2d-som input[type="range"]{flex:0 1 170px; width:170px; height:24px; accent-color:var(--av-red, #e10600)}

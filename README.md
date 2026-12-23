@@ -1050,6 +1050,28 @@ Se preferir servir por HTTP (para testar o comportamento de PWA, por exemplo):
 npx serve .
 ```
 
+## A corrida na pista, em 3D ou vista de cima
+
+Antes de cada sessão o jogo pergunta como você quer correr: **em 3D**, na pista
+2D vista de cima, ou na simulação clássica. As três usam o mesmo campeonato, o
+mesmo grid e o mesmo regulamento, e o resultado volta para a carreira.
+
+- **Piloto**: você dirige com a câmera atrás do carro, na visão do piloto (com o
+  volante da época e o painel ligado), na câmera T, no bico, na roda dianteira ou
+  nas câmeras de TV. A tecla C troca de câmera e V olha para trás.
+- **Chefe de equipe e proprietário**: a corrida ao vivo ganha os botões Mapa, 2D e
+  3D. Em 3D há torres de TV em volta da pista, helicóptero, câmeras a bordo de
+  qualquer carro e a transmissão automática, com a estratégia ao lado.
+- São 183 modelos de carro, cada um com as medidas e as formas do seu ano, vestidos
+  com as cores e os patrocinadores da equipe naquela temporada, e mais de 250
+  pistas com o céu, a hora do dia e o cenário do lugar.
+- Precisa de WebGL 2. A qualidade se ajusta ao aparelho e pode ser escolhida em
+  Ajustes; se a placa de vídeo não aguentar, a corrida continua em 2D do mesmo ponto.
+
+Como o motor funciona, como empacotar e como testar está em
+`ferramentas/corrida3d/NOTAS.md`; a origem de cada céu, material e árvore, em
+`assets/corrida3d/CREDITOS.md`.
+
 ## Multiplayer (em construção)
 
 A pasta `multiplayer/` tem o servidor das partidas com amigos: um Worker da Cloudflare e

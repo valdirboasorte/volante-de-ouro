@@ -1,0 +1,78 @@
+/* Corrida em 3D: a ponte com as telas (assets/corrida2d/vista3d.js), o motor empacotado e as mídias
+   (assets/corrida3d), a escolha de como correr e os textos nas quatro línguas.
+   O desenho precisa de placa de vídeo e fica fora daqui: ver ferramentas/corrida3d/NOTAS.md.
+   Uso: node testes/corrida3d.js   Não modifica arquivos nem saves. */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), { createHash } = require('crypto');
+const { carregar2D } = require('./corrida2d');
+const RAIZ = path.join(__dirname, '..'), P3 = path.join(RAIZ, 'assets', 'corrida3d'), ler = (...p) => fs.readFileSync(path.join(RAIZ, ...p), 'utf8');
+let n = 0, falhas = 0;
+const ok = (c, t, d) => { n++; if(!c) falhas++; console.log((c ? '  ✓ ' : '  ✗ ') + t + (c || d === undefined ? '' : '\n      ' + JSON.stringify(d).slice(0, 700))); };
+const nomes = l => l.map(f => f.replace(/\.[a-z0-9]+$/, ''));
+
+console.log('\nO motor');
+/* o git pode trocar o fim de linha ao baixar no Windows: a conta é feita sempre com \\n */
+const motor = fs.readFileSync(path.join(P3, 'motor3d.js')), ponte = ler('assets', 'corrida2d', 'vista3d.js');
+const digital = createHash('sha256').update(motor.toString('latin1').replace(/\r\n/g, '\n'), 'latin1').digest('hex').slice(0, 10), escrita = (ponte.match(/const MOTOR = '([0-9a-f]+)'/) || [])[1];
+ok(digital === escrita, 'o endereço do motor leva a impressão digital do arquivo (' + digital + ')', { digital, escrita });
+ok(motor.length < 1700 * 1024, 'o motor vai minificado para o jogo: ' + Math.round(motor.length / 1024) + ' KB');
+const J = carregar2D({ seed: 7 });
+let erro = null; try { vm.runInContext(motor.toString('utf8'), J.ctx, { filename: 'motor3d.js' }); } catch(e){ erro = e.message; }
+ok(!erro && J.run('typeof C3D') === 'object', 'o motor abre e aparece em window.C3D', erro);
+if(J.run('typeof C2D.Vista3') === 'undefined') vm.runInContext(ponte, J.ctx, { filename: 'vista3d.js' });
+const js = codigo => JSON.parse(J.run('JSON.stringify(' + codigo + ')'));
+const V = js('({ cams: C2D.Vista3.CAMERAS, pilotar: C2D.Vista3.PILOTAR, assistir: C2D.Vista3.ASSISTIR, quali: C2D.Vista3.QUALIDADES, motor: C3D.CAMERAS.map(c => c[0]), qm: Object.keys(C3D.QUALI) })');
+const ids = V.cams.map(c => c[0]);
+ok(V.motor.every(c => ids.includes(c)) && ids.every(c => c === 'auto' || V.motor.includes(c)), 'as câmeras do menu são as do motor', V);
+ok(['tras', 'piloto', 'camt', 'bico', 'tv'].every(c => V.pilotar.includes(c)) && V.pilotar.concat(V.assistir).every(c => ids.includes(c)), 'para pilotar: atrás do carro, visão do piloto, câmera T, bico e TV');
+ok(V.quali.every(([q]) => q === 'auto' || V.qm.includes(q)), 'cada qualidade do menu existe no motor');
+ok(js('["ultra","alta","media","baixa"].map(q => C2D.Vista3.menor(q))').join() === 'alta,media,baixa,', 'sem memória de vídeo, a qualidade desce um degrau por vez');
+
+console.log('\nAs mídias');
+const lista = d => fs.readdirSync(path.join(P3, d)), cred = ler('assets', 'corrida3d', 'CREDITOS.md'), fonte = ler('ferramentas', 'corrida3d', 'src', 'ambientes.js');
+const ceus = nomes(lista('ceu')), usados = [...new Set([...fonte.matchAll(/ceu: '([a-z0-9]+)'/g)].map(m => m[1]))];
+ok(usados.length > 5 && usados.every(c => ceus.includes(c)) && ceus.every(c => usados.includes(c)), ceus.length + ' céus, todos usados e nenhum faltando', { ceus, usados });
+const chao = JSON.parse(ler('assets', 'corrida3d', 'tex', 'chao.json')), tex = lista('tex'), camadas = tex.filter(f => /^c\d+\.webp$/.test(f)).length;
+ok(camadas >= 10 && tex.filter(f => /^n\d+\.avif$/.test(f)).length === camadas && chao, camadas + ' materiais de chão com cor e relevo');
+const arv = JSON.parse(ler('assets', 'corrida3d', 'arvores', 'arvores.json')), arq = lista('arvores');
+ok(arq.length > 8 && Object.keys(arv).length, 'as árvores têm folha e medida');
+ok(['3d', '2d', 'mapa', 'classica'].every(c => lista('capas').includes(c + '.webp')), 'as quatro capas da tela de escolha existem');
+const semCredito = ceus.filter(c => !cred.includes('`' + c + '`')).concat(nomes(arq).filter(a => !['arvores'].includes(a)).map(a => a.replace(/[-_.].*$/, '')).filter(a => !cred.includes('`' + a + '`')));
+ok(!semCredito.length && /CC0/.test(cred) && /The MIT License/.test(cred), 'toda foto e todo modelo tem a fonte escrita em CREDITOS.md', semCredito);
+let peso = 0; const pesar = d => fs.readdirSync(d, { withFileTypes: true }).forEach(f => f.isDirectory() ? pesar(path.join(d, f.name)) : (peso += fs.statSync(path.join(d, f.name)).size)); pesar(P3);
+ok(peso < 26 * 1048576, 'a pasta toda pesa ' + (peso / 1048576).toFixed(1) + ' MB e só é baixada por quem abre o 3D');
+
+console.log('\nAs pistas');
+/* montar o relevo leva cerca de um segundo por pista: uma amostra de cada tipo (rua, oval, kart, autódromo) */
+const pistas = js(`(() => { const r = { n: 0, ruim: [], amb: {} }, conta = {};
+  for(const id of Object.keys(TRACKS)){ const oval = TRACKS[id].type === 'oval', kart = /^(kt_|kb_|kr_)/.test(id), tipo = kart ? 'kart' : TRACKS[id].type; if(!C2D.Pista.suporta(id, 2010)) continue;
+    conta[tipo] = (conta[tipo] || 0) + 1; if(conta[tipo] % (kart ? 60 : oval ? 14 : 13) !== 1) continue;
+    const P = C2D.Pista.criar(id, 2010, { sk: oval ? 'indy' : 'f1', nivel: kart ? 4 : 0 }); r.n++;
+    try { const t = C2D.Temas.de(P), T = new C3D.Terreno(P, t), am = C3D.ambienteDe(P, t, {}); r.amb[am.nome] = (r.amb[am.nome] || 0) + 1; let g = 0, q = 0; for(let i = 0; i < T.N; i++){ const j = (i + 1) % T.N; if(!isFinite(T.z[i]) || !isFinite(T.b[i])){ q = 1; break; } g = Math.max(g, Math.abs(T.z[j] - T.z[i]) / T.ds); }
+      if(q || g > .22 || !am.ceu) r.ruim.push([id, q ? 'número quebrado' : 'rampa de ' + Math.round(g * 100) + ' %']); } catch(e){ r.ruim.push([id, e.message]); } }
+  return r; })()`);
+ok(pistas.n > 18 && !pistas.ruim.length, pistas.n + ' pistas da amostra ganham relevo, céu e hora do dia, sem rampa impossível', pistas.ruim.slice(0, 8));
+ok(Object.keys(pistas.amb).length >= 4, 'os lugares não são todos iguais: ' + Object.entries(pistas.amb).map(([k, v]) => k + ' ' + v).join(', '));
+
+console.log('\nA escolha de como correr');
+const G = require('./base').carregar({ seed: 3, silencioso: true }); vm.runInContext(ler('assets', 'corrida2d.js'), G.ctx, { filename: 'corrida2d.js' });
+const E = JSON.parse(G.run(`JSON.stringify((() => { const C = Corrida2D, r = {}; let html = ''; const m = UI.modal, f = UI.close; UI.modal = h => { html = h; }; UI.close = () => {}; S = { opts: {} }; Game.save = () => {}; document.getElementById = () => null;
+  const vai = () => C.escolher('corrida', { trkId: 'br_int', ano: 2024, nome: 'Teste' }, () => { r.foi = 'classica'; }, () => { r.foi = C.em3d ? '3d' : '2d'; });
+  C.disponivel = () => true; C.tem3d = () => true; vai(); r.html = html; r.idas = ['3d', '2d', 'classica'].map(k => { r.foi = ''; vai(); C._escolha(k); return r.foi; });
+  C.tem3d = () => false; vai(); r.sem = html; UI.modal = m; UI.close = f; return r; })())`));
+ok(['3d', '2d', 'classica'].every(k => E.html.includes("_escolha('" + k + "')")) && E.html.indexOf("'3d'") < E.html.indexOf("'2d'"), 'a tela oferece 3D, 2D e a simulação clássica');
+ok(E.idas.join() === '3d,2d,classica', 'cada cartão abre o que promete', E.idas);
+ok(/<button type="button" disabled[^>]*_escolha\('3d'\)/.test(E.sem) && !/disabled[^>]*_escolha\('2d'\)/.test(E.sem), 'sem WebGL 2 o cartão do 3D fica desligado e o 2D continua');
+
+console.log('\nA página e os textos');
+const pag = ler('index.html'), v1 = (ler('assets', 'corrida2d.js').match(/const V = '([^']+)'/) || [])[1], v2 = (pag.match(/corrida2d\.js\?v=([^"]+)"/) || [])[1];
+ok(v1 && v1 === v2, 'a versão dos módulos é a mesma da página (' + v1 + ')', { v1, v2 });
+ok(pag.indexOf('i18n/corrida3d.js') > 0 && pag.indexOf('i18n/corrida3d.js') < pag.indexOf('i18n/runtime.js') && !/motor3d\.js/.test(pag), 'os textos carregam com a página; o motor não');
+const cat = ler('assets', 'i18n', 'corrida3d.js'), linhas = vm.runInNewContext(cat.slice(cat.indexOf('const rows = [') + 13, cat.indexOf('];') + 1));
+ok(linhas.length > 40 && linhas.every(l => l.length === 4 && l.every(t => t && t.trim())), linhas.length + ' textos em português, inglês, espanhol e japonês');
+const telas = V.cams.concat(V.quali).map(c => c[1]).concat([...ponte.slice(ponte.indexOf('const PASSOS'), ponte.indexOf('function tracado')).matchAll(/: '([^']+)'/g)].map(m => m[1]));
+const falta = []; for(const t of telas.concat(linhas.map(l => l[0]))) for(const l of ['en', 'es', 'ja']) if(G.ctx.VDO_I18N.audit(t, l).text === t && !/^(Ultra|3D|2D)$/.test(t) && !(l === 'es' && /^(Helicóptero|Automática|Alta)$/.test(t))) falta.push(l + ': ' + t); /* três palavras são iguais em espanhol */
+ok(!falta.length, 'nenhum texto do 3D fica em português nas outras línguas', falta);
+
+console.log(falhas ? `\n${falhas} de ${n} falharam` : `\n${n} verificações, tudo certo`);
+process.exit(falhas ? 1 : 0);

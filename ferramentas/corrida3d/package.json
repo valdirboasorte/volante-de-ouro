@@ -1,0 +1,22 @@
+{
+  "name": "corrida3d",
+  "private": true,
+  "type": "module",
+  "description": "A corrida em 3D do Volante de Ouro: fonte do motor (three.js) e o empacotador",
+  "scripts": {
+    "build": "node construir.mjs",
+    "observar": "node construir.mjs --observar"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "esbuild": "^0.28.2",
+    "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

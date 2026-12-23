@@ -71,6 +71,7 @@ const testes = [
   ['corrida interativa 2D: IA e campeonato', 'corrida2d-corrida.js'],
   ['corrida interativa 2D: direção de prova e punições', 'punicoes2d.js'],
   ['chefe de equipe na pista 2D', 'corrida-viva.js'],
+  ['corrida em 3D: motor, mídias, escolha e textos', 'corrida3d.js'],
   ['logos da época e sons gravados', 'logos-sons.js'],
   ['piloto machucado', 'lesao.js'],
   ['proposta é o campeonato corrido', 'oferta.js'],

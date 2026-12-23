@@ -3,8 +3,8 @@
    em 2D. Fica fora dos <script> embutidos: a versão do jogo (o hash do multiplayer) não
    muda. Para testar o protótipo: abra o jogo com ?pista2d=1 (opcional: &trk=br_int&ano=2024&sk=f1). */
 (function(){
-  const V = '20261223-viva9';
-  const MODULOS = ['nucleo', 'pista2d', 'carro2d', 'dano2d', 'ia2d', 'regras2d', 'entrada2d', 'arte2d', 'estilos2d', 'pinturas2d', 'temas2d', 'relevo2d', 'asfalto2d', 'ambiente2d', 'vida2d', 'cenario2d', 'camadas2d', 'render2d', 'sessao2d', 'marcas2d', 'boxes2d', 'punicoes2d', 'boost2d', 'assist2d', 'rede2d', 'hud2d', 'tela2d', 'carreira2d', 'assistir2d', 'chefe2d', 'som2d'];
+  const V = '20261223-tres1';
+  const MODULOS = ['nucleo', 'pista2d', 'carro2d', 'dano2d', 'ia2d', 'regras2d', 'entrada2d', 'arte2d', 'estilos2d', 'pinturas2d', 'temas2d', 'relevo2d', 'asfalto2d', 'ambiente2d', 'vida2d', 'cenario2d', 'camadas2d', 'render2d', 'sessao2d', 'marcas2d', 'boxes2d', 'punicoes2d', 'boost2d', 'assist2d', 'rede2d', 'hud2d', 'vista3d', 'tela2d', 'carreira2d', 'assistir2d', 'chefe2d', 'som2d'];
   let carregando = null;
 
   function script(src){
@@ -65,7 +65,12 @@
      com "clássica", tudo fica exatamente como antes. Multiplayer, modo rápido e as
      estradas longas ficam sempre na clássica. */
   const C = window.Corrida2D;
-  const NOMES = { perguntar: 'Perguntar', classica: 'Clássica', '2d': '2D' };
+  const NOMES = { perguntar: 'Perguntar', classica: 'Clássica', '2d': '2D', '3d': '3D' };
+  /* a corrida interativa tem dois visuais: de cima (2D) e em 3D. É a mesma corrida; esta chave
+     diz às telas qual abrir (tela2d.js e chefe2d.js leem) */
+  C.em3d = false;
+  let temGL = null;
+  C.tem3d = () => { if(temGL == null) try { const g = document.createElement('canvas').getContext('webgl2'); temGL = !!(g && (g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float'))); const e = g && g.getExtension('WEBGL_lose_context'); if(e) e.loseContext(); } catch(e){ temGL = false; } return temGL; };
   const DIST = [[.1, 'Sprint (10%)'], [.2, 'Curta (20%)'], [.35, 'Média (35%)'], [.5, 'Longa (50%)'], [1, 'Completa (100%)']];
   const NIV = [['facil', 'Fácil'], ['medio', 'Médio'], ['dificil', 'Difícil'], ['lenda', 'Lenda']];
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -83,11 +88,27 @@
     try { if(!document.createElement('canvas').getContext('2d')) return false; } catch(e){ return false; }
     try { const g = Pista.de(trkId, ano); return !!g && g.L <= 26000; } catch(e){ return false; }
   };
+  /* os cartões da escolha, com a foto de cada visual (o da carreira de piloto e o do chefe) */
+  C.cartoes = (l, fn) => `<style>
+    .c3d-esc{ display:grid; gap:10px }
+    .c3d-esc button{ display:grid; grid-template-columns:minmax(112px, 38%) 1fr; align-items:stretch; gap:0; padding:0; text-align:left; overflow:hidden; border:1px solid rgba(255,255,255,.13); border-radius:10px; background:#15181d; color:inherit; cursor:pointer; font:inherit; transition:border-color .16s ease-out, transform .16s ease-out }
+    .c3d-esc button:first-child{ grid-template-columns:1fr }
+    .c3d-esc img{ display:block; width:100%; height:100%; min-height:88px; object-fit:cover; background:#0b0d10 }
+    .c3d-esc button:first-child img{ height:clamp(120px, 24vh, 190px) }
+    .c3d-esc span{ display:grid; gap:4px; align-content:center; padding:11px 14px }
+    .c3d-esc b{ font-size:16px; font-weight:750 } .c3d-esc button:first-child b{ font-size:19px }
+    .c3d-esc small{ font-size:13px; line-height:1.42; opacity:.78 }
+    .c3d-esc button:disabled{ opacity:.5; cursor:not-allowed }
+    @media (hover:hover){ .c3d-esc button:not(:disabled):hover{ border-color:#e10600 } }
+    .c3d-esc button:not(:disabled):active{ transform:scale(.985) }
+    .c3d-esc button:focus-visible{ outline:2px solid #fff; outline-offset:2px }
+    @media (max-width:420px){ .c3d-esc button{ grid-template-columns:96px 1fr } }
+  </style><div class="c3d-esc">` + l.map(([k, n, d, nao]) => `<button type="button"${nao ? ' disabled' : ''} onclick="${fn}('${k}')"><img src="assets/corrida3d/capas/${k}.webp" alt="" width="640" height="360" decoding="async"><span><b>${n}</b><small>${nao ? 'Este aparelho não tem suporte ao 3D (WebGL 2).' : d}</small></span></button>`).join('') + '</div>';
   /* a escolha antes da sessão */
   C.escolher = (sessao, info, classica, em2d) => {
     const m = C.modo();
     if(!C.disponivel(info.trkId, info.ano) || m === 'classica') return classica();
-    if(m === '2d') return em2d();
+    if(m === '2d' || m === '3d'){ C.em3d = m === '3d'; return em2d(); }
     const aj = C.ajustes(), corrida = sessao === 'corrida';
     C._escolha = (k) => {
       const lembrar = document.getElementById('c2dLembrar');
@@ -97,27 +118,30 @@
       C._escolha = null;
       if(typeof Game !== 'undefined' && Game.save) Game.save();
       UI.close();
-      (k === '2d' ? em2d : classica)();
+      if(k !== 'classica') C.em3d = k === '3d';
+      (k === 'classica' ? classica : em2d)();
     };
     const titulo = { treino: 'Treino livre', classificacao: 'Sessão de classificação', corrida: 'Corrida' }[sessao] || 'Sessão';
     UI.modal(UI.head('Como você quer correr?', '<span>' + esc(titulo) + '</span>' + (info.nome ? ' · <span>' + esc(info.nome) + '</span>' : ''), false) +
       `<div class="mbd">
-        <button class="dil" onclick="Corrida2D._escolha('classica')"><b>Simulação clássica</b><span>A pista decide pela sua ficha e você comanda do muro, como sempre.</span></button>
-        <button class="dil" onclick="Corrida2D._escolha('2d')"><b>Corrida interativa 2D</b><span>Você pilota, visto de cima: teclado, toque ou controle. A sua ficha deixa o carro mais fácil ou mais difícil de levar no limite.</span></button>
+        ${C.cartoes([
+          ['3d', 'Corrida em 3D', 'Você pilota com a câmera atrás do carro, na visão do piloto ou nas câmeras de TV. A sua ficha deixa o carro mais fácil ou mais difícil de levar no limite.', !C.tem3d()],
+          ['2d', 'Corrida interativa 2D', 'A mesma corrida, vista de cima. Mais leve, boa para celular simples.'],
+          ['classica', 'Simulação clássica', 'A pista decide pela sua ficha e você comanda do muro, como sempre.']], 'Corrida2D._escolha')}
         <div class="c2d-esc-op" style="display:grid;gap:8px;margin-top:12px">
-          ${corrida ? `<label style="display:flex;gap:10px;align-items:center;justify-content:space-between">Distância na 2D <select id="c2dDist" style="width:auto;flex:0 0 auto">${DIST.map(([v, n]) => `<option value="${v}"${v === aj.dist ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
+          ${corrida ? `<label style="display:flex;gap:10px;align-items:center;justify-content:space-between">Distância da corrida <select id="c2dDist" style="width:auto;flex:0 0 auto">${DIST.map(([v, n]) => `<option value="${v}"${v === aj.dist ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
           <label style="display:flex;gap:10px;align-items:center;justify-content:space-between">Rivais na pista <select id="c2dIA" style="width:auto;flex:0 0 auto">${NIV.map(([v, n]) => `<option value="${v}"${v === aj.ia ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
           <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="c2dLembrar"> Usar sempre esta escolha (dá para mudar em Corrida, nos ajustes)</label>
         </div>
       </div>`);
   };
-  /* o botão dos ajustes da carreira: Perguntar → Clássica → 2D */
+  /* o botão dos ajustes da carreira: Perguntar → Clássica → 2D → 3D */
   C.trocarModo = () => {
     if(!temS()) return;
-    const ord = ['perguntar', 'classica', '2d'], m = C.modo();
+    const ord = C.tem3d() ? ['perguntar', 'classica', '2d', '3d'] : ['perguntar', 'classica', '2d'], m = C.modo();
     S.opts.modoCorrida = ord[(ord.indexOf(m) + 1) % ord.length];
     if(typeof Game !== 'undefined' && Game.save) Game.save();
-    if(typeof UI !== 'undefined'){ if(UI.render) UI.render(); if(UI.toast) UI.toast({ perguntar: 'Antes de cada sessão o jogo pergunta: clássica ou 2D.', classica: 'Todas as sessões na simulação clássica.', '2d': 'Todas as sessões na corrida interativa 2D.' }[S.opts.modoCorrida]); }
+    if(typeof UI !== 'undefined'){ if(UI.render) UI.render(); if(UI.toast) UI.toast({ perguntar: 'Antes de cada sessão o jogo pergunta: clássica, 2D ou 3D.', classica: 'Todas as sessões na simulação clássica.', '2d': 'Todas as sessões na corrida interativa 2D.', '3d': 'Todas as sessões na corrida em 3D.' }[S.opts.modoCorrida]); }
   };
 
   /* as montagens da corrida que o motor fez por último (para tirar do resumo o erro
@@ -163,10 +187,11 @@
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', instalar); else instalar();
   window.addEventListener('load', instalar);
 
-  /* entrada de teste: ?pista2d=1 abre o protótipo direto */
+  /* entrada de teste: ?pista2d=1 abre o protótipo direto (com 3d=1, em 3D) */
   try {
     const q = new URLSearchParams(location.search);
     if(q.has('pista2d')){
+      C.em3d = q.has('3d');
       const base = { trkId: q.get('trk') || 'br_int', ano: +(q.get('ano') || 2024), sk: q.get('sk') || 'f1', nivel: +(q.get('nivel') || 0), cat: q.get('cat') || null };
       const abrir = () => q.has('garagem') ? window.Corrida2D.garagem() : (q.has('rivais')
         ? window.Corrida2D.corridaTeste(Object.assign(base, { rivais: +q.get('rivais'), voltas: +(q.get('voltas') || 3), nivelRivais: q.get('ia') || null, largada: +(q.get('largada') || 0) || null }))

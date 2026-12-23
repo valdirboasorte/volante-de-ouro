@@ -11,7 +11,7 @@
     ArrowLeft: 'esq', KeyA: 'esq', ArrowRight: 'dir', KeyD: 'dir',
     ArrowUp: 'acel', KeyW: 'acel', ArrowDown: 'freio', KeyS: 'freio',
     ShiftLeft: 'boost', ShiftRight: 'boost', KeyE: 'boost', KeyQ: 'ers', KeyK: 'ers',
-    KeyP: 'pausa', Escape: 'pausa', KeyR: 'reset', KeyC: 'camera', KeyB: 'box',
+    KeyP: 'pausa', Escape: 'pausa', KeyR: 'reset', KeyC: 'camera', KeyB: 'box', KeyV: 'tras',
     Equal: 'zoomMais', NumpadAdd: 'zoomMais', Minus: 'zoomMenos', NumpadSubtract: 'zoomMenos'
   };
 
@@ -84,7 +84,7 @@
         if(lt > .04){ alvoF = Math.max(alvoF, lt); E.usouPad = true; }
         const bt = i => pad.buttons[i] && pad.buttons[i].pressed;
         const antes = E.pad || {};
-        const agora = { a: bt(0), x: bt(2), y: bt(3), st: bt(9), sel: bt(8), ers: bt(5) || bt(1) };
+        const agora = { a: bt(0), x: bt(2), y: bt(3), st: bt(9), sel: bt(8), ers: bt(5) || bt(1), tras: bt(4) || bt(11) };
         if(agora.a && !antes.a){ E.uma.boost = true; if(E.aoUma) E.aoUma('boost'); }
         if(agora.st && !antes.st){ E.uma.pausa = true; if(E.aoUma) E.aoUma('pausa'); }
         if(agora.y && !antes.y){ E.uma.reset = true; if(E.aoUma) E.aoUma('reset'); }

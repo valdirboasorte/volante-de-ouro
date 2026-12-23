@@ -181,8 +181,8 @@
     const l = document.createElement('label'); l.className = 'c2d-op-sel c2d-som';
     const marca = () => Som.ligado && Som.ambiente ? Math.round(Som.vol * 100) : 0;
     l.innerHTML = '<span>Volume do som</span> <input type="range" min="0" max="100" step="5" aria-label="Volume do som">';
-    const i = l.querySelector('input'); i.value = marca();
-    i.addEventListener('input', () => { const v = +i.value / 100; Som.definir(v > 0 ? { ligado: true, ambiente: true, vol: v } : { ligado: false }); });
+    const i = l.querySelector('input'), enche = () => i.style.setProperty('--pct', i.value + '%'); i.value = marca(); enche();
+    i.addEventListener('input', () => { enche(); const v = +i.value / 100; Som.definir(v > 0 ? { ligado: true, ambiente: true, vol: v } : { ligado: false }); });
     ops.prepend(l);
   }
   addEventListener('keydown', e => {
@@ -190,7 +190,7 @@
     const T = C2D.Tela && C2D.Tela.aberta, viva = Sons._viva; if(!T && !viva) return;
     if(/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && document.activeElement.type !== 'range') return;
     Som.definir({ ligado: !Som.ligado });
-    if(T){ const i = T.el.querySelector('.c2d-som input'); if(i) i.value = Som.ligado ? Math.round(Som.vol * 100) : 0; }
+    if(T){ const i = T.el.querySelector('.c2d-som input'); if(i){ i.value = Som.ligado ? Math.round(Som.vol * 100) : 0; i.style.setProperty('--pct', i.value + '%'); } }
   });
 
   /* ── a tela de assistir (corrida-viva.js) ── */

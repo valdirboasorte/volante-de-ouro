@@ -573,8 +573,10 @@
       if(R.scVis <= 0){ R.scS = null; return; }
       const lid = S.estado === 'lancada' ? S.carros.reduce((a, c) => !a || c.sTot > a.sTot ? c : a, null) : S.lider;
       if(ativo && lid){
-        const alvo = lid.sTot + 13 + Math.min(8, lid.v * .2);
-        R.scS = R.scS == null || Math.abs(alvo - R.scS) > 90 ? alvo : R.scS + (alvo - R.scS) * Math.min(1, d * 2.5);
+        /* acompanha o que o líder andou (senão, a 200 km/h, o safety car ficava colado no bico dele) */
+        const alvo = lid.sTot + 13 + Math.min(8, lid.v * .2), andou = R.scLid === lid ? Math.max(0, Math.min(90, lid.sTot - R.scLid0)) : 0;
+        R.scLid = lid; R.scLid0 = lid.sTot; const s0 = (R.scS || 0) + andou;
+        R.scS = R.scS == null || Math.abs(alvo - s0) > 90 ? alvo : s0 + (alvo - s0) * Math.min(1, d * 2.5);
         R.scV = lid.v;
       } else if(R.scS != null){ R.scV = Math.min(70, (R.scV || 30) + 18 * d); R.scS += R.scV * d; }
       if(R.scS == null) return;

@@ -1,6 +1,6 @@
 /* ═══ MODO PROPRIETÁRIO · assistir à corrida ═══
    Na véspera, o dono pode escolher uma das corridas do fim de semana e ver ela acontecer: a pista
-   2D (a mesma da corrida pilotada e do chefe), a torre, os carros da equipe em destaque e a
+   em 3D ou vista de cima (as mesmas da corrida pilotada e do chefe), a torre, os carros da equipe em destaque e a
    velocidade do tempo na mão. É sempre opcional: "Largar" continua resolvendo tudo na hora.
 
    Como funciona: a corrida escolhida roda no motor da corrida ao vivo (Gp) até a bandeirada, com a
@@ -54,7 +54,8 @@ Q.marcas = function(d){
 };
 Q.abrir = function(x, fim){
   const d = Dono.Div.porId(x.div), marcas = Q.marcas(d);
-  let vista = '2d'; try { if(Store.get('vdo_vista') === 'mapa') vista = 'mapa'; } catch(e){}
+  /* a vista que o dono usou por último; na primeira vez, 3D no computador e a pista 2D no celular */
+  let vista = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? '2d' : '3d'; try { const v = Store.get('vdo_vista'); if(v === 'mapa' || v === '2d' || v === '3d') vista = v; } catch(e){}
   Q.vendo = true;
   const acaba = () => { if(!Q.vendo) return; Q.vendo = false; if(fim) fim(); };
   try {
@@ -77,7 +78,7 @@ if(!U) return;
 U.assistirHTML = function(d){
   if(!Q.pode(d)) return '';
   return `<div class="dn-fds-linha dn-fds-tv"><span>Corrida na pista</span><div class="dn-bts"><button class="dn-bt" onclick="Dono.UI.a.assistir('${d.id}')">Largar e assistir</button></div>
-    <p class="dn-nota">A corrida inteira na pista 2D, na velocidade que você quiser. É opcional: em Largar, o resultado sai na hora.</p></div>`;
+    <p class="dn-nota">A corrida inteira em 3D, na pista 2D ou no mapa, na velocidade que você quiser. É opcional: em Largar, o resultado sai na hora.</p></div>`;
 };
 U.a.assistir = function(id){
   const d = Dono.Div.porId(id); if(!d || !Q.pode(d)) return;

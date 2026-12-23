@@ -19,6 +19,8 @@
 
   const tr = t => (raiz.VDO_I18N && raiz.VDO_I18N.text) ? raiz.VDO_I18N.text(t) : t;
   C2D.tr = tr;
+  /* na carreira, o carro do treino e da classificação sai com a pintura da sua equipe, como na corrida */
+  const minhaEquipe = opc => { try { return opc.gp && typeof S !== 'undefined' && S && S.team && S.team.name || ''; } catch(e){ return ''; } };
   const toqueProvavel = () => { try { return matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; } catch(e){ return false; } };
 
   function html(opc){
@@ -57,6 +59,8 @@
         </div>
       </div>
       <button class="c2d-pausar" type="button" aria-label="Pausar">II</button>
+      <button class="c3d-cam" type="button" data-so="3d" aria-label="Trocar de câmera" title="Trocar de câmera (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h9A1.5 1.5 0 0 1 15 8.5v7a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 3 15.5zM16.5 11l4-2.6v7.2l-4-2.6z"/></svg></button>
+      <div class="c3d-cam-nome" data-so="3d" aria-live="polite" hidden></div>
       <button class="c2d-voltar" type="button" hidden>Voltar à pista</button>
       ${opc.tipo === 'corrida' ? '<button class="c2d-boxbtn" type="button" data-c2d="boxbtn">Box</button>' : ''}
       <div class="c2d-toque" hidden>
@@ -97,17 +101,23 @@
             <label class="c2d-op-sel">Limites de pista <select data-o="limites"><option value="tolerante">Tolerante</option><option value="rigoroso">Rigoroso</option><option value="desligado">Desligado</option></select></label>
             <label class="c2d-op-sel">Punições (regras da época) <select data-o="punicoes"><option value="tolerante">Tolerante</option><option value="rigoroso">Rigoroso</option><option value="desligado">Desligado</option></select></label>`}
             <small class="c2d-pun-info" style="display:block;opacity:.72;font-size:12px;line-height:1.35;margin:-2px 0 6px"></small>
-            <label class="c2d-op-sel">Distância da câmera <select data-o="zoom"><option value="2.8">Colada no carro</option><option value="2.2">Bem perto</option><option value="1.6">Perto</option><option value="1.25">Média</option><option value="1">Longe</option></select></label>
+            ${opc.rede || !C2D.Vista3 || !C2D.Vista3.ok() ? '' : `<label class="c2d-op-sel">Visual da corrida <select data-o="vista"><option value="3d">3D</option><option value="2d">2D, vista de cima</option></select></label>
+            <label class="c2d-op-sel" data-so="3d">Câmera <select data-o="camera3">${C2D.Vista3.opcoes(C2D.Vista3.CAMERAS.filter(c => C2D.Vista3.PILOTAR.indexOf(c[0]) >= 0))}</select></label>
+            <label class="c2d-op-sel" data-so="3d">Qualidade do 3D <select data-o="qualidade3">${C2D.Vista3.opcoes(C2D.Vista3.QUALIDADES)}</select></label>
+            <label data-so="3d"><input type="checkbox" data-o="borrao3"> Borrão de movimento</label>
+            <label data-so="3d"><input type="checkbox" data-o="balanco3"> Câmera balança com o carro</label>`}
+            <label class="c2d-op-sel" data-so="2d">Distância da câmera <select data-o="zoom"><option value="2.8">Colada no carro</option><option value="2.2">Bem perto</option><option value="1.6">Perto</option><option value="1.25">Média</option><option value="1">Longe</option></select></label>
             ${opc.rede ? '' : '<label class="c2d-op-sel">Velocidade do jogo <select data-o="ritmo"><option value="1">100%</option><option value="0.85">85%</option><option value="0.7">70%</option></select></label>'}
             <label><input type="checkbox" data-o="abs"> Freio ABS</label>
             <label><input type="checkbox" data-o="tc"> Controle de tração</label>
             <label><input type="checkbox" data-o="estab"> Controle de estabilidade</label>
             <label><input type="checkbox" data-o="direcao"> Direção progressiva</label>
-            <label><input type="checkbox" data-o="norte"> Mapa fixo (norte para cima)</label>
+            <label data-so="2d"><input type="checkbox" data-o="norte"> Mapa fixo (norte para cima)</label>
             <label><input type="checkbox" data-o="faixa"> Toque: faixa de volante</label>
           </div>
           <button class="c2d-btn" data-m="garagem" type="button">Garagem: ver todos os carros</button>
-          <p class="c2d-ajuda">Teclado: setas ou WASD · Shift: ultrapassagem · R: voltar à pista · C: câmera · P ou Esc: pausa. Controle: alavanca, gatilhos, Start.</p>
+          <p class="c2d-ajuda" data-so="2d">Teclado: setas ou WASD · Shift: ultrapassagem · R: voltar à pista · C: câmera · P ou Esc: pausa. Controle: alavanca, gatilhos, Start.</p>
+          <p class="c2d-ajuda" data-so="3d">Teclado: setas ou WASD · Shift: ultrapassagem · C: troca de câmera · V: olhar para trás · R: voltar à pista · P ou Esc: pausa. Controle: alavanca, gatilhos, Select troca de câmera, LB olha para trás, Start.</p>
           <button class="c2d-btn c2d-btn-sair" data-m="sair" type="button">${opc.textoSair || 'Sair do treino'}</button>
         </div>
       </div>`;
@@ -230,7 +240,7 @@
     montar(T){
       const { el, opc, p } = T;
       const assist = { abs: p.abs, tc: p.tc, estab: p.estab, direcao: p.direcao, freioAuto: p.freioAuto };
-      const carros = (opc.carros || [{ id: 'ME', me: true, nome: opc.nome || 'Você', cor: opc.cor }]).map(o => o.me ? Object.assign({}, o, { assist, danoMult: p.danosRed ? .3 : 1, boxAuto: !!p.boxAuto }) : o);
+      const carros = (opc.carros || [{ id: 'ME', me: true, nome: opc.nome || 'Você', cor: opc.cor }]).map(o => o.me ? Object.assign({ eq: minhaEquipe(opc) }, o, { assist, danoMult: p.danosRed ? .3 : 1, boxAuto: !!p.boxAuto }) : o);
       /* no multiplayer (rede2d.js) a sessão é a da rede: os outros carros são fantoches e o relógio é o da sala */
       const S = T.S = opc.rede ? opc.rede.sessao(carros) : C2D.Sessao.criar({ trkId: opc.trkId, ano: opc.ano, sk: opc.sk, nivel: opc.nivel, cat: opc.cat, tipo: opc.tipo, semente: opc.semente || 7,
         voltas: opc.voltas, w: opc.w || 0, carros, boxes: opc.boxes, clima: opc.clima, limites: p.limites, punicoes: p.punicoes });
@@ -242,9 +252,98 @@
       C2D.Hud.numeros(S.carros);
       T.abrev = new Map(S.carros.map(c => [c, H.torre.nome === 'sobrenome' ? C2D.Hud.sobrenome(c.nome || c.id) : C2D.Tela.abreviar(c.nome || c.id)]));
       T.linhasTorre = [];
-      T.R = C2D.Render.criar($(el, '.c2d-mundo'), S.P, { camera: p.camera });
-      T.R.S = S; T.R.linha = !!p.linha; T.escala = opc.rede ? 1 : +p.ritmo || 1; T.R.zoom = +p.zoom || 1.6;
-      $(el, '.c2d-mundo').addEventListener('wheel', ev => { ev.preventDefault(); C2D.Tela.acao(T, ev.deltaY < 0 ? 'zoomMais' : 'zoomMenos'); }, { passive: false });
+      T.escala = opc.rede ? 1 : +p.ritmo || 1;
+      /* quem desenha: o 2D (render2d.js) na hora, ou o 3D (vista3d.js), que leva uns segundos para montar a pista */
+      if(C2D.Tela.quer3D(T)) return C2D.Tela.pintor3D(T).then(ok => { if(C2D.Tela.aberta !== T) return; if(!ok) C2D.Tela.pintor2D(T); C2D.Tela.ligar(T); });
+      C2D.Tela.pintor2D(T);
+      C2D.Tela.ligar(T);
+    },
+
+    /* a corrida desta tela é em 3D? (a escolha vem da porta de entrada, corrida2d.js; no multiplayer é sempre 2D) */
+    quer3D(T){
+      const o = T.opc; if(o.rede || !C2D.Vista3) return false;
+      const quer = o.tres != null ? !!o.tres : !!(raiz.Corrida2D && raiz.Corrida2D.em3d);
+      if(quer && !C2D.Vista3.ok()){ if(typeof UI !== 'undefined' && UI.toast) UI.toast('Este aparelho não abre o 3D: a corrida segue em 2D.'); return false; }
+      return quer;
+    },
+    /* um canvas novo no lugar do antigo: o mesmo não serve para os dois desenhos */
+    telaNova(T){
+      const v = $(T.el, '.c2d-mundo'), n = document.createElement('canvas'); n.className = 'c2d-mundo'; v.replaceWith(n);
+      n.addEventListener('wheel', ev => { ev.preventDefault(); C2D.Tela.acao(T, ev.deltaY < 0 ? 'zoomMais' : 'zoomMenos'); }, { passive: false });
+      return n;
+    },
+    pintor2D(T){
+      const { p, S } = T, velho = T.tres && T.R; T.tres = false; T.el.dataset.vista = '2d'; delete T.el.dataset.cam;
+      if(velho) try { velho.fim(); } catch(e){ console.warn(e); }
+      T.R = C2D.Render.criar(C2D.Tela.telaNova(T), S.P, { camera: p.camera });
+      T.R.S = S; T.R.linha = !!p.linha; T.R.zoom = +p.zoom || 1.6;
+    },
+    /* monta o 3D atrás da tela de carregamento; devolve falso se o aparelho não deu conta */
+    async pintor3D(T, qualidade){
+      const { p, S, opc, el } = T, tema = C2D.Temas && C2D.Temas.de ? C2D.Temas.de(S.P) : null;
+      let carg = T.carga; if(!carg || !carg.isConnected){ carg = T.carga = document.createElement('div'); carg.className = 'c2d-carga'; el.appendChild(carg); }
+      const co = C2D.Vista3.cortina(carg, S.P, opc.gp || (tema && tema.nome) || ''); el.dataset.vista = '3d'; T.montando = true;
+      await new Promise(ok => setTimeout(ok, 40));
+      try {
+        const R0 = {}; const R = await C2D.Vista3.criar(() => C2D.Tela.telaNova(T), S.P, S, { qualidade, sk: opc.sk, ano: opc.ano, nivel: opc.nivel, semente: opc.semente, prog: co.passo, aoCair: () => C2D.Tela.caiu3D(T, R0.R) });
+        R0.R = R; T.montando = false;
+        if(C2D.Tela.aberta !== T || R.caiu){ try { R.fim(); } catch(e){} return false; }
+        T.R = R; T.tres = true; R.linha = !!p.linha; el.dataset.painel = R.temPainel && R.temPainel(S.eu) ? '1' : ''; C2D.Tela.camera3(T, R.modo, true);
+        return true;
+      } catch(e){
+        console.error('3D', e); T.montando = false; el.dataset.vista = '2d';
+        if(typeof UI !== 'undefined' && UI.toast) UI.toast('O 3D não abriu neste aparelho: a corrida segue em 2D.');
+        return false;
+      }
+    },
+    /* a placa de vídeo desistiu no meio da corrida: na primeira vez o 3D reabre mais leve, em pausa;
+       se cair de novo, a corrida continua em 2D, no mesmo ponto */
+    async caiu3D(T, R){
+      if(C2D.Tela.aberta !== T || !T.tres || T.montando || (R && R !== T.R)) return;
+      const q = T.caiu3 ? null : C2D.Vista3.menor(T.R.nomeQ); T.caiu3 = true;
+      if(q){
+        cancelAnimationFrame(T.raf); C2D.Vista3.anotar(q); C2D.Tela.pintor2D(T); if(!T.pausa) C2D.Tela.pausar(T, true);
+        const ok = await C2D.Tela.pintor3D(T, q); if(C2D.Tela.aberta !== T) return;
+        if(!ok) C2D.Tela.pintor2D(T);
+        if(T.carga) T.carga.remove(); T.ultQ = null; T.raf = requestAnimationFrame(T.laco); C2D.Tela.mostrarVista(T);
+        if(ok && typeof UI !== 'undefined' && UI.toast) UI.toast('Faltou memória de vídeo: o 3D voltou mais leve.');
+        return;
+      }
+      C2D.Tela.pintor2D(T); C2D.Tela.mostrarVista(T);
+      if(typeof UI !== 'undefined' && UI.toast) UI.toast('A placa de vídeo parou de desenhar o 3D: a corrida continua em 2D.');
+    },
+    /* troca o visual com a corrida aberta (na pausa) */
+    async trocarVista(T, v){
+      const quer = v === '3d'; if(T.montando || quer === !!T.tres || T.opc.rede) return;
+      if(raiz.Corrida2D) raiz.Corrida2D.em3d = quer;
+      if(!quer) C2D.Tela.pintor2D(T);
+      else {
+        cancelAnimationFrame(T.raf); const antes = T.R; const ok = await C2D.Tela.pintor3D(T); if(C2D.Tela.aberta !== T) return;
+        if(!ok){ T.R = antes; C2D.Tela.pintor2D(T); }
+        if(T.carga) T.carga.remove(); T.ultQ = null; T.raf = requestAnimationFrame(T.laco);
+      }
+      C2D.Tela.mostrarVista(T);
+    },
+    /* a pausa mostra o visual, a câmera e a qualidade que estão valendo */
+    mostrarVista(T){
+      const q = C2D.Vista3 ? C2D.Vista3.pref() : null, v = { vista: T.tres ? '3d' : '2d', camera3: T.tres ? T.R.modo : q && q.camera, qualidade3: q && q.qualidade, borrao3: q && q.borrao !== false, balanco3: q && q.balanco !== false };
+      for(const k in v){ const i = T.el.querySelector('[data-o="' + k + '"]'); if(i){ if(i.type === 'checkbox') i.checked = !!v[k]; else i.value = v[k]; } }
+    },
+    /* a câmera do 3D: guarda a escolha e diz o nome dela por um instante */
+    camera3(T, id, calado){
+      id = T.R.usarCamera(id); T.el.dataset.cam = id;
+      if(calado) return; C2D.Vista3.salvar({ camera: id }); C2D.Tela.mostrarVista(T);
+      const n = $(T.el, '.c3d-cam-nome'); if(!n) return; n.textContent = C2D.Vista3.nome(id); n.hidden = false; n.classList.remove('entra'); void n.offsetWidth; n.classList.add('entra');
+      clearTimeout(T.camT); T.camT = setTimeout(() => { n.hidden = true; }, 1700);
+    },
+    marcar(T, c){ if(T.tres) T.R.marcar(c); else C2D.Render.marcar(T.R, c); },
+    desenhar(T, alfa, dt){ if(T.tres){ T.R.tras = !!(T.E && (T.E.tec.tras || (T.E.pad && T.E.pad.tras))); T.R.quadro(T.S.carros, T.S.eu, alfa, dt); } else C2D.Render.quadro(T.R, T.S.carros, T.S.eu, alfa, dt); },
+    redesenhar(T){ if(T.tres) T.R.redimensionar(); else C2D.Render.redimensionar(T.R); },
+
+    /* o painel, os comandos e o laço: igual nos dois visuais */
+    ligar(T){
+      const { el, opc, p, S } = T;
+      const R3 = C2D.Vista3 ? C2D.Vista3.pref() : null; if(R3) C2D.Tela.mostrarVista(T);
       /* a dica da largada: quais ajudas estão ligadas e onde mudar */
       T.dicaAte = (p.freioAuto || p.linha) ? 9 : 0;
       T.M = C2D.Render.minimapa($(el, '.c2d-mapa'), S.P);
@@ -267,11 +366,13 @@
       el.addEventListener('pointerdown', ev => { if(ev.pointerType === 'touch') usarToque(true); }, true);
       C2D.Tela.aplicarFaixa(T);
       $(el, '.c2d-pausar').addEventListener('click', () => C2D.Tela.acao(T, 'pausa'));
+      $(el, '.c3d-cam').addEventListener('click', ev => { ev.currentTarget.blur(); C2D.Tela.acao(T, 'camera'); });
       $(el, '.c2d-voltar').addEventListener('click', () => { C2D.Sessao.voltarPista(T.S, T.S.eu); });
       const bb = $(el, '.c2d-boxbtn'); if(bb) bb.addEventListener('click', () => C2D.Tela.acao(T, 'box'));
       el.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => C2D.Tela.menu(T, b.dataset.m)));
       el.querySelectorAll('[data-o]').forEach(i => {
         const k = i.dataset.o;
+        if(k === 'vista' || /3$/.test(k)){ i.addEventListener('change', () => C2D.Tela.opcao3(T, k, i.type === 'checkbox' ? i.checked : i.value)); return; }
         if(i.tagName === 'SELECT'){ i.value = String(p[k]); i.addEventListener('change', () => C2D.Tela.opcao(T, k, k === 'limites' || k === 'punicoes' ? i.value : +i.value)); return; }
         i.checked = k === 'norte' ? p.camera === 'norte' : k === 'faixa' ? p.toque === 'faixa' : !!p[k];
         i.addEventListener('change', () => C2D.Tela.opcao(T, k, i.checked));
@@ -280,11 +381,11 @@
       /* (no multiplayer a corrida não para: a sala assume o carro enquanto a aba está escondida) */
       T.visib = () => { if(document.hidden && !opc.rede) C2D.Tela.pausar(T, true); };
       document.addEventListener('visibilitychange', T.visib);
-      T.redim = () => { C2D.Render.redimensionar(T.R); T.M = C2D.Render.minimapa($(el, '.c2d-mapa'), S.P); };
+      T.redim = () => { C2D.Tela.redesenhar(T); T.M = C2D.Render.minimapa($(el, '.c2d-mapa'), S.P); };
       window.addEventListener('resize', T.redim);
       el.classList.remove('c2d-carregando'); if(T.carga) T.carga.remove();
       $(el, '.c2d-luzes').hidden = S.estado !== 'luzes';
-      const laco = agora => {
+      const laco = T.laco = agora => {
         if(!T.rodando) return;
         T.raf = requestAnimationFrame(laco);
         C2D.Tela.quadro(T, agora);
@@ -331,19 +432,22 @@
         for(let k = 0; k < n; k++){
           const inp = C2D.Entrada.ler(T.E, C2D.DT, S.eu.v);
           C2D.Sessao.passo(S, inp, C2D.DT);
-          for(const c of S.carros) if(c.v > 1 && !c.fantasma) C2D.Render.marcar(T.R, c);
+          for(const c of S.carros) if(c.v > 1 && !c.fantasma) C2D.Tela.marcar(T, c);
         }
       } else T.rel.zerar();
       if(S.tipo === 'corrida' && S.acabou && !T.fimMostrado) C2D.Tela.mostrarResultado(T);
       if(T.opc.limiteVoltas && S.eu.voltas >= T.opc.limiteVoltas && !T.fimSessao){
         T.fimSessao = true;
         C2D.Tela.mostrarAviso(T.h.aviso, isFinite(S.eu.melhor) ? 'Sessão encerrada · melhor volta ' + C2D.fmtVolta(S.eu.melhor) : 'Sessão encerrada · sem volta válida', 'info');
-        h.__v = h.textContent;
         setTimeout(() => { if(C2D.Tela.aberta === T) C2D.Tela.fechar(); }, 1800);
       }
       /* com a cortina fechada não precisa desenhar a pista */
       const coberto = T.pulandoSC && agora - T.scDesde > 420;
-      if(!coberto) C2D.Render.quadro(T.R, S.carros, S.eu, T.pausa ? 1 : T.rel.alfa, T.pausa ? 0 : dtReal);
+      /* (parado na pausa ou no resultado, o 3D não precisa redesenhar 60 vezes por segundo) */
+      const parado = T.tres && (T.pausa || T.fimMostrado), folga = parado && agora - (T.ultParado || 0) < 90;
+      if(!coberto && !folga){ if(parado) T.ultParado = agora; C2D.Tela.desenhar(T, T.pausa ? 1 : T.rel.alfa, T.pausa ? 0 : dtReal); }
+      if(T.tres){ if(!T.pausa && !T.simulando && !T.pulandoSC && !T.fimMostrado) C2D.Vista3.cuidar(T.R, dtReal); }
+      else {
       /* aparelho fraco: a resolução cai até o desenho caber no quadro */
       const tm = T.R.tempos;
       if(tm.length >= 90 && !T.pausa){
@@ -359,6 +463,7 @@
           const ord = iv.slice().sort((a, b) => a - b), med = ord[60];
           if(med > .022){ T.R.escala = Math.max(.7, T.R.escala - .15); iv.length = 0; C2D.Render.redimensionar(T.R); }
         }
+      }
       }
       if(agora - T.ultHud > 100){ T.ultHud = agora; C2D.Tela.painel(T); }
     },
@@ -700,7 +805,7 @@
       card.classList.add('sai');
       setTimeout(() => { card.hidden = true; card.classList.remove('sai'); }, 480);
       T.R.cam.ok = false; T.R.particulas.length = 0;
-      C2D.Render.quadro(T.R, S.carros, S.eu, 1, 0);
+      C2D.Tela.desenhar(T, 1, 0);
       if(S.acabou) return;
       T.contagem = 3.4; T.ultQc = null;
       T.h.contagem.textContent = '3';
@@ -724,6 +829,11 @@
           else c.boxPneu = ops[i + 1];
         }
         C2D.Tela.painel(T);
+      }
+      if(T.tres && a === 'camera'){ const l = C2D.Vista3.PILOTAR, i = l.indexOf(T.R.modo); return C2D.Tela.camera3(T, l[(i + 1) % l.length]); }
+      if(T.tres && (a === 'zoomMais' || a === 'zoomMenos')){
+        const Z = C2D.Vista3.ZOOMS, z = T.R.zoom || 1, k = Z.reduce((m, v, q) => Math.abs(v - z) < Math.abs(Z[m] - z) ? q : m, 0);
+        C2D.Vista3.salvar({ zoom: T.R.zoomar(Z[Math.max(0, Math.min(Z.length - 1, k + (a === 'zoomMais' ? 1 : -1)))]) }); return;
       }
       if(a === 'camera'){ C2D.Tela.opcao(T, 'norte', T.R.modo !== 'norte'); const i = T.el.querySelector('[data-o="norte"]'); if(i) i.checked = T.R.modo === 'norte'; }
       if(a === 'zoomMais' || a === 'zoomMenos'){
@@ -767,14 +877,27 @@
       if(m === 'reiniciar'){ const o = T.opc; C2D.Tela.fechar(true); return C2D.Tela.abrirTreino(o); }
       if(m === 'sair') return C2D.Tela.fechar();
     },
+    /* as opções do 3D (guardadas à parte, vista3d.js) */
+    opcao3(T, k, v){
+      if(k === 'vista') return C2D.Tela.trocarVista(T, v);
+      if(k === 'camera3'){ if(T.tres) C2D.Tela.camera3(T, v); else C2D.Vista3.salvar({ camera: v }); return; }
+      if(k === 'borrao3'){ C2D.Vista3.salvar({ borrao: !!v }); if(T.tres) T.R.op.borrao = !!v; return; }
+      if(k === 'balanco3'){ C2D.Vista3.salvar({ balanco: !!v }); if(T.tres) T.R.balancar(!!v); return; }
+      if(k === 'qualidade3'){
+        C2D.Vista3.salvar({ qualidade: v, medida: null });
+        /* a qualidade muda as imagens e o cenário: a pista é montada de novo, com a corrida parada no mesmo ponto */
+        if(T.tres && !T.montando){ const R = T.R; T.tres = false; cancelAnimationFrame(T.raf); try { R.fim(); } catch(e){ console.warn(e); }
+          C2D.Tela.pintor3D(T).then(ok => { if(C2D.Tela.aberta !== T) return; if(!ok) C2D.Tela.pintor2D(T); if(T.carga) T.carga.remove(); T.ultQ = null; T.raf = requestAnimationFrame(T.laco); C2D.Tela.mostrarVista(T); }); }
+      }
+    },
     opcao(T, k, v){
       const p = T.p;
-      if(k === 'norte'){ p.camera = v ? 'norte' : 'perseguir'; T.R.modo = p.camera; }
+      if(k === 'norte'){ p.camera = v ? 'norte' : 'perseguir'; if(!T.tres) T.R.modo = p.camera; }
       else if(k === 'faixa'){ p.toque = v ? 'faixa' : 'botoes'; C2D.Tela.aplicarFaixa(T); }
       else if(k === 'linha'){ p.linha = !!v; T.R.linha = !!v; }
       else if(k === 'danosRed'){ p.danosRed = !!v; if(T.S && T.S.eu) T.S.eu.danoMult = v ? .3 : 1; }
       else if(k === 'ritmo'){ p.ritmo = v; T.escala = v; }
-      else if(k === 'zoom'){ p.zoom = v; T.R.zoom = v; }
+      else if(k === 'zoom'){ p.zoom = v; if(!T.tres) T.R.zoom = v; }
       else if(k === 'boxAuto'){ p.boxAuto = !!v; if(T.S && T.S.eu) T.S.eu.boxAuto = !!v; }
       else if(k === 'pularSC'){ p.pularSC = !!v; }
       else if(k === 'punicoes'){ p.punicoes = v; if(T.S && T.S.pun) T.S.pun.modo = v; C2D.Tela.infoPunicoes(T); }
@@ -790,7 +913,8 @@
 
     fechar(semAviso){
       const T = C2D.Tela.aberta; if(!T) return;
-      T.rodando = false; cancelAnimationFrame(T.raf);
+      T.rodando = false; cancelAnimationFrame(T.raf); clearTimeout(T.camT);
+      if(T.tres && T.R){ const R = T.R; T.tres = false; T.R = null; try { R.fim(); } catch(e){ console.warn(e); } }
       if(T.E) C2D.Entrada.soltar(T.E);
       document.removeEventListener('visibilitychange', T.visib);
       window.removeEventListener('resize', T.redim);

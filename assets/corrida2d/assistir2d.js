@@ -6,6 +6,7 @@
    traçado, com a mesma arte, pintura e patrocínio da corrida pilotada. Nada daqui volta para o
    motor: com ou sem esta tela, a mesma semente e as mesmas ordens dão o mesmo resultado.
 
+   Os mesmos carros servem a dois desenhos: a pista de cima (render2d.js) e o 3D (vista3d.js).
    Quem liga e desliga esta vista é assets/corrida-viva.js. */
 (function(raiz){
   const C2D = raiz.C2D;
@@ -15,8 +16,9 @@
   const mix = (a, b, f) => a + (b - a) * f;
 
   C2D.Assistir = {
-    /* cv: a tela; mini: o mapinha; opc: { marcas(s) → ids dos patrocinadores do seu carro } */
-    criar(cv, mini, opc){
+    /* os carros da transmissão, ainda sem desenho nenhum.
+       cv: a tela; mini: o mapinha; opc: { marcas(s) → ids dos patrocinadores do seu carro } */
+    montar(cv, mini, opc){
       opc = opc || {};
       const A = AoVivo, R = A.R, e = R.ent;
       const P = C2D.Pista.criar(e.trkId, e.ano, { sk: e.sk, nivel: e.nivel || 0 });
@@ -32,17 +34,33 @@
         if(c.meu && opc.marcas){ const m = opc.marcas(s); if(m && m.length) c.marcas = C2D.Marcas2D && C2D.Marcas2D.daEpoca ? C2D.Marcas2D.daEpoca(m, e.ano) : m; }
         por[s.i] = c;
       });
-      const V = { A, R, P, S, por, cv, kL: P.L / R.g.L, opc, foco: null, tvAte: 0, tvEv: R.eventos.length, sims: 0, vivos: true,
-                  rd: C2D.Render.criar(cv, P, { camera: opc.camera || 'perseguir' }) };
-      V.rd.S = S; V.rd.linha = false; V.rd.zoom = opc.zoom || 1.15;
+      const V = { A, R, P, S, por, cv, kL: P.L / R.g.L, opc, foco: null, tvAte: 0, tvEv: R.eventos.length, sims: 0, vivos: true, rd: null };
       V.mini = mini; V.M = mini ? C2D.Render.minimapa(mini, P) : null;
       S.estado = R.t > 0 ? 'pista' : 'luzes'; S.luzes = 0; S.sc = S.vsc = null;
-      C2D.Assistir.posicionar(V, 0, true);
+      const ord = C2D.Assistir.posicionar(V, 0, true);
+      S.eu = por[C2D.Assistir.dirigir(V, ord, performance.now()).i];
+      return V;
+    },
+    criar(cv, mini, opc){
+      const V = C2D.Assistir.montar(cv, mini, opc);
+      V.rd = C2D.Render.criar(cv, V.P, { camera: V.opc.camera || 'perseguir' });
+      V.rd.S = V.S; V.rd.linha = false; V.rd.zoom = V.opc.zoom || 1.15;
+      return V;
+    },
+    /* a mesma transmissão em 3D: monta a pista e os carros (alguns segundos) e devolve V pronto.
+       prog(f, passo): o andamento; aoCair(): a placa de vídeo desistiu no meio */
+    async criar3(V, prog, aoCair, qualidade){
+      const e = V.R.ent, p = C2D.Vista3.pref(); let vez = 0;
+      const tela = () => { if(vez++){ const n = V.cv.cloneNode(false); V.cv.replaceWith(n); V.cv = n; } return V.cv; };
+      V.tres = true; V.camera = p.assistir;
+      V.rd = await C2D.Vista3.criar(tela, V.P, V.S, { qualidade, sk: e.sk, ano: e.ano, nivel: e.nivel || 0, semente: e.seed || 7, assistir: true, camera: V.camera === 'auto' ? 'tv' : V.camera, prog, aoCair });
+      V.rd.zoomar(p.zoomTV || 1);
       return V;
     },
 
     redimensionar(V){
-      C2D.Render.redimensionar(V.rd);
+      if(!V.rd) return;
+      if(V.tres) V.rd.redimensionar(); else C2D.Render.redimensionar(V.rd);
       if(V.mini && V.mini.getBoundingClientRect().width > 0) V.M = C2D.Render.minimapa(V.mini, V.P);
     },
 
@@ -175,7 +193,7 @@
         c.px = c.x = p.x; c.py = c.y = p.y; c.ppsi = c.psi = psi;
         c.delta = P.k ? lim(P.k[i] * c.sp.L * 1.4, -.35, .35) : 0;
       }
-      const ord = Gp.ordem(R); S.ordem = ord.map(s => por[s.i]); S.lider = por[ord[0].i];
+      const ord = Gp.ordem(R); S.ordem = ord.map(s => por[s.i]); S.lider = por[ord[0].i]; S.ordem.forEach((c, k) => { if(c) c.pos = k + 1; });
       return ord;
     },
 
@@ -207,6 +225,23 @@
       return melhor;
     },
 
+    /* a transmissão em 3D troca de câmera sozinha: quase sempre as da beira da pista, e de vez em
+       quando o helicóptero ou uma câmera a bordo, como na televisão */
+    cortar3(V, foco, agora, novo){
+      if(V.camera !== 'auto' || (!novo && agora < (V.camAte || 0))) return;
+      const rd = V.rd, parado = foco.estado === 'fora' || foco.naPit || foco.v < 12 || V.S.estado === 'luzes';
+      let id = 'tv', dura = 9000 + Math.random() * 6000;
+      if(!parado && (novo ? Math.random() < .3 : rd.modo === 'tv')){
+        const l = V.P.oval ? ['heli', 'camt', 'tras', 'lateral'] : ['heli', 'camt', 'tras', 'piloto', 'lateral', 'heli', 'camt'];
+        const q = l.filter(x => x !== V.camUlt); id = V.camUlt = q[Math.floor(Math.random() * q.length)]; dura = 5000 + Math.random() * 3000;
+      }
+      V.camAte = agora + dura; if(rd.modo !== id) rd.usarCamera(id);
+    },
+    camera3(V, id){
+      V.camera = id; V.camAte = 0; C2D.Vista3.salvar({ assistir: id });
+      V.rd.usarCamera(id === 'auto' ? 'tv' : id); if(id === 'auto') V.camAte = performance.now() + 9000;
+    },
+
     quadro(V, dt, agora){
       const { A, R, S, rd, por } = V;
       const vel = A.velAgora ? A.velAgora() : 1;
@@ -214,22 +249,32 @@
       const dtSim = anda ? Math.min(dt * vel, 1.2) : 0;
       const ord = C2D.Assistir.posicionar(V, dtSim);
       const s = C2D.Assistir.dirigir(V, ord, agora), foco = por[s.i];
-      if(foco !== V.foco){
+      const mudou = foco !== V.foco;
+      if(mudou){
         /* longe demais para correr atrás: corta, como na televisão */
         if(!V.foco || Math.hypot(foco.x - rd.cam.x, foco.y - rd.cam.y) > 160) rd.cam.ok = false;
         V.foco = foco; S.eu = foco;
       }
+      if(V.tres) C2D.Assistir.cortar3(V, foco, agora, mudou);
       /* em velocidade alta a câmera acompanha mais de perto o relógio da corrida */
       const dtCam = Math.min(.25, dt * Math.max(1, Math.sqrt(vel)));
-      if(anda) for(const c of S.carros) if(c.v > 1 && !c.recolhido && Math.abs(c.x - rd.cam.x) < 140 && Math.abs(c.y - rd.cam.y) < 140) C2D.Render.marcar(rd, c);
-      C2D.Render.quadro(rd, S.carros, foco, 1, dtCam);
+      if(V.tres){
+        if(anda) for(const c of S.carros) if(c.v > 1 && !c.recolhido) rd.marcar(c);
+        /* o tempo do desenho é o da corrida: em 4×, a câmera, as rodas e a fumaça também correm 4× */
+        rd.ritmo = anda ? Math.max(1, vel) : 1;
+        rd.quadro(S.carros, foco, 1, anda ? dtSim : A.pausa ? 0 : dt);
+      } else {
+        if(anda) for(const c of S.carros) if(c.v > 1 && !c.recolhido && Math.abs(c.x - rd.cam.x) < 140 && Math.abs(c.y - rd.cam.y) < 140) C2D.Render.marcar(rd, c);
+        C2D.Render.quadro(rd, S.carros, foco, 1, dtCam);
+      }
       if(V.M && (V.quadros = (V.quadros || 0) + 1) % 3 === 0) C2D.Render.pontosMinimapa(V.M, S.carros, foco);
       /* aparelho fraco: a resolução cai até o desenho caber no quadro */
+      if(V.tres){ C2D.Vista3.cuidar(rd, dt); return s; }
       const tm = rd.tempos;
       if(tm.length >= 90){ const media = tm.reduce((a, b) => a + b, 0) / tm.length; if(media > 12 && rd.escala > .55){ rd.escala = Math.max(.55, rd.escala - .15); C2D.Render.redimensionar(rd); } tm.length = 0; }
       return s;
     },
 
-    fechar(V){ if(!V) return; V.vivos = false; V.rd.cam2 = null; V.rd = null; }
+    fechar(V){ if(!V) return; V.vivos = false; if(V.rd){ if(V.tres) V.rd.fim(); else V.rd.cam2 = null; } V.rd = null; }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
