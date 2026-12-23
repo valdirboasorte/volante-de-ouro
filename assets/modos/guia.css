@@ -1,0 +1,404 @@
+/* ═══ O GUIA DO CIRCUITO NO CHEFE E NO PILOTO ═══
+   As duas telas usam os tokens, o índice, a abertura e os painéis do Modo Proprietário
+   (assets/dono/palco.css). Aqui fica só o que elas têm de próprio: a capa com o carro e os
+   pilotos, a temporada como uma volta, as janelas que moram na página, as fichas do piloto
+   e as janelas por cima. Carrega depois de todas as outras folhas de estilo. */
+
+/* ── o alto: a abertura substitui o título de antes ── */
+.gz .gz-topo{display:block; box-shadow:none; background:none; padding:0; min-width:0}
+.gz .chx-main{display:grid; align-content:start}
+.gz .chx-chip b{white-space:nowrap}
+.gz .dn-palco-placar .chx-chip{min-height:0}
+.gz .dn-palco-placar button.chx-chip{border-radius:var(--raio-s)}
+@media (hover:hover) and (pointer:fine){ .gz .dn-palco-placar button.chx-chip:hover{background:color-mix(in srgb,var(--cap-on) 12%,transparent)} }
+.gz .dn-palco:not(.casa) .dn-palco-placar .chx-chip b{font-size:clamp(18px,1.5vw,24px)}
+.gz .dn-palco-tit h1 b,.gz .dn-palco-tit h1 span{font:inherit}
+/* a logo real da equipe numa placa branca, como o adesivo na porta do caminhão */
+.gz .dn-palco.casa .dn-palco-placar{grid-template-columns:repeat(3,max-content)}
+.gz-emb{display:grid; grid-template:minmax(0,1fr) / minmax(0,1fr); overflow:hidden; width:48px; height:48px; padding:6px; background:#f7f7f5; border-radius:3px; flex:none}
+.gz-emb .mk{width:100%; height:100%; min-width:0; min-height:0; object-fit:contain; display:block}
+.dn-palco-tx .gz-emb{width:clamp(76px,6.6vw,108px); height:clamp(58px,5vw,80px); padding:9px 10px; border-radius:4px; box-shadow:0 12px 24px -14px rgba(0,0,0,.6)}
+/* o número do piloto, pintado como no bico do carro */
+.gz-num{flex:none; font-size:clamp(64px,6.4vw,112px); line-height:.78; font-style:italic; font-weight:800; font-stretch:125%; letter-spacing:-.05em; font-variant-numeric:tabular-nums; color:var(--cap-on); padding-right:.06em}
+.gz .dn-avancar-mini:disabled{opacity:.5; cursor:not-allowed}
+.gz .dn-avancar-mini span span{font:inherit; color:inherit; letter-spacing:inherit}
+
+/* ── os botões: chapados, a ação principal na cor da equipe ── */
+.gz .btn{border-radius:var(--raio-s); font-weight:700; font-stretch:106%}
+.gz .btn-gold,.gz .btn-primary{background:var(--org); color:var(--org-on); border:0; box-shadow:none; font-stretch:112%}
+.gz .btn-ghost{background:var(--s2); color:var(--ink); border:0; box-shadow:none}
+@media (hover:hover) and (pointer:fine){
+  .gz .btn-gold:not(:disabled):hover,.gz .btn-primary:not(:disabled):hover{background:color-mix(in srgb,var(--org) 88%,#fff); color:var(--org-on)}
+  .gz .btn-ghost:not(:disabled):hover{background:var(--s3)}
+}
+.gz .btn:disabled{opacity:.45}
+.gz .chx-acao{min-height:52px; font-size:16px; margin-top:4px}
+.gz .chx-acao2{min-height:44px; margin-top:0}
+
+/* ── a folha da visão geral ── */
+.gz .chx-visao{grid-template-columns:minmax(0,1fr) minmax(300px,26vw)}
+.gz .chx-3{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(300px,26vw)}
+.gz .chx-g{align-items:stretch}
+.gz .chx-col{grid-template-rows:none; align-content:start}
+.gz .chx-prox{padding:14px 0 0}
+.gz .chx-prox-cab{padding-bottom:12px; box-shadow:inset 0 -4px 0 var(--cap)}
+.gz .chx-prox-cab .country-flag{width:36px; height:26px; border-radius:2px}
+.gz .chx-prox-cab p{color:var(--soft)}
+.gz .chx-prox > h2{font-size:20px}
+.gz .chx-fatos div{padding:10px 0}
+.gz .chx-fatos dd{font-weight:600}
+.gz-passo .chx-visao .chx-prox > .chx-acao{display:none}
+.gz .chx-tarefa .st{border-radius:2px; transform:skewX(calc(var(--corte) * -1))}
+.gz .chx-tarefa .st > *{transform:skewX(var(--corte))}
+.gz .chx-tarefa{padding:12px 8px 12px 2px}
+
+/* a capa: a foto do carro daquele ano, limpa, e os dois pilotos como cartões de grid */
+.gz .chx-capa{min-height:0; padding:0; gap:0; justify-content:flex-start; background:var(--bg); color:var(--ink); border-radius:var(--raio); overflow:hidden}
+.gz .chx-capa::before{display:none}
+.gz .chx-capa > img{position:static; width:100%; flex:1 1 320px; height:0; min-height:320px; object-fit:cover; z-index:0; background:var(--s2)}
+.gz .chx-capa-tx{padding:12px 18px 2px}
+.gz .chx-capa-tx > p{margin:0; font-size:14px; font-weight:700; color:var(--soft)}
+.gz .chx-capa-pe{background:transparent; margin-top:auto}
+.gz .chx-pilotos{gap:0 18px; padding:10px 18px 0}
+.gz .chx-pil,.gz .chx-pil + .chx-pil{grid-template-columns:96px minmax(0,1fr); gap:16px; padding:0; color:var(--ink); align-items:stretch; box-shadow:inset 0 1px 0 var(--linha)}
+.gz .chx-pil figure{width:96px; height:120px; background:var(--org); clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.gz .chx-pil figure span{font-stretch:112%; font-style:italic; color:var(--org-on)}
+.gz .chx-pil > div{padding:14px 0 12px; align-content:start; grid-template-columns:minmax(0,1fr); gap:3px}
+.gz .chx-pil b{font-size:clamp(17px,1.35vw,21px); font-style:italic; font-stretch:114%; line-height:1.05; white-space:normal; overflow:visible}
+.gz .chx-pil .chx-nota b{font-size:inherit; font-style:normal; font-stretch:100%; display:inline; text-transform:none}
+.gz .chx-pil > div > span{font-size:13px; color:var(--soft)}
+.gz .chx-pil dl{grid-column:1; grid-row:auto; gap:20px; margin-top:9px}
+.gz .chx-pil dl div{align-items:flex-start}
+.gz .chx-pil dd{font-size:23px; font-stretch:112%; font-variant-numeric:tabular-nums}
+.gz .chx-pil dt{font-size:11.5px; color:var(--faint)}
+.gz .chx-pil .chx-nota{font-size:12.5px}
+.gz .chx-pil-vazio{padding:14px 0; color:var(--soft)}
+.gz .chx-credito{padding:9px 18px 12px; color:var(--faint); box-shadow:none; font-size:11.5px}
+
+/* com o carro já na abertura (fim do ano e pré-temporada), a capa fica só com os pilotos */
+.gz-carro .chx-capa > img,.gz-carro .chx-capa-tx{display:none}
+.gz-carro .chx-capa{align-self:start}
+
+/* ── a temporada como uma volta: o asfalto com as zebras e as etapas como curvas numeradas ── */
+.gz .chx-faixa > h2,.gz .chx-faixa > .chx-p-cab{box-shadow:inset 0 -4px 0 var(--org)}
+.gz .chx-etapas{position:relative; isolation:isolate; gap:0; background:none; box-shadow:none; grid-template-columns:repeat(var(--n),minmax(38px,1fr)); padding:0 0 4px; overflow-x:auto; overflow-y:hidden}
+.gz .chx-etapas::before{content:''; position:absolute; z-index:-1; left:0; top:28px; height:30px; width:max(100%, calc(var(--n) * 38px)); border-radius:3px; background:#1b1f26;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(255,255,255,.7)}
+html[data-theme="light"] .gz .chx-etapas::before{background:#2a2f38}
+.gz .chx-et{min-width:38px; background:none}
+.gz .chx-et > button,.gz .chx-et > div{display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:0; padding:0; min-height:96px; background:transparent; border-radius:0; box-shadow:none; transform:none}
+.gz .chx-et .country-flag{width:22px; height:16px; border-radius:1px; margin:3px 0 12px; flex:none; opacity:1}
+.gz .chx-et .r{order:0; width:24px; height:24px; display:grid; place-items:center; border-radius:50%; font-size:11px; font-weight:800; font-stretch:90%; flex:none; margin-bottom:12px;
+  background:#1b1f26; color:#aeb5c1; box-shadow:0 0 0 1.5px #5f6672; font-variant-numeric:tabular-nums; transition:transform var(--t0) var(--sai)}
+.gz .chx-et .posbox{order:1; min-width:0; height:17px; padding:0 2px; font-size:12.5px; font-style:italic; font-weight:800; font-stretch:108%; background:none; color:var(--soft); border-radius:0}
+.gz .chx-et .posbox.p1{background:none; color:var(--t-roxo)}
+.gz .chx-et .posbox.p2,.gz .chx-et .posbox.p3{color:var(--ink)}
+.gz .chx-et .posbox.pts{color:var(--t-verde)}
+.gz .chx-et .posbox.dnf{color:var(--t-vermelho); font-size:10.5px}
+.gz .chx-et > button .r{background:#3b4250; color:#f3f5f8; box-shadow:0 0 0 2px #0d0f13}
+.gz .chx-et > button:has(.posbox.dnf) .r{background:#ff6a5c; color:#0d0f13}
+.gz .chx-et > button:has(.posbox.pts) .r{background:#4fe08e; color:#0d0f13}
+.gz .chx-et > button:has(.posbox.p2,.posbox.p3) .r{background:#f3f5f8; color:#0d0f13; box-shadow:0 0 0 2px #0d0f13}
+.gz .chx-et > button:has(.posbox.p1) .r{background:#b06bff; color:#0d0f13; box-shadow:0 0 0 2px #f3f5f8}
+.gz .chx-et > button:active .r{transform:scale(.9)}
+@media (hover:hover) and (pointer:fine){ .gz .chx-et > button:hover{background:transparent} .gz .chx-et > button:hover .r{transform:scale(1.15)} }
+.gz .chx-et.futura > div{background:none; box-shadow:none}
+.gz .chx-et.futura .country-flag{opacity:.6}
+/* a próxima: a placa inclinada na cor da equipe */
+.gz .chx-et.prox > div{background:none; box-shadow:none}
+.gz .chx-et.prox .r{position:relative; isolation:isolate; width:30px; background:none; box-shadow:none; color:var(--org-on); font-size:12.5px; font-style:italic; font-stretch:112%}
+.gz .chx-et.prox .r::before{content:''; position:absolute; inset:0; z-index:-1; background:var(--org); transform:skewX(calc(var(--corte) * -1)); border-radius:2px; box-shadow:0 0 0 2px #f3f5f8}
+.gz .chx-et.prox .posbox.nl{display:none}
+
+/* ── os blocos ── */
+.gz .chx-barra b{font-size:18px}
+.gz .chx-barra span{color:var(--ink)}
+.gz .chx-num dd{font-style:italic; font-size:clamp(23px,1.9vw,31px); white-space:nowrap}
+.gz .chx-lista li{grid-template-columns:26px 5px minmax(0,1fr) auto 44px; padding:9px 0}
+.gz .chx-lista li > s{height:18px; transform:skewX(calc(var(--corte) * -1))}
+.gz .chx-lista li > em{font-size:16px; font-style:italic; font-stretch:108%; font-variant-numeric:tabular-nums}
+.gz .chx-lista li > b:first-child{font-style:italic; font-weight:800; font-stretch:108%; color:var(--ink)}
+.gz .chx-lista li.nossa{margin:0; padding:9px 8px 9px 0}
+.gz .chx-pessoas em{font-style:italic; font-stretch:110%; font-variant-numeric:tabular-nums}
+.gz .chx-pips span i{width:14px; height:7px; transform:skewX(calc(var(--corte) * -1)); background:var(--s3)}
+.gz .chx-pips span i.on{background:var(--cap)}
+.gz .chx-prog,.gz .chx-unid s{height:6px; border-radius:1px; overflow:hidden}
+.gz .chx-prog i,.gz .chx-unid s i{background:var(--cap)}
+.gz .chx-unid s.gasta i{background:var(--t-vermelho)}
+.gz .rosto{border-radius:2px}
+.gz .pill{border-radius:2px; font-stretch:100%}
+.gz .chx-creditos{padding:8px 6px}
+.gz .chx-voltar{margin:0 0 2px}
+.gz .stripe{transform:skewX(calc(var(--corte) * -1))}
+.gz .chx-main .attr .bar{height:6px}
+.gz .chx-main .attr .av{font-stretch:108%}
+.gz .chx-vazio{padding:22px 0}
+.gz .chx-vazio h2{font-style:italic; font-stretch:118%}
+.gz .ch-fluxo rect{fill:var(--s4)}
+
+/* tabelas: o cabeçalho em rótulo, os números em pé, a linha da casa na cor da equipe */
+.gz .chx-main table.st,.gz table.pp-tab,.gz table.rt,.gz table.hs{font-variant-numeric:tabular-nums}
+.gz .chx-main table.st th,.gz table.pp-tab th,.gz table.rt th,.gz table.hs th{background:transparent; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--faint)}
+.gz .chx-main table.st tr.me,.gz table.st tr.me{background:color-mix(in srgb,var(--org) 16%,var(--bg))}
+.gz .posbox{border-radius:2px; font-stretch:104%}
+/* o resultado fala as cores da cronometragem: roxo a vitória, branco o pódio, verde os pontos */
+.gz table .posbox.p1{background:#b06bff; color:#0d0f13}
+.gz table .posbox.p2,.gz table .posbox.p3{background:#f3f5f8; color:#0d0f13; box-shadow:0 0 0 1px var(--linha)}
+.gz table .posbox.pts{background:color-mix(in srgb,var(--t-verde) 18%,var(--s1)); color:var(--t-verde)}
+.gz table .posbox.dnf{background:color-mix(in srgb,var(--t-vermelho) 18%,var(--s1)); color:var(--t-vermelho)}
+/* o alto do calendário: o ano já está na abertura, aqui ficam a meta e os números */
+.gz .season-hd{padding:4px 0 14px; align-items:center}
+.gz .season-hd .cat,.gz .season-hd .yr{display:none}
+.gz .season-hd .era{margin:0; font-size:15px; color:var(--ink)}
+.gz .season-hd b{font-style:italic; font-stretch:112%}
+.gz table.rt tr.next,.gz table.rt tbody tr.next{border-left:0; background:color-mix(in srgb,var(--org) 14%,var(--bg))}
+
+/* ── as janelas que moram na página: o título vira o cabeçalho de um painel ── */
+.gz .chx-pg > .chx-hosp{box-shadow:none !important}
+.gz .chx-hosp{padding:0; display:grid; gap:14px; min-width:0}
+.gz .chx-hosp .mhd{padding:14px 0 12px; border-radius:0; background:none; box-shadow:inset 0 1px 0 var(--linha), inset 0 -4px 0 var(--cap)}
+.gz .chx-hosp .mhd h2{font-size:clamp(20px,1.6vw,26px); font-style:italic; font-weight:800; font-stretch:118%; line-height:1.05}
+.gz .chx-hosp .mhd .sb{font-size:14px; line-height:1.5; margin-top:7px; max-width:78ch}
+.gz .chx-hosp .mbd{padding:4px 0 8px}
+.gz .chx-hosp .mft{padding:12px 0 6px; box-shadow:inset 0 1px 0 var(--linha)}
+.gz .chx-hosp .res-nar{background:var(--s1); border-radius:var(--raio-s)}
+.gz .chx-hosp h3,.gz .chx-hosp h4{font-style:italic; font-weight:800; font-stretch:112%; text-transform:uppercase; font-size:15px; line-height:1.15}
+.gz .chx-hosp .lbl,.gz.gz-modal .lbl{font-size:12px; font-weight:750; text-transform:uppercase; letter-spacing:.06em; color:var(--faint); font-stretch:98%}
+.gz .chx-hosp .ch-card,.gz .chx-hosp .offer{padding:14px 0; box-shadow:inset 0 -1px 0 var(--linha)}
+@media (hover:hover) and (pointer:fine){ .gz .chx-hosp .offer:hover:not(:disabled){background:var(--s1)} }
+.gz .ch-opts{gap:4px}
+.gz .chx-main .ch-opt,.gz.gz-modal .ch-opt{border-radius:var(--raio-s); min-height:40px; background:var(--s1); color:var(--soft); border:0; box-shadow:inset 0 0 0 1px var(--regua); font-weight:650; font-stretch:102%; transition:background-color var(--t1) ease, color var(--t1) ease}
+.gz .chx-main .ch-opt.sel,.gz.gz-modal .ch-opt.sel{background:var(--cap); color:var(--cap-on); box-shadow:none}
+@media (hover:hover) and (pointer:fine){ .gz .chx-main .ch-opt:not(.sel):hover,.gz.gz-modal .ch-opt:not(.sel):hover{background:var(--s2); color:var(--ink)} }
+.gz .ac-box{background:var(--s1); border-radius:var(--raio)}
+.gz .ac-est b,.gz .ac-param em{font-style:italic; font-stretch:112%}
+.gz .ac-trilho{height:8px; border-radius:1px}
+.gz .ac-trilho b{background:var(--ink); transform:skewX(calc(var(--corte) * -1))}
+
+/* os cartões de lista da página viram linhas da folha, com o número grande à direita */
+.gz .chx-p .ch-card{padding:14px 0; margin:0; background:none; box-shadow:inset 0 -1px 0 var(--linha)}
+.gz .chx-pg .ch-card .on{font-size:16px; font-weight:750; font-stretch:106%; display:flex; align-items:center; gap:10px}
+.gz .chx-pg .ch-card .on > .ico{width:18px; height:18px; fill:var(--cap-txt)}
+.gz .chx-p .ch-card .oc{background:none; padding:0; font-size:26px; line-height:1; font-style:italic; font-weight:800; font-stretch:114%; color:var(--ink); font-variant-numeric:tabular-nums}
+.gz .ch-card .od{font-size:14px}
+.gz .ch-tag{border-radius:2px; padding:2px 8px; font-size:11.5px; font-weight:750; background:var(--org); color:var(--org-on)}
+.gz .ch-tag.rd{background:var(--t-vermelho); color:#111317}
+html[data-theme="light"] .gz .ch-tag.rd{color:#fff}
+.gz .ch-pips{gap:4px} .gz .ch-pips i{width:16px; height:8px; background:var(--s3); transform:skewX(calc(var(--corte) * -1))}
+.gz .ch-pips i.on{background:var(--cap)} .gz .ch-pips i.obra{background:color-mix(in srgb,var(--cap) 45%,var(--s3))}
+.gz .chx-fatos-2 dd{font-size:clamp(17px,1.3vw,21px); line-height:1.15; font-style:italic; font-stretch:110%; text-wrap:balance}
+.gz .chx-fin > .chx-g{align-content:start}
+/* as instalações: a foto do prédio, o nome, o nível e a obra */
+.gz-instals{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:4px}
+.gz-instals.uma{grid-template-columns:minmax(0,560px)}
+.gz .chx-hosp .gz-instals .ch-card{display:flex; flex-direction:column; padding:0 0 16px; background:var(--bg); border-radius:var(--raio); overflow:hidden; box-shadow:inset 0 0 0 1px var(--regua)}
+.gz-instals .ch-card > :not(.gz-instal-foto){margin-left:18px; margin-right:18px}
+.gz-instal-foto{margin-bottom:14px; background:var(--s2); clip-path:polygon(0 0,100% 0,100% 100%,0 calc(100% - 16px))}
+.gz-instal-foto img{display:block; width:100%; aspect-ratio:16/9; object-fit:cover}
+.gz .chx-pg .gz-instals .ch-card .on{font-size:18px; font-style:italic; font-weight:800; font-stretch:115%; text-transform:uppercase; line-height:1.08}
+.gz .chx-hosp .dn-creditos{margin:12px 0 0}
+
+/* ── o que sobra no pé do índice do piloto ── */
+.gz .pp-ajustes button{box-shadow:none; border-radius:var(--raio-s); min-height:38px; padding:0 12px; color:var(--soft)}
+.gz .pp-ajustes b{color:var(--ink); font-weight:700}
+@media (hover:hover) and (pointer:fine){ .gz .pp-ajustes button:hover{background:var(--s1)} }
+.gz .chx-rail-pe .chx-rep{box-shadow:none; padding:8px 12px 12px}
+.gz .chx-rail-pe .chx-rep b{font-style:italic; font-stretch:112%}
+.gz .chx-equipe span span{display:inline; margin:0}
+
+/* ═══ O PILOTO ═══ os tokens do painel (--pp-*) apontam para o guia */
+.pp.gz{--pp-fundo:var(--papel); --pp-trilho:#0a0c0f; --pp-painel:transparent; --pp-painel2:var(--s1); --pp-borda:var(--linha); --pp-borda2:var(--s4);
+  --pp-cor:var(--cap-txt); --pp-cor2:var(--cap); --pp-barra:var(--cap); --pp-acao:var(--org); --pp-acao-tx:var(--org-on); --pp-tinta:var(--ink); --pp-suave:var(--soft); --pp-fraca:var(--faint);
+  --pp-larg:114%; --pp-ital:italic; --pp-peso:800; --pp-raio:6px; --pp-forma:none; --pp-luz:none; --pp-textura:none; --pp-sombra:none; --pp-entrada:none; color-scheme:inherit}
+.pp.gz.chx{background:var(--papel)}
+.pp.gz .chx-main{background:none; padding:20px clamp(16px,2vw,28px) 64px}
+.pp.gz .chx-pg{padding:0; gap:18px}
+.pp.gz .chx-nav button[aria-current="page"]{color:#fff; background:transparent; box-shadow:none}
+.pp.gz .chx-equipe,.pp.gz .chx-rail-pe,.pp.gz .chx-sair{box-shadow:none}
+.pp.gz .chx-rail-pe{box-shadow:inset 0 1px 0 #232832}
+.pp.gz .chx-topo{padding:0; box-shadow:none}
+.pp.gz .chx-chip{box-shadow:none}
+.pp.gz .chx-p{border:0; border-radius:0; background:none; clip-path:none; overflow:visible; padding:14px 0 22px; box-shadow:inset 0 1px 0 var(--linha)}
+.pp.gz .chx-p > h2,.pp.gz .chx-p-cab{border-bottom:0; box-shadow:inset 0 -4px 0 var(--cap)}
+.pp.gz .chx-p-cab h2,.pp.gz .chx-p > h2{font-size:clamp(16px,1.15vw,19px); letter-spacing:0}
+.pp.gz .chx-faixa > .chx-p-cab{box-shadow:inset 0 -4px 0 var(--org)}
+.pp.gz .chx-prox-cab{padding-bottom:12px; box-shadow:inset 0 -4px 0 var(--cap)}
+.pp.gz .chx-prox-cab h2{font-size:22px; word-spacing:0}
+.pp.gz .chx-tracado{display:none}
+.pp.gz .chx-acao{border-radius:var(--raio-s); clip-path:none; min-height:52px; font-size:16px}
+.pp.gz .chx-acao2{border-radius:var(--raio-s); background:var(--s2); color:var(--ink)}
+.pp.gz .pp-linha,.pp.gz .pp-col{gap:18px}
+.pp.gz .pp-l1{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr); align-items:start}
+.pp.gz .chx-barra s{height:6px; border-radius:1px; background:var(--s3)}
+.pp.gz .chx-barra s i{border-radius:0}
+.pp.gz .chx-barra span{color:var(--ink)}
+.pp.gz .chx-barra b{font-size:17px}
+/* a capa do piloto: a foto do carro à esquerda, o cartão dele à direita */
+.pp.gz .pp-capa{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); grid-template-rows:1fr auto auto; min-height:0; background:var(--bg); color:var(--ink); border:0; border-radius:var(--raio); clip-path:none; box-shadow:none}
+.pp.gz .pp-capa::before,.pp.gz .pp-capa::after,.pp.gz .pp-orn{display:none}
+.pp.gz .pp-capa > img{position:relative; inset:auto; grid-column:1; grid-row:1 / span 2; width:100%; height:100%; min-height:300px; object-fit:cover; z-index:0; animation:none; clip-path:polygon(0 0,100% 0,calc(100% - 74px) 100%,0 100%)}
+.pp.gz .pp-capa-tx{grid-column:2; grid-row:1; grid-template-columns:auto minmax(0,1fr) auto; gap:18px; align-items:center; padding:22px 22px 14px 4px}
+.pp.gz .pp-ret{width:104px; height:130px; border-radius:0; box-shadow:none; background:var(--org); clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}
+.pp.gz .pp-ret > span{font-stretch:112%; font-style:italic; font-size:38px; color:var(--org-on)}
+.pp.gz .pp-ret i{font-stretch:108%; font-style:italic}
+.pp.gz .pp-capa h2{font-size:clamp(20px,1.7vw,28px); line-height:1.02; text-shadow:none; letter-spacing:0; overflow-wrap:normal}
+.pp.gz .pp-meta{color:var(--soft); font-size:13.5px; margin-top:9px; gap:4px 9px}
+.pp.gz .pp-meta s{background:var(--s4)}
+.pp.gz .pp-nota-capa{color:var(--t-amarelo)}
+.pp.gz .pp-geral{background:none; clip-path:none; border:0; border-radius:0; padding:0; min-width:0; width:auto; height:auto; align-self:center; justify-items:end}
+.pp.gz .pp-geral b{font-size:clamp(58px,5vw,84px); font-stretch:125%; letter-spacing:-.05em; color:var(--org-txt)}
+.pp.gz .pp-geral span{color:var(--faint); font-size:12px; margin-top:8px}
+.pp.gz .pp-anel{display:none}
+.pp.gz .pp-faixa{grid-column:2; grid-row:2; grid-template-columns:repeat(2,minmax(0,1fr)); background:none; border:0; padding:0 22px 12px 4px; gap:0 18px; align-self:end}
+.pp.gz .pp-faixa > div{padding:10px 0; box-shadow:inset 0 1px 0 var(--linha)}
+.pp.gz .pp-faixa > div + div::before{display:none}
+.pp.gz .pp-faixa dt{color:var(--faint)}
+.pp.gz .pp-faixa dd{color:var(--ink); font-size:18px; font-stretch:106%}
+.pp.gz .pp-faixa s{height:6px; background:var(--s3); border-radius:1px}
+.pp.gz .pp-credito{grid-column:1/-1; grid-row:3; background:none; color:var(--faint); padding:8px 18px 12px; font-size:11.5px}
+/* a torre: as linhas do cronômetro */
+.pp.gz .pp-torre ol{gap:0}
+.pp.gz .pp-torre li{grid-template-columns:32px 5px minmax(0,1fr) auto; background:none; border-radius:0; min-height:38px; padding:0 8px 0 0; box-shadow:inset 0 -1px 0 var(--linha)}
+.pp.gz .pp-torre li b{background:none; justify-items:start; font-size:16px; color:var(--ink)}
+.pp.gz .pp-torre li s{height:18px; border-radius:0; transform:skewX(calc(var(--corte) * -1))}
+.pp.gz .pp-torre li span{font-size:15px; font-weight:650; text-transform:none; letter-spacing:0}
+.pp.gz .pp-torre li.eu{background:color-mix(in srgb,var(--org) 16%,var(--bg)); border-radius:var(--raio-s); box-shadow:none}
+.pp.gz .pp-torre li.eu b{background:none; color:var(--org-txt)}
+.pp.gz .pp-torre li.sep{min-height:8px; box-shadow:none}
+.pp.gz .pp-nums .ouro dd,.pp.gz .pp-stats td.ouro,.pp.gz .pp-tab tr.campeao td.cl,.pp.gz .pp-tab tr.campeao td.ano{color:var(--t-roxo)}
+.pp.gz .pp-conq .ouro .ico{fill:var(--t-roxo)}
+.pp.gz .pp-nums dd{font-size:32px}
+.pp.gz .pp-tab td{border-bottom:0; box-shadow:inset 0 -1px 0 var(--linha)}
+.pp.gz .pp-stats td.n{font-size:20px}
+.pp.gz .pp-tab td.ano,.pp.gz .pp-tab td.cl{font-style:italic; font-stretch:108%}
+@media (hover:hover) and (pointer:fine){ .pp.gz .pp-tab tbody tr:hover td{background:var(--s1)} .pp.gz .pp-stats tbody tr:hover td{background:none} }
+.pp.gz .pp-nots li,.pp.gz .pp-conq li,.pp.gz .pp-gente > div{border-bottom:0; box-shadow:inset 0 -1px 0 var(--linha)}
+.pp.gz .pp-nots .pav,.pp.gz .pp-nots .pic{border-radius:2px; background-color:var(--s2)}
+.pp.gz .pp-gente s{height:6px; border-radius:1px; background:var(--s3)}
+.pp.gz .pp-h3{font-size:12px; font-weight:750; text-transform:uppercase; letter-spacing:.06em; color:var(--faint)}
+.pp.gz .pp-ritmo .ln{stroke:var(--cap)} .pp.gz .pp-ritmo .ar{fill:color-mix(in srgb,var(--cap) 14%,transparent)}
+.pp.gz .pp-eq h3{font-size:clamp(24px,2.2vw,34px); line-height:1}
+.pp.gz .pp-eq s{background:var(--org); transform:skewX(calc(var(--corte) * -1)); border-radius:0}
+.pp.gz table.rt tbody tr.next{background:color-mix(in srgb,var(--org) 14%,transparent)}
+.pp.gz .post{border-radius:var(--raio-s); background:var(--s1)}
+.pp.gz .pp-entra{animation:none}
+.pp.gz .pp-intro{display:none}
+
+/* ═══ AS FICHAS DE CRIAÇÃO ═══ a abertura larga e um painel por passo */
+#scr-chefe-novo,#scr-new{--ficha:min(1360px, 100%)}
+body:is([data-tela="chefe-novo"],[data-tela="new"]) :is(#scr-chefe-novo,#scr-new){max-width:none; padding:20px clamp(16px,2.4vw,36px) 72px}
+.gz-ficha{width:var(--ficha); margin-left:auto; margin-right:auto; max-width:none}
+.form-hd.gz-ficha{padding:0; margin-bottom:26px; border:0; background:none}
+.form-hd.gz-ficha .dn-palco-tit h1{font-size:min(clamp(38px,4vw,66px), calc(100cqi / (var(--n, 8) * .96)))}
+.form-hd.gz-ficha .dn-palco-tit p{color:color-mix(in srgb,var(--cap-on) 88%,transparent); font-size:15px; max-width:56ch}
+.passo.gz-ficha{display:grid; grid-template-columns:minmax(150px,220px) minmax(0,1fr); gap:0 28px; margin-top:0; margin-bottom:26px; padding:0; border:0; box-shadow:inset 0 1px 0 var(--linha)}
+.passo.gz-ficha .passo-n{position:static; padding:14px 0 0; background:none; border:0}
+.passo.gz-ficha .passo-n span{font-size:clamp(16px,1.2vw,20px); font-style:italic; font-weight:800; font-stretch:118%; text-transform:uppercase; line-height:1.05; color:var(--ink); background:none}
+.passo.gz-ficha .passo-n::before{content:''; display:block; width:46px; height:4px; margin-bottom:12px; background:var(--org); transform:skewX(calc(var(--corte) * -1))}
+.passo.gz-ficha > .card{background:none; border:0; border-radius:0; box-shadow:none; padding:16px 0 4px}
+.gz-ficha .lbl{font-size:12px; font-weight:750; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); font-stretch:98%}
+.gz-ficha .ch-opt{border-radius:var(--raio-s); min-height:42px; background:var(--s1); color:var(--soft); border:0; box-shadow:inset 0 0 0 1px var(--regua); font-weight:650; font-stretch:102%}
+.gz-ficha .ch-opt.sel{background:var(--org); color:var(--org-on); box-shadow:none}
+.gz-ficha input[type=text],.gz-ficha input[type=number],.gz-ficha input[type=search],.gz-ficha select{border-radius:var(--raio-s); background:var(--s1); color:var(--ink); border:0; box-shadow:inset 0 0 0 1px var(--regua-forte)}
+.gz-ficha input:focus,.gz-ficha select:focus{box-shadow:inset 0 0 0 2px var(--org-txt); outline:none}
+.gz-ficha .btn-gold,.gz-ficha .btn-primary{background:var(--org); color:var(--org-on)}
+/* as escolhas: superfície lisa de canto curto; a escolhida leva a cor da ação */
+.gz-ficha :is(.dec,.sty,.ser,.dil,.ch-cen-atalho){border-radius:var(--raio-s); background:var(--s1); border:0; box-shadow:inset 0 0 0 1px var(--regua); transition:background .16s,box-shadow .16s}
+.gz-ficha :is(.dec,.sty,.ser,.dil,.ch-cen-atalho):hover{background:var(--s2); box-shadow:inset 0 0 0 1px var(--regua-forte)}
+.gz-ficha .dec::after{display:none}
+.gz-ficha .dec b{font-size:30px; font-style:italic; font-weight:800; font-stretch:114%; font-variant-numeric:tabular-nums}
+.gz-ficha .dec .tag{font-weight:650; color:var(--ink)}
+.gz-ficha :is(.sty,.ser,.dil) b{font-size:17px; font-weight:750; font-stretch:106%}
+.gz-ficha :is(.dec,.sty,.ser,.dil).sel{background:var(--org); color:var(--org-on); box-shadow:none}
+.gz-ficha :is(.dec,.sty,.ser,.dil).sel :is(b,span,.tag,.ds,.sd,.sl){color:var(--org-on)}
+.gz-ficha .yr-b{border-radius:2px; min-width:58px; background:var(--s1); color:var(--soft); font-weight:650; font-variant-numeric:tabular-nums; box-shadow:inset 0 0 0 1px var(--regua)}
+.gz-ficha .yr-b:hover{background:var(--s2); color:var(--ink)}
+.gz-ficha .yr-b.sel{background:var(--org); color:var(--org-on); box-shadow:none}
+.gz-ficha .ser::before{left:18px; top:20px; bottom:auto; width:6px; height:17px; border-radius:1px; transform:skewX(calc(var(--corte) * -1))}
+.gz-ficha .ser .sh{padding-left:12px}
+.gz-ficha .ser.sel::before{background:var(--org-on)}
+#chnEquipe{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:8px}
+#chnEquipe > :not(.offer){grid-column:1/-1; margin:0 0 4px !important}
+.gz-ficha .offer{margin:0; border:0; border-radius:var(--raio-s); background:var(--s1); box-shadow:inset 0 0 0 1px var(--regua)}
+.gz-ficha .offer:hover{background:var(--s2)}
+.gz-ficha .offer .on{font-size:18px; font-weight:750; font-stretch:106%}
+.gz-ficha .offer .pill{border-radius:2px}
+.gz-ficha .offer.escolhida,.gz-ficha .offer.escolhida:hover{background:var(--org); color:var(--org-on)}
+.gz-ficha .offer.escolhida :is(.on,.od,.od *){color:var(--org-on) !important}
+.gz-ficha .offer.escolhida .ok-sel{display:none}
+.gz-esc{display:inline-flex; align-items:center; justify-content:center; flex:none; width:54px; height:34px; padding:4px 6px; border-radius:3px; background:#f7f7f5; box-sizing:border-box}
+.gz-esc .mk{max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain}
+.gz-cor{flex:none; width:7px; height:22px; border-radius:1px; transform:skewX(calc(var(--corte) * -1))}
+.gz-ficha .switch{border-radius:var(--raio-s); background:var(--s1); box-shadow:inset 0 0 0 1px var(--regua)}
+.gz-ficha .pp-tabs{border-radius:var(--raio-s); background:var(--s1); box-shadow:inset 0 0 0 1px var(--regua)}
+.gz-ficha .pp-tabs button{border-radius:2px}
+.gz-ficha .pp-tabs button[aria-selected="true"]{background:var(--org); color:var(--org-on)}
+
+/* ═══ AS JANELAS ═══ */
+.modal.gz-modal{background:var(--bg); color:var(--ink); border:0; border-radius:var(--raio); box-shadow:var(--sombra-alta)}
+.modal.gz-modal{max-width:760px} .modal.gz-modal.wide{max-width:1000px} .modal.gz-modal.hc{max-width:1080px}
+.modal.gz-modal table.st tr.me{border-left:0}
+.modal.gz-modal .mclose{border-radius:var(--raio-s); background:var(--s2)}
+.gz .tchip{border-radius:2px}
+.gz .btn-gold:disabled,.gz .btn-primary:disabled{background:transparent !important}
+.modal.gz-modal .mhd{border:0; padding:22px 26px 16px; box-shadow:inset 0 -4px 0 var(--cap)}
+.modal.gz-modal .mhd::before{display:none}
+.modal.gz-modal .mhd h2{font-size:clamp(21px,1.7vw + 8px,30px); font-style:italic; font-weight:800; font-stretch:118%; letter-spacing:-.005em; line-height:1.02; text-wrap:balance}
+.modal.gz-modal .mbd{padding:16px 26px 20px}
+.modal.gz-modal .mft{padding:14px 26px 22px; background:var(--bg); box-shadow:inset 0 1px 0 var(--linha)}
+.modal.gz-modal .offer,.modal.gz-modal .ch-card{border:0; border-radius:var(--raio-s); background:var(--s1); box-shadow:inset 0 0 0 1px var(--regua)}
+@media (hover:hover) and (pointer:fine){ .modal.gz-modal button.offer:hover:not(:disabled){background:var(--s2)} }
+.modal.gz-modal .res-nar{border-left:0; border-radius:var(--raio-s); background:var(--s1)}
+.modal.gz-modal h3,.modal.gz-modal h4{font-style:italic; font-weight:800; font-stretch:112%; text-transform:uppercase}
+
+/* ═══ telas menores ═══ */
+@media (max-width:1240px){
+  .gz-instals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gz .chx-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pp.gz .pp-l1{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pp.gz .pp-l1 > .pp-col{grid-column:1/-1; grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1180px){ .gz .dn-palco.casa .dn-palco-placar{grid-template-columns:repeat(2,max-content)} }
+@media (max-width:1100px){
+  .gz .chx-visao{grid-template-columns:minmax(0,1fr)}
+  .pp.gz .pp-capa{grid-template-columns:minmax(0,1fr); grid-template-rows:none; padding-top:0}
+  .pp.gz .pp-capa > img{grid-column:1; grid-row:auto; aspect-ratio:16/7; height:auto; min-height:0; clip-path:polygon(0 0,100% 0,100% 100%,0 calc(100% - 18px))}
+  .pp.gz .pp-capa-tx,.pp.gz .pp-faixa,.pp.gz .pp-credito{grid-column:1; grid-row:auto}
+  .pp.gz .pp-capa-tx,.pp.gz .pp-faixa{padding-left:18px; padding-right:18px}
+}
+@media (max-width:980px){
+  .passo.gz-ficha{grid-template-columns:minmax(0,1fr)}
+  .gz .chx-rail{padding:0}
+  .pp.gz .chx-nav button[aria-current="page"]{background:var(--c); color:var(--c-on)}
+  .pp.gz .chx-main{padding:14px 12px 48px}
+  .pp.gz .chx-pg{gap:14px}
+  .gz .chx-sair-movel{border-radius:var(--raio-s)}
+}
+@media (max-width:700px){
+  .gz-instals{grid-template-columns:minmax(0,1fr)}
+  .gz .chx-2,.gz .chx-3,.pp.gz .pp-l1,.pp.gz .pp-l1 > .pp-col,.pp.gz .pp-l2{grid-template-columns:minmax(0,1fr)}
+  /* no celular: a etapa, o carro com os pilotos, a tabela */
+  .gz .chx-visao > .chx-col{display:contents}
+  .gz .chx-visao > .chx-col > .chx-prox{order:-1}
+  .gz .chx-chips{display:flex; box-shadow:none}
+  .gz .dn-palco.casa .dn-palco-placar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gz .dn-palco-placar .chx-chip b{white-space:normal}
+  .gz .chx-capa > img{flex:none; height:auto; min-height:0; aspect-ratio:16/9}
+  .gz .chx-pilotos{grid-template-columns:minmax(0,1fr); padding:8px 14px 0}
+  .gz .chx-pil,.gz .chx-pil + .chx-pil{grid-template-columns:80px minmax(0,1fr); gap:14px}
+  .gz .chx-pil figure{width:80px; height:auto; min-height:104px}
+  .gz .chx-credito{padding:9px 14px 12px}
+  .gz .chx-hosp .mhd h2{font-size:21px}
+  .gz-num{font-size:56px}
+  .gz .dn-pista svg{max-height:132px}
+  .gz .dn-pista figcaption small{display:none}
+  .modal.gz-modal .mhd{padding:18px 16px 13px} .modal.gz-modal .mbd{padding:12px 16px 16px} .modal.gz-modal .mft{padding:12px 16px 18px}
+  .pp.gz .pp-capa > img{aspect-ratio:16/9}
+  .pp.gz .pp-capa-tx{grid-template-columns:auto minmax(0,1fr) auto; gap:14px; padding:16px 14px 10px}
+  .pp.gz .pp-ret{width:84px; height:106px}
+  .pp.gz .pp-geral{position:static; align-self:start}
+  .pp.gz .pp-geral b{font-size:46px}
+  .pp.gz .pp-faixa{display:grid; padding:0 14px 8px; overflow:visible}
+  .pp.gz .pp-faixa > div{min-width:0}
+}
+.sem-mov .gz .chx-et .r,.sem-mov .gz .ch-opt{transition:none}

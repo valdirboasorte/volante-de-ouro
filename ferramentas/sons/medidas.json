@@ -1,0 +1,267 @@
+{
+"f1-50": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.77896
+},
+"f1-60": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.7378
+},
+"f1-60v12": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.72787
+},
+"f1-dfv": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.87313
+},
+"f1-boxer": {
+"t": "laco",
+"ini": 0.15,
+"fim": 1.22438
+},
+"f1-turbo": {
+"t": "laco",
+"ini": 0.15,
+"fim": 1.23644
+},
+"f1-turbo6": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.73193
+},
+"f1-90v8": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.70351
+},
+"f1-90v10": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.93195
+},
+"f1-v10": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.71887
+},
+"f1-v8": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.70769
+},
+"nascar": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.73993
+},
+"nascar-velho": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.7046
+},
+"v8": {
+"t": "laco",
+"ini": 0.15,
+"fim": 1.5749
+},
+"fe": {
+"t": "laco",
+"ini": 0.15,
+"fim": 1.0929
+},
+"kart": {
+"t": "laco",
+"ini": 0.15,
+"fim": 1.0856
+},
+"f1-v8b": {
+"t": "laco",
+"ini": 0.15,
+"fim": 1.0181
+},
+"v12": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.70027
+},
+"gt": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.75748
+},
+"turismo": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.70474
+},
+"luz": {
+"t": "efeito",
+"dur": 0.27
+},
+"apagou": {
+"t": "efeito",
+"dur": 1.098
+},
+"radio": {
+"t": "efeito",
+"dur": 0.328
+},
+"radio2": {
+"t": "efeito",
+"dur": 0.8
+},
+"pistola": {
+"t": "efeito",
+"dur": 1.112
+},
+"pistola2": {
+"t": "efeito",
+"dur": 0.884
+},
+"macaco": {
+"t": "efeito",
+"dur": 0.71
+},
+"buzina": {
+"t": "efeito",
+"dur": 0.425
+},
+"publico": {
+"t": "efeito",
+"dur": 7.0
+},
+"batida1": {
+"t": "efeito",
+"dur": 2.099
+},
+"batida2": {
+"t": "efeito",
+"dur": 1.6
+},
+"batida3": {
+"t": "efeito",
+"dur": 1.341
+},
+"toque1": {
+"t": "efeito",
+"dur": 0.536
+},
+"toque2": {
+"t": "efeito",
+"dur": 0.85
+},
+"clique": {
+"t": "efeito",
+"dur": 0.027
+},
+"pneu": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.74082
+},
+"pneu2": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.99503
+},
+"brita": {
+"t": "laco",
+"ini": 0.15,
+"fim": 2.16263
+},
+"chuva": {
+"t": "laco",
+"ini": 0.15,
+"fim": 4.39594
+},
+"vento": {
+"t": "laco",
+"ini": 0.15,
+"fim": 4.44132
+},
+"torcida": {
+"t": "laco",
+"ini": 0.15,
+"fim": 6.86932
+},
+"nascar2": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.80263
+},
+"indy-38": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.82633
+},
+"wec-50": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.72265
+},
+"wec-250": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.75603
+},
+"wec-t70": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.94474
+},
+"wec-a443": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.71036
+},
+"wec-956": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.74855
+},
+"wec-c11": {
+"t": "laco",
+"ini": 0.15,
+"fim": 1.15832
+},
+"wec-r8": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.95385
+},
+"wec-diesel": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.8076
+},
+"wec-aston": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.7322
+},
+"gt-v8": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.90311
+},
+"gt-v10": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.86417
+},
+"corvette": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.89973
+},
+"dtm-v6": {
+"t": "laco",
+"ini": 0.15,
+"fim": 0.70336
+}
+}

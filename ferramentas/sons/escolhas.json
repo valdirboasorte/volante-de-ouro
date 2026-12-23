@@ -1,0 +1,320 @@
+{
+ "motores": {
+  "f1-50": {
+   "arq": "commons/Mercedes_W196_1954_static.ogg",
+   "ini": 16.02,
+   "dur": 1.6,
+   "fixo": 1
+  },
+  "f1-60": {
+   "arq": "commons/BRM_P578_1962_.ogg",
+   "ini": 3.6,
+   "dur": 1.4
+  },
+  "f1-60v12": {
+   "arq": "commons/Ferrari_312_68_1968_.ogg",
+   "ini": 3.02,
+   "dur": 1.2
+  },
+  "f1-dfv": {
+   "arq": "commons/McLaren-Cosworth_M23_1973_.ogg",
+   "ini": 1.97,
+   "dur": 1.4
+  },
+  "f1-boxer": {
+   "arq": "commons/Ferrari_312_B3S_Spazzaneve_1972_.ogg",
+   "ini": 3.6,
+   "dur": 1.2
+  },
+  "f1-turbo": {
+   "arq": "commons/McLaren-Honda_MP4_4_1988_driven_by_Bruno_Senna.ogg",
+   "ini": 6.15,
+   "dur": 1.3
+  },
+  "f1-turbo6": {
+   "arq": "commons/McLaren-Tag_MP4_2C_1986_.ogg",
+   "ini": 5.46,
+   "dur": 1.2
+  },
+  "f1-90v8": {
+   "arq": "commons/Benetton-Ford_B192_1992_.ogg",
+   "ini": 22.41,
+   "dur": 1.2
+  },
+  "f1-90v10": {
+   "arq": "commons/Williams-Renault_FW18_1996_.ogg",
+   "ini": 5.92,
+   "dur": 1.2
+  },
+  "f1-v10": {
+   "arq": "commons/Red_Bull-Cosworth_RB1_2005_.ogg",
+   "ini": 18.69,
+   "dur": 1.3
+  },
+  "f1-v8": {
+   "arq": "commons/Ferrari_F60_2009_.ogg",
+   "ini": 5.8,
+   "dur": 1.2
+  },
+  "f1-v8b": {
+   "arq": "fs/200810.ogg",
+   "ini": 6.39,
+   "dur": 1.2
+  },
+  "v12": {
+   "arq": "commons/Superleague_Formula_V12_Brands_Hatch_2010.ogg",
+   "ini": 118.31,
+   "dur": 1.8
+  },
+  "nascar": {
+   "arq": "fs/19938.ogg",
+   "ini": 19.9,
+   "dur": 1.4
+  },
+  "nascar-velho": {
+   "arq": "commons/AVS_Shadow-Chevrolet_MK1_1970_.ogg",
+   "ini": 6.73,
+   "dur": 1.2
+  },
+  "v8": {
+   "arq": "bsb/ac-cobra-engine-s0534.mp3",
+   "ini": 9.98,
+   "dur": 1.6
+  },
+  "gt": {
+   "arq": "fs/399159.ogg",
+   "ini": 5.69,
+   "dur": 1.9
+  },
+  "turismo": {
+   "arq": "fs/662820.ogg",
+   "ini": 10.1,
+   "dur": 1.2
+  },
+  "fe": {
+   "arq": "fs/761685.ogg",
+   "ini": 3.48,
+   "dur": 1.3
+  },
+  "kart": {
+   "arq": "ia/kart-bruxelas.ogg",
+   "ini": 92.42,
+   "dur": 1.4
+  },
+  "nascar2": {
+   "arq": "ia/cokezero400.m4a",
+   "ini": 20.2,
+   "dur": 1.6
+  },
+  "indy-38": {
+   "arq": "commons/Lotus-Ford_38_1965_.ogg",
+   "ini": 4.41,
+   "dur": 1.4
+  },
+  "wec-50": {
+   "arq": "commons/Jaguar_D-Type_Long_Nose_1956_.ogg",
+   "ini": 8.71,
+   "dur": 1.2
+  },
+  "wec-250": {
+   "arq": "commons/Ferrari_250_GT_SWB_Breadvan_1961_.ogg",
+   "ini": 21.01,
+   "dur": 1.2
+  },
+  "wec-t70": {
+   "arq": "commons/Lola-Chevrolet_T70_MK3_1968_.ogg",
+   "ini": 3.48,
+   "dur": 1.2
+  },
+  "wec-a443": {
+   "arq": "commons/Alpine-Renault_A443_1978_.ogg",
+   "ini": 9.29,
+   "dur": 1.2
+  },
+  "wec-956": {
+   "arq": "commons/Porsche_956B_1984_.ogg",
+   "ini": 4.41,
+   "dur": 1.3
+  },
+  "wec-c11": {
+   "arq": "commons/Sauber-Mercedes_C11_1990_.ogg",
+   "ini": 5.22,
+   "dur": 1.2
+  },
+  "wec-r8": {
+   "arq": "commons/Audi_R8R_1999_.ogg",
+   "ini": 5.69,
+   "dur": 1.2
+  },
+  "wec-diesel": {
+   "arq": "commons/Peugeot_908_HDI_FAP_2009_.ogg",
+   "ini": 12.3,
+   "dur": 2.0
+  },
+  "wec-aston": {
+   "arq": "commons/Lola-Aston_Martin_LMP1_2009_.ogg",
+   "ini": 3.25,
+   "dur": 1.3
+  },
+  "gt-v8": {
+   "arq": "commons/BMW_M3_GT2_2010_.ogg",
+   "ini": 3.13,
+   "dur": 1.2
+  },
+  "gt-v10": {
+   "arq": "commons/Audi_R8_LMS_2010_.ogg",
+   "ini": 2.67,
+   "dur": 1.2
+  },
+  "corvette": {
+   "arq": "commons/Chevrolet_Corvette_C6_ZR1_recorded2010.ogg",
+   "ini": 3.72,
+   "dur": 1.2
+  },
+  "dtm-v6": {
+   "arq": "commons/Alfa_Romeo_155_DTM_1993_.ogg",
+   "ini": 2.9,
+   "dur": 2.0
+  }
+ },
+ "efeitos": {
+  "luz": {
+   "arq": "bsb/aerospace-beep-1-s2380.mp3",
+   "ini": 0,
+   "dur": 0.31,
+   "pico": 0.55,
+   "sai": 0.03
+  },
+  "apagou": {
+   "arq": "fs/446142.ogg",
+   "ini": 0,
+   "dur": 1.1,
+   "pico": 0.8
+  },
+  "radio": {
+   "arq": "bsb/walkie-talkie-start-s0589.mp3",
+   "ini": 0.3,
+   "dur": 0.75,
+   "pico": 0.6
+  },
+  "radio2": {
+   "arq": "bsb/radio-interference-1-s2510.mp3",
+   "ini": 0.4,
+   "dur": 0.8,
+   "pico": 0.45,
+   "sai": 0.2
+  },
+  "pistola": {
+   "arq": "fs/349398.ogg",
+   "ini": 0,
+   "dur": 1.15,
+   "pico": 0.75
+  },
+  "pistola2": {
+   "arq": "bsb/impact-wrench-1-s0964.mp3",
+   "ini": 0.2,
+   "dur": 1.0,
+   "pico": 0.75
+  },
+  "macaco": {
+   "arq": "bsb/pneumatic-brake-released-s1490.mp3",
+   "ini": 0,
+   "dur": 0.88,
+   "pico": 0.7
+  },
+  "buzina": {
+   "arq": "bsb/pneumatic-horn-simple-1-s1827.mp3",
+   "ini": 0,
+   "dur": 0.47,
+   "pico": 0.7
+  },
+  "publico": {
+   "arq": "bsb/applause-600-people-s0021.mp3",
+   "ini": 1.6,
+   "dur": 7,
+   "pico": 0.7,
+   "sai": 3
+  },
+  "batida1": {
+   "arq": "fs/40158.ogg",
+   "ini": 0,
+   "dur": 2.6,
+   "pico": 0.95,
+   "sai": 0.6
+  },
+  "batida2": {
+   "arq": "fs/237375.ogg",
+   "ini": 0,
+   "dur": 1.6,
+   "pico": 0.95,
+   "sai": 0.5
+  },
+  "batida3": {
+   "arq": "fs/530486.ogg",
+   "ini": 0,
+   "dur": 1.4,
+   "pico": 0.9,
+   "sai": 0.5
+  },
+  "toque1": {
+   "arq": "fs/620077.ogg",
+   "ini": 0,
+   "dur": 0.6,
+   "pico": 0.8,
+   "sai": 0.2
+  },
+  "toque2": {
+   "arq": "bsb/falling-sheet-steel-bar-3-s1773.mp3",
+   "ini": 0,
+   "dur": 0.9,
+   "pico": 0.7,
+   "sai": 0.4
+  },
+  "clique": {
+   "arq": "bsb/falling-sheet-steel-bar-1-s1771.mp3",
+   "ini": 0,
+   "dur": 0.07,
+   "pico": 0.35,
+   "sai": 0.05
+  },
+  "pneu": {
+   "arq": "bsb/screeching-tires-1-s2368.mp3",
+   "ini": 0.3,
+   "dur": 0.9,
+   "laco": 1,
+   "baixo": 300
+  },
+  "pneu2": {
+   "arq": "bsb/screeching-tires-3-s2370.mp3",
+   "ini": 0.45,
+   "dur": 1.4,
+   "laco": 1,
+   "baixo": 300
+  },
+  "brita": {
+   "arq": "bsb/bike-on-gravel-mtb-1-s1284.mp3",
+   "ini": 15,
+   "dur": 2.6,
+   "laco": 1,
+   "baixo": 120
+  },
+  "chuva": {
+   "arq": "bsb/rain-on-car-windshield-s1295.mp3",
+   "ini": 30,
+   "dur": 5,
+   "laco": 1
+  },
+  "vento": {
+   "arq": "bsb/car-interior-90-km-h-s3097.mp3",
+   "ini": 90,
+   "dur": 5,
+   "laco": 1
+  },
+  "torcida": {
+   "arq": "bsb/spanish-crowd-s0825.mp3",
+   "ini": 50,
+   "dur": 9,
+   "laco": 1
+  }
+ }
+}

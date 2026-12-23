@@ -49,17 +49,17 @@
     if(lang === 'pt') return s;
     const amount = (number, unit, currency) => {
       if(lang === 'ja'){
-        const value = Number(number.replace(',', '.')) * (unit === 'mi' ? 1e6 : 1e3);
+        const value = Number(number.replace(',', '.')) * (unit === 'bi' ? 1e9 : unit === 'mi' ? 1e6 : 1e3);
         const magnitude = value >= 1e8 ? 1e8 : value >= 1e4 ? 1e4 : 1;
         return currency + new Intl.NumberFormat('ja-JP', { maximumFractionDigits:4 }).format(value / magnitude)
           + (magnitude === 1e8 ? '億' : magnitude === 1e4 ? '万' : '');
       }
-      return lang === 'en' ? (currency ? currency + ' ' : '') + number.replace(',', '.') + (unit === 'mi' ? 'm' : 'k')
-        : (currency ? currency + ' ' : '') + number + (unit === 'mi' ? ' M' : ' mil');
+      return lang === 'en' ? (currency ? currency + ' ' : '') + number.replace(',', '.') + (unit === 'bi' ? 'bn' : unit === 'mi' ? 'm' : 'k')
+        : (currency ? currency + ' ' : '') + number + (unit === 'bi' ? ' mil M' : unit === 'mi' ? ' M' : ' mil');
     };
-    s = s.replace(/€\s*(\d+(?:,\d+)?)\s*(mi|mil)\b/g, (_, number, unit) => amount(number, unit, '€'));
+    s = s.replace(/€\s*(\d+(?:,\d+)?)\s*(bi|mi|mil)\b/g, (_, number, unit) => amount(number, unit, '€'));
     /* A moeda e o valor podem estar em nós diferentes (por exemplo, um <b>). */
-    s = s.replace(/\b(\d+(?:,\d+)?)\s*(mi|mil)\b/g, (_, number, unit) => amount(number, unit, ''));
+    s = s.replace(/\b(\d+(?:,\d+)?)\s*(bi|mi|mil)\b/g, (_, number, unit) => amount(number, unit, ''));
     if(/^V\d+$/.test(s)) s = lang === 'en' ? s.replace('V','L') : lang === 'ja' ? s.slice(1) + '周目' : s;
     if(lang === 'en') s = s.replace(/\b(\d+)º(?=$|[^\p{L}\p{N}])/gu, (_, a) => {
       const n = Number(a), mod = n % 100;
@@ -69,10 +69,31 @@
     return s;
   }
 
+  /* datas: "12 de fevereiro de 2026", "5 fev 2026", "5 fev" e o mês sozinho. Só quando o trecho
+     inteiro é uma data, para não tocar em palavras como "out" e "set" no meio de uma frase */
+  const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const MESES_L = {
+    en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+    es: ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']
+  };
+  function date(source, lang){
+    const m = source.match(/^(?:(\d{1,2})(?: de)? )?(\p{L}{3,9})(?:(?: de| ·)? (\d{4}))?$/u);
+    if(!m) return null;
+    const nome = m[2].toLowerCase(), curto = nome.length === 3;
+    const i = MESES.findIndex(x => curto ? x.slice(0, 3) === nome : x === nome);
+    if(i < 0 || (curto && !m[1] && m[2] !== nome)) return null;
+    if(lang === 'ja') return (m[3] ? m[3] + '年' : '') + (i + 1) + '月' + (m[1] ? m[1] + '日' : '');
+    const mes = curto ? MESES_L[lang][i].slice(0, 3) : MESES_L[lang][i], de = lang === 'es' && !curto ? ' de ' : ' ';
+    return [m[1], mes, m[3]].filter(Boolean).join(de);
+  }
+
   function core(source, lang, depth, missing){
     if(lang === 'pt' || !locales[lang] || !source || names.has(source)) return source;
+    if(MESES_L[lang] || lang === 'ja'){ const d = date(source, lang); if(d) return d;
+      /* a dica das barras do ano: "maio: −€ 235 mil" */
+      const mv = source.match(/^(\p{L}{3,9})(: [−-]?€ ?[\d.,]+(?: (?:mil|mi|bi))?)$/u), mm = mv && date(mv[1], lang); if(mm) return mm + mv[2]; }
     if(/^[\d\s.,%+−–×ºª/€:()-]+$/.test(source) || /^[PV]\d+$/.test(source)
-      || /^(?:\d+\s*[×x]\s*)?(?:−|-)?€?\s*[\d.,]+\s*(?:mi|mil)$/.test(source)) return source;
+      || /^(?:\d+\s*[×x]\s*)?(?:−|-|\+\s*)?€?\s*[\d.,]+\s*(?:bi|mi|mil)$/.test(source)) return source;
     if(depth > 12){ if(missing && /\p{L}/u.test(source)) missing.add(source); return source; }
     const data = catalog(lang);
     if(data.exact.has(source)) return data.exact.get(source);

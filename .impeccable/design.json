@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-21T14:49:39.516Z",
+  "generatedAt": "2026-12-19T16:57:50.431Z",
   "title": "Design System: Volante de Ouro",
   "extensions": {
     "colorMeta": {
@@ -606,7 +606,1655 @@
         "name": "uma-coluna",
         "value": "700px"
       }
-    ]
+    ],
+    "ownerMode": {
+      "scope": ":is(#scr-dono,#scr-dono-novo) .dn (assets/dono/palco.css, depois de dono.css); site em volta via body[data-tela^=\"dono\"]; tema por html[data-theme] (escuro padrão).",
+      "supersedes": "O anuário diurno de 2026-12-18 (papel branco, cinco capítulos de cores nacionais, sombras de papel, caixa normal) e o palco escuro anterior.",
+      "northStar": "O guia do circuito",
+      "overview": "O ano é uma volta de um circuito real, as áreas são os três setores dos mapas oficiais de pista, cada resultado fala as cores da cronometragem e as bandeiras dizem a urgência. Asfalto grafite de noite, concreto do pit lane de dia. A cor da organização é o carro: capa, emblema, placa da volta e a única ação principal.",
+      "colorMeta": {
+        "dono-chao": {
+          "role": "neutral",
+          "displayName": "Asfalto (noite)",
+          "canonical": "#121314",
+          "oklch": "oklch(18.6% 0.003 248.0)",
+          "purpose": "Chão da central, do assistente e do site em volta à noite (padrão).",
+          "tonalRamp": [
+            "#0a0b0c",
+            "#232425",
+            "#3f4041",
+            "#5c5e5f",
+            "#7c7d7f",
+            "#9d9ea0",
+            "#c3c4c6",
+            "#eaebed"
+          ]
+        },
+        "dono-superficie": {
+          "role": "neutral",
+          "displayName": "Superfície (noite)",
+          "canonical": "#1a1b1d",
+          "oklch": "oklch(22.2% 0.004 264.5)",
+          "purpose": "Abertura, vistas, blocos do assistente, instalações.",
+          "tonalRamp": [
+            "#0a0b0d",
+            "#232426",
+            "#3f4042",
+            "#5c5e60",
+            "#7c7d80",
+            "#9d9ea1",
+            "#c3c4c7",
+            "#eaebee"
+          ]
+        },
+        "dono-s1": {
+          "role": "neutral",
+          "displayName": "Degrau 1",
+          "canonical": "#1f2123",
+          "oklch": "oklch(24.6% 0.005 248.0)",
+          "purpose": "Botão secundário, campo, linha do grid, hover.",
+          "tonalRamp": [
+            "#0a0b0d",
+            "#222426",
+            "#3e4042",
+            "#5b5e60",
+            "#7b7d80",
+            "#9c9fa1",
+            "#c2c4c7",
+            "#e9ebee"
+          ]
+        },
+        "dono-s2": {
+          "role": "neutral",
+          "displayName": "Degrau 2",
+          "canonical": "#26282b",
+          "oklch": "oklch(27.6% 0.006 258.4)",
+          "purpose": "Hover do secundário, fundo de foto ausente, selo neutro.",
+          "tonalRamp": [
+            "#0a0b0e",
+            "#222427",
+            "#3e4043",
+            "#5b5e61",
+            "#7b7d81",
+            "#9c9fa2",
+            "#c2c4c8",
+            "#e9ebef"
+          ]
+        },
+        "dono-s3": {
+          "role": "neutral",
+          "displayName": "Degrau 3",
+          "canonical": "#303236",
+          "oklch": "oklch(31.7% 0.008 264.5)",
+          "purpose": "Trilha das barras, passo feito, posição de rival.",
+          "tonalRamp": [
+            "#0a0b0e",
+            "#222428",
+            "#3e4044",
+            "#5b5e62",
+            "#7b7d82",
+            "#9c9ea3",
+            "#c2c4c9",
+            "#e9ebf0"
+          ]
+        },
+        "dono-s4": {
+          "role": "neutral",
+          "displayName": "Degrau 4",
+          "canonical": "#3f4247",
+          "oklch": "oklch(37.8% 0.009 260.7)",
+          "purpose": "Contorno de etapa por correr, barra de rolagem.",
+          "tonalRamp": [
+            "#090b0f",
+            "#212429",
+            "#3d4045",
+            "#5b5e63",
+            "#7a7d83",
+            "#9b9fa4",
+            "#c1c4ca",
+            "#e8ebf2"
+          ]
+        },
+        "dono-trilho": {
+          "role": "neutral",
+          "displayName": "Trilho de asfalto",
+          "canonical": "#0a0c0f",
+          "oklch": "oklch(15.3% 0.007 258.4)",
+          "purpose": "Índice lateral nos dois temas; fundo das cerimônias é o mesmo tom.",
+          "tonalRamp": [
+            "#090b0e",
+            "#222428",
+            "#3d4044",
+            "#5b5e62",
+            "#7b7d82",
+            "#9c9fa3",
+            "#c1c4c9",
+            "#e8ebf0"
+          ]
+        },
+        "dono-tinta": {
+          "role": "neutral",
+          "displayName": "Tinta",
+          "canonical": "#f3f5f8",
+          "oklch": "oklch(96.9% 0.005 258.3)",
+          "purpose": "Texto principal (linha branca pintada).",
+          "tonalRamp": [
+            "#0a0b0d",
+            "#232426",
+            "#3e4042",
+            "#5c5e60",
+            "#7c7d80",
+            "#9d9ea1",
+            "#c2c4c7",
+            "#e9ebee"
+          ]
+        },
+        "dono-tinta-suave": {
+          "role": "neutral",
+          "displayName": "Tinta suave",
+          "canonical": "#aeb5c1",
+          "oklch": "oklch(77.1% 0.019 261.3)",
+          "purpose": "Texto secundário.",
+          "tonalRamp": [
+            "#070b13",
+            "#1f242d",
+            "#3a404a",
+            "#585e69",
+            "#777e89",
+            "#989faa",
+            "#bdc4d1",
+            "#e4ecf8"
+          ]
+        },
+        "dono-tinta-fraca": {
+          "role": "neutral",
+          "displayName": "Tinta fraca",
+          "canonical": "#8a92a0",
+          "oklch": "oklch(65.8% 0.023 261.7)",
+          "purpose": "Legendas e rótulos.",
+          "tonalRamp": [
+            "#060b15",
+            "#1e242f",
+            "#39404c",
+            "#575e6b",
+            "#767e8b",
+            "#979fad",
+            "#bcc5d3",
+            "#e3ecfb"
+          ]
+        },
+        "dono-regua": {
+          "role": "neutral",
+          "displayName": "Fio",
+          "canonical": "#26282b",
+          "oklch": "oklch(27.6% 0.006 258.4)",
+          "purpose": "Fios entre linhas.",
+          "tonalRamp": [
+            "#0a0b0e",
+            "#222427",
+            "#3e4043",
+            "#5b5e61",
+            "#7b7d81",
+            "#9c9fa2",
+            "#c2c4c8",
+            "#e9ebef"
+          ]
+        },
+        "dono-regua-forte": {
+          "role": "neutral",
+          "displayName": "Fio forte",
+          "canonical": "#34363a",
+          "oklch": "oklch(33.2% 0.008 264.5)",
+          "purpose": "Contorno de controle (inset).",
+          "tonalRamp": [
+            "#0a0b0e",
+            "#222428",
+            "#3e4044",
+            "#5b5e62",
+            "#7b7d82",
+            "#9c9ea3",
+            "#c2c4c9",
+            "#e9ebf0"
+          ]
+        },
+        "dono-acao": {
+          "role": "tertiary",
+          "displayName": "Ação de perigo",
+          "canonical": "#e10600",
+          "oklch": "oklch(57.3% 0.233 29.5)",
+          "purpose": "Perigo armado, encerrar carreira, contagem de pendência.",
+          "tonalRamp": [
+            "#460000",
+            "#6f0000",
+            "#970000",
+            "#bf0000",
+            "#e7180d",
+            "#ff4d3c",
+            "#ff7963",
+            "#ffa38a"
+          ]
+        },
+        "dono-vermelho-texto": {
+          "role": "tertiary",
+          "displayName": "Vermelho de texto",
+          "canonical": "#ff6a5c",
+          "oklch": "oklch(70.8% 0.185 28.0)",
+          "purpose": "Perda, botão de perigo desarmado.",
+          "tonalRamp": [
+            "#3c0000",
+            "#620000",
+            "#880000",
+            "#ae1615",
+            "#d54339",
+            "#fc675a",
+            "#ff8f7e",
+            "#ffb7a4"
+          ]
+        },
+        "dono-verde": {
+          "role": "tertiary",
+          "displayName": "Verde",
+          "canonical": "#4fe08e",
+          "oklch": "oklch(80.9% 0.170 154.7)",
+          "purpose": "Ganho.",
+          "tonalRamp": [
+            "#001900",
+            "#003700",
+            "#005608",
+            "#00772c",
+            "#00994c",
+            "#15bc6d",
+            "#53e491",
+            "#80ffb7"
+          ]
+        },
+        "dono-dia-chao": {
+          "role": "neutral",
+          "displayName": "Concreto (dia)",
+          "canonical": "#dfddd8",
+          "oklch": "oklch(89.8% 0.007 88.6)",
+          "purpose": "Chão de dia, o pit lane.",
+          "tonalRamp": [
+            "#0c0b08",
+            "#252420",
+            "#41403c",
+            "#5f5d59",
+            "#7f7d79",
+            "#a09e99",
+            "#c6c4bf",
+            "#edebe6"
+          ]
+        },
+        "dono-dia-superficie": {
+          "role": "neutral",
+          "displayName": "Superfície (noite) (dia)",
+          "canonical": "#e9e8e4",
+          "oklch": "oklch(93.1% 0.005 95.1)",
+          "purpose": "Abertura, vistas, blocos do assistente, instalações.",
+          "tonalRamp": [
+            "#0c0b09",
+            "#252421",
+            "#40403d",
+            "#5e5e5a",
+            "#7e7d7a",
+            "#9f9e9b",
+            "#c5c4c0",
+            "#ecebe7"
+          ]
+        },
+        "dono-dia-s1": {
+          "role": "neutral",
+          "displayName": "Degrau 1 (dia)",
+          "canonical": "#e4e2dd",
+          "oklch": "oklch(91.3% 0.007 88.6)",
+          "purpose": "Botão secundário, campo, linha do grid, hover.",
+          "tonalRamp": [
+            "#0c0b08",
+            "#252420",
+            "#41403c",
+            "#5f5d59",
+            "#7f7d79",
+            "#a09e99",
+            "#c6c4bf",
+            "#edebe6"
+          ]
+        },
+        "dono-dia-s2": {
+          "role": "neutral",
+          "displayName": "Degrau 2 (dia)",
+          "canonical": "#d6d4cf",
+          "oklch": "oklch(87.0% 0.007 88.6)",
+          "purpose": "Hover do secundário, fundo de foto ausente, selo neutro.",
+          "tonalRamp": [
+            "#0c0b08",
+            "#252420",
+            "#41403b",
+            "#5f5d59",
+            "#7f7d78",
+            "#a09e99",
+            "#c6c4bf",
+            "#edebe6"
+          ]
+        },
+        "dono-dia-s3": {
+          "role": "neutral",
+          "displayName": "Degrau 3 (dia)",
+          "canonical": "#c8c6c0",
+          "oklch": "oklch(82.6% 0.009 91.5)",
+          "purpose": "Trilha das barras, passo feito, posição de rival.",
+          "tonalRamp": [
+            "#0c0b07",
+            "#25241f",
+            "#41403b",
+            "#5f5d58",
+            "#7f7d78",
+            "#a09e99",
+            "#c6c4be",
+            "#edebe5"
+          ]
+        },
+        "dono-dia-s4": {
+          "role": "neutral",
+          "displayName": "Degrau 4 (dia)",
+          "canonical": "#b3b1ab",
+          "oklch": "oklch(76.0% 0.009 91.5)",
+          "purpose": "Contorno de etapa por correr, barra de rolagem.",
+          "tonalRamp": [
+            "#0c0b07",
+            "#25241f",
+            "#41403b",
+            "#5f5d58",
+            "#7f7d77",
+            "#a09e98",
+            "#c6c4be",
+            "#edebe5"
+          ]
+        },
+        "dono-dia-tinta": {
+          "role": "neutral",
+          "displayName": "Tinta (dia)",
+          "canonical": "#0f1216",
+          "oklch": "oklch(18.1% 0.010 255.6)",
+          "purpose": "Texto principal (linha branca pintada).",
+          "tonalRamp": [
+            "#090b0f",
+            "#212429",
+            "#3c4045",
+            "#5a5e63",
+            "#7a7e83",
+            "#9b9fa4",
+            "#c0c4ca",
+            "#e7ecf2"
+          ]
+        },
+        "dono-dia-tinta-suave": {
+          "role": "neutral",
+          "displayName": "Tinta suave (dia)",
+          "canonical": "#3d4148",
+          "oklch": "oklch(37.4% 0.013 261.7)",
+          "purpose": "Texto secundário.",
+          "tonalRamp": [
+            "#080b11",
+            "#21242b",
+            "#3c4047",
+            "#5a5e65",
+            "#797d85",
+            "#9a9fa7",
+            "#bfc4cd",
+            "#e6ebf4"
+          ]
+        },
+        "dono-dia-tinta-fraca": {
+          "role": "neutral",
+          "displayName": "Tinta fraca (dia)",
+          "canonical": "#4d5259",
+          "oklch": "oklch(43.7% 0.013 256.8)",
+          "purpose": "Legendas e rótulos.",
+          "tonalRamp": [
+            "#080b11",
+            "#20242a",
+            "#3b4047",
+            "#595e65",
+            "#787e85",
+            "#999fa7",
+            "#bfc5cd",
+            "#e6ecf4"
+          ]
+        },
+        "dono-dia-regua": {
+          "role": "neutral",
+          "displayName": "Fio (dia)",
+          "canonical": "#cfcdc7",
+          "oklch": "oklch(84.8% 0.009 91.5)",
+          "purpose": "Fios entre linhas.",
+          "tonalRamp": [
+            "#0c0b07",
+            "#25241f",
+            "#41403b",
+            "#5f5d58",
+            "#7f7d78",
+            "#a09e99",
+            "#c6c4be",
+            "#edebe5"
+          ]
+        },
+        "dono-dia-regua-forte": {
+          "role": "neutral",
+          "displayName": "Fio forte (dia)",
+          "canonical": "#bdbbb5",
+          "oklch": "oklch(79.2% 0.009 91.5)",
+          "purpose": "Contorno de controle (inset).",
+          "tonalRamp": [
+            "#0c0b07",
+            "#25241f",
+            "#41403b",
+            "#5f5d58",
+            "#7f7d78",
+            "#a09e98",
+            "#c6c4be",
+            "#edebe5"
+          ]
+        },
+        "dono-dia-acao": {
+          "role": "tertiary",
+          "displayName": "Ação de perigo (dia)",
+          "canonical": "#b30500",
+          "oklch": "oklch(48.3% 0.196 29.6)",
+          "purpose": "Perigo armado, encerrar carreira, contagem de pendência.",
+          "tonalRamp": [
+            "#3e0000",
+            "#650000",
+            "#8b0000",
+            "#b20200",
+            "#d93c2d",
+            "#ff6350",
+            "#ff8b75",
+            "#ffb39b"
+          ]
+        },
+        "dono-dia-vermelho-texto": {
+          "role": "tertiary",
+          "displayName": "Vermelho de texto (dia)",
+          "canonical": "#a80400",
+          "oklch": "oklch(46.1% 0.187 29.5)",
+          "purpose": "Perda, botão de perigo desarmado.",
+          "tonalRamp": [
+            "#3c0000",
+            "#620000",
+            "#880000",
+            "#af130a",
+            "#d64233",
+            "#fd6754",
+            "#ff8e79",
+            "#ffb69f"
+          ]
+        },
+        "dono-dia-verde": {
+          "role": "tertiary",
+          "displayName": "Verde (dia)",
+          "canonical": "#0b6b3d",
+          "oklch": "oklch(46.5% 0.111 155.2)",
+          "purpose": "Ganho.",
+          "tonalRamp": [
+            "#001500",
+            "#003207",
+            "#005024",
+            "#146f41",
+            "#3d9060",
+            "#61b380",
+            "#87daa5",
+            "#aeffcb"
+          ]
+        },
+        "setor-1": {
+          "role": "primary",
+          "displayName": "Setor 1, vermelho",
+          "canonical": "#e10600",
+          "oklch": "oklch(57.3% 0.233 29.5)",
+          "purpose": "A organização: organização, divisões, expansão, funcionários, pilotos.",
+          "tonalRamp": [
+            "#460000",
+            "#6f0000",
+            "#970000",
+            "#bf0000",
+            "#e7180d",
+            "#ff4d3c",
+            "#ff7963",
+            "#ffa38a"
+          ]
+        },
+        "setor-1-on": {
+          "role": "primary",
+          "displayName": "Setor 1, vermelho · on",
+          "canonical": "#ffffff",
+          "oklch": "oklch(100.0% 0.000 89.9)",
+          "purpose": "Tinta sobre o campo do setor.",
+          "tonalRamp": [
+            "#0b0b0b",
+            "#242424",
+            "#404040",
+            "#5d5d5d",
+            "#7d7d7d",
+            "#9e9e9e",
+            "#c4c4c4",
+            "#ebebeb"
+          ]
+        },
+        "setor-1-texto": {
+          "role": "primary",
+          "displayName": "Setor 1, vermelho · texto",
+          "canonical": "#ff6a5c",
+          "oklch": "oklch(70.8% 0.185 28.0)",
+          "purpose": "Texto na cor do setor sobre o chão (noite e trilho).",
+          "tonalRamp": [
+            "#3c0000",
+            "#620000",
+            "#880000",
+            "#ae1615",
+            "#d54339",
+            "#fc675a",
+            "#ff8f7e",
+            "#ffb7a4"
+          ]
+        },
+        "setor-1-texto-dia": {
+          "role": "primary",
+          "displayName": "Setor 1, vermelho · texto-dia",
+          "canonical": "#a80400",
+          "oklch": "oklch(46.1% 0.187 29.5)",
+          "purpose": "Texto na cor do setor sobre o chão (dia).",
+          "tonalRamp": [
+            "#3c0000",
+            "#620000",
+            "#880000",
+            "#af130a",
+            "#d64233",
+            "#fd6754",
+            "#ff8e79",
+            "#ffb69f"
+          ]
+        },
+        "setor-1-chao": {
+          "role": "primary",
+          "displayName": "Setor 1, vermelho · chao",
+          "canonical": "#1d1517",
+          "oklch": "oklch(20.7% 0.014 1.7)",
+          "purpose": "Chão da área do setor (noite).",
+          "tonalRamp": [
+            "#10090b",
+            "#2a2123",
+            "#463d3f",
+            "#655b5d",
+            "#857a7d",
+            "#a69b9e",
+            "#ccc1c3",
+            "#f4e8ea"
+          ]
+        },
+        "setor-1-chao-dia": {
+          "role": "primary",
+          "displayName": "Setor 1, vermelho · chao-dia",
+          "canonical": "#e8d8d4",
+          "oklch": "oklch(89.4% 0.019 34.3)",
+          "purpose": "Chão da área do setor (dia).",
+          "tonalRamp": [
+            "#120806",
+            "#2c211e",
+            "#493c39",
+            "#685a57",
+            "#887a76",
+            "#aa9b97",
+            "#d0c0bc",
+            "#f7e7e3"
+          ]
+        },
+        "setor-2": {
+          "role": "primary",
+          "displayName": "Setor 2, azul",
+          "canonical": "#1463f0",
+          "oklch": "oklch(54.7% 0.224 261.4)",
+          "purpose": "Negócio e técnica: patrocinadores, finanças, mercado, engenharia, infraestrutura.",
+          "tonalRamp": [
+            "#140069",
+            "#00008d",
+            "#0023b3",
+            "#004cd9",
+            "#2471ff",
+            "#4796ff",
+            "#6dbeff",
+            "#93e7ff"
+          ]
+        },
+        "setor-2-on": {
+          "role": "primary",
+          "displayName": "Setor 2, azul · on",
+          "canonical": "#ffffff",
+          "oklch": "oklch(100.0% 0.000 89.9)",
+          "purpose": "Tinta sobre o campo do setor.",
+          "tonalRamp": [
+            "#0b0b0b",
+            "#242424",
+            "#404040",
+            "#5d5d5d",
+            "#7d7d7d",
+            "#9e9e9e",
+            "#c4c4c4",
+            "#ebebeb"
+          ]
+        },
+        "setor-2-texto": {
+          "role": "primary",
+          "displayName": "Setor 2, azul · texto",
+          "canonical": "#8ab4ff",
+          "oklch": "oklch(76.9% 0.117 261.6)",
+          "purpose": "Texto na cor do setor sobre o chão (noite e trilho).",
+          "tonalRamp": [
+            "#00003b",
+            "#001d5b",
+            "#193c7d",
+            "#375b9f",
+            "#557cc3",
+            "#759ee7",
+            "#9ac4ff",
+            "#c0ecff"
+          ]
+        },
+        "setor-2-texto-dia": {
+          "role": "primary",
+          "displayName": "Setor 2, azul · texto-dia",
+          "canonical": "#0a4fc4",
+          "oklch": "oklch(46.8% 0.194 261.1)",
+          "purpose": "Texto na cor do setor sobre o chão (dia).",
+          "tonalRamp": [
+            "#0b005b",
+            "#00007f",
+            "#002ea3",
+            "#0f53c8",
+            "#3476ee",
+            "#5599ff",
+            "#7ac1ff",
+            "#9fe9ff"
+          ]
+        },
+        "setor-2-chao": {
+          "role": "primary",
+          "displayName": "Setor 2, azul · chao",
+          "canonical": "#141a26",
+          "oklch": "oklch(21.8% 0.025 263.8)",
+          "purpose": "Chão da área do setor (noite).",
+          "tonalRamp": [
+            "#060b16",
+            "#1e2431",
+            "#39404e",
+            "#565e6c",
+            "#767d8d",
+            "#969faf",
+            "#bcc4d5",
+            "#e3ecfd"
+          ]
+        },
+        "setor-2-chao-dia": {
+          "role": "primary",
+          "displayName": "Setor 2, azul · chao-dia",
+          "canonical": "#d6dbe6",
+          "oklch": "oklch(89.1% 0.016 266.3)",
+          "purpose": "Chão da área do setor (dia).",
+          "tonalRamp": [
+            "#080b12",
+            "#20242c",
+            "#3c4048",
+            "#595e67",
+            "#797d87",
+            "#9a9ea9",
+            "#bfc4cf",
+            "#e6ebf6"
+          ]
+        },
+        "setor-3": {
+          "role": "primary",
+          "displayName": "Setor 3, amarelo",
+          "canonical": "#ffc800",
+          "oklch": "oklch(85.7% 0.175 88.5)",
+          "purpose": "A temporada: calendário, resultados, história, fim de semana.",
+          "tonalRamp": [
+            "#260000",
+            "#451200",
+            "#643200",
+            "#855200",
+            "#a77300",
+            "#cb9500",
+            "#f2bc00",
+            "#ffe341"
+          ]
+        },
+        "setor-3-on": {
+          "role": "primary",
+          "displayName": "Setor 3, amarelo · on",
+          "canonical": "#111317",
+          "oklch": "oklch(18.6% 0.009 264.3)",
+          "purpose": "Tinta sobre o campo do setor.",
+          "tonalRamp": [
+            "#090b0f",
+            "#222428",
+            "#3d4045",
+            "#5b5e63",
+            "#7b7d83",
+            "#9c9ea4",
+            "#c1c4ca",
+            "#e8ebf1"
+          ]
+        },
+        "setor-3-texto": {
+          "role": "primary",
+          "displayName": "Setor 3, amarelo · texto",
+          "canonical": "#ffd640",
+          "oklch": "oklch(88.7% 0.163 92.9)",
+          "purpose": "Texto na cor do setor sobre o chão (noite e trilho).",
+          "tonalRamp": [
+            "#210000",
+            "#3f1800",
+            "#5e3700",
+            "#7e5700",
+            "#9f7800",
+            "#c29a00",
+            "#e9c01a",
+            "#ffe856"
+          ]
+        },
+        "setor-3-texto-dia": {
+          "role": "primary",
+          "displayName": "Setor 3, amarelo · texto-dia",
+          "canonical": "#6b4e00",
+          "oklch": "oklch(44.3% 0.091 83.8)",
+          "purpose": "Texto na cor do setor sobre o chão (dia).",
+          "tonalRamp": [
+            "#1c0300",
+            "#381d00",
+            "#563a00",
+            "#765812",
+            "#977838",
+            "#b99a5a",
+            "#e0c07f",
+            "#ffe7a5"
+          ]
+        },
+        "setor-3-chao": {
+          "role": "primary",
+          "displayName": "Setor 3, amarelo · chao",
+          "canonical": "#1c1a12",
+          "oklch": "oklch(21.7% 0.015 95.7)",
+          "purpose": "Chão da área do setor (noite).",
+          "tonalRamp": [
+            "#0d0b05",
+            "#26241c",
+            "#424037",
+            "#605e54",
+            "#807d73",
+            "#a19f94",
+            "#c7c4b9",
+            "#eeebe0"
+          ]
+        },
+        "setor-3-chao-dia": {
+          "role": "primary",
+          "displayName": "Setor 3, amarelo · chao-dia",
+          "canonical": "#e6dfc8",
+          "oklch": "oklch(90.3% 0.032 93.0)",
+          "purpose": "Chão da área do setor (dia).",
+          "tonalRamp": [
+            "#100b00",
+            "#292412",
+            "#45402d",
+            "#645d49",
+            "#847d68",
+            "#a59e89",
+            "#cbc4ae",
+            "#f2ebd4"
+          ]
+        },
+        "tempo-roxo": {
+          "role": "tertiary",
+          "displayName": "Roxo da cronometragem",
+          "canonical": "#b06bff",
+          "oklch": "oklch(67.0% 0.214 302.5)",
+          "purpose": "Vitória, o melhor de todos; nível lenda.",
+          "tonalRamp": [
+            "#230053",
+            "#3c0075",
+            "#590099",
+            "#772abe",
+            "#9851e3",
+            "#b975ff",
+            "#e09cff",
+            "#ffc4ff"
+          ]
+        },
+        "tempo-roxo-dia": {
+          "role": "tertiary",
+          "displayName": "Roxo da cronometragem · dia",
+          "canonical": "#6a26c0",
+          "oklch": "oklch(46.3% 0.218 296.7)",
+          "purpose": "Versão de dia.",
+          "tonalRamp": [
+            "#210059",
+            "#37007d",
+            "#5200a1",
+            "#6f2dc6",
+            "#8e54ec",
+            "#af78ff",
+            "#d4a0ff",
+            "#fbc8ff"
+          ]
+        },
+        "tempo-verde": {
+          "role": "tertiary",
+          "displayName": "Verde da cronometragem",
+          "canonical": "#4fe08e",
+          "oklch": "oklch(80.9% 0.170 154.7)",
+          "purpose": "Pontos, meta no alvo, bandeira verde do radar.",
+          "tonalRamp": [
+            "#001900",
+            "#003700",
+            "#005608",
+            "#00772c",
+            "#00994c",
+            "#15bc6d",
+            "#53e491",
+            "#80ffb7"
+          ]
+        },
+        "tempo-verde-dia": {
+          "role": "tertiary",
+          "displayName": "Verde da cronometragem · dia",
+          "canonical": "#0b6b3d",
+          "oklch": "oklch(46.5% 0.111 155.2)",
+          "purpose": "Versão de dia.",
+          "tonalRamp": [
+            "#001500",
+            "#003207",
+            "#005024",
+            "#146f41",
+            "#3d9060",
+            "#61b380",
+            "#87daa5",
+            "#aeffcb"
+          ]
+        },
+        "tempo-amarelo": {
+          "role": "tertiary",
+          "displayName": "Amarelo da cronometragem",
+          "canonical": "#ffd640",
+          "oklch": "oklch(88.7% 0.163 92.9)",
+          "purpose": "Pendência do assistente, efeito da ordem do dono.",
+          "tonalRamp": [
+            "#210000",
+            "#3f1800",
+            "#5e3700",
+            "#7e5700",
+            "#9f7800",
+            "#c29a00",
+            "#e9c01a",
+            "#ffe856"
+          ]
+        },
+        "tempo-amarelo-dia": {
+          "role": "tertiary",
+          "displayName": "Amarelo da cronometragem · dia",
+          "canonical": "#6b4e00",
+          "oklch": "oklch(44.3% 0.091 83.8)",
+          "purpose": "Versão de dia.",
+          "tonalRamp": [
+            "#1c0300",
+            "#381d00",
+            "#563a00",
+            "#765812",
+            "#977838",
+            "#b99a5a",
+            "#e0c07f",
+            "#ffe7a5"
+          ]
+        },
+        "tempo-vermelho": {
+          "role": "tertiary",
+          "displayName": "Vermelho da cronometragem",
+          "canonical": "#ff6a5c",
+          "oklch": "oklch(70.8% 0.185 28.0)",
+          "purpose": "Nenhum carro chegou, meta perdida, prazo.",
+          "tonalRamp": [
+            "#3c0000",
+            "#620000",
+            "#880000",
+            "#ae1615",
+            "#d54339",
+            "#fc675a",
+            "#ff8f7e",
+            "#ffb7a4"
+          ]
+        },
+        "tempo-vermelho-dia": {
+          "role": "tertiary",
+          "displayName": "Vermelho da cronometragem · dia",
+          "canonical": "#a80400",
+          "oklch": "oklch(46.1% 0.187 29.5)",
+          "purpose": "Versão de dia.",
+          "tonalRamp": [
+            "#3c0000",
+            "#620000",
+            "#880000",
+            "#af130a",
+            "#d64233",
+            "#fd6754",
+            "#ff8e79",
+            "#ffb69f"
+          ]
+        },
+        "bandeira-amarela": {
+          "role": "tertiary",
+          "displayName": "Bandeira amarela",
+          "canonical": "#ffc800",
+          "oklch": "oklch(85.7% 0.175 88.5)",
+          "purpose": "Radar de caixa em alerta; obra.",
+          "tonalRamp": [
+            "#260000",
+            "#451200",
+            "#643200",
+            "#855200",
+            "#a77300",
+            "#cb9500",
+            "#f2bc00",
+            "#ffe341"
+          ]
+        },
+        "bandeira-vermelha": {
+          "role": "tertiary",
+          "displayName": "Bandeira vermelha",
+          "canonical": "#e10600",
+          "oklch": "oklch(57.3% 0.233 29.5)",
+          "purpose": "Radar de caixa em perigo (pisca 3 vezes).",
+          "tonalRamp": [
+            "#460000",
+            "#6f0000",
+            "#970000",
+            "#bf0000",
+            "#e7180d",
+            "#ff4d3c",
+            "#ff7963",
+            "#ffa38a"
+          ]
+        },
+        "zebra-vermelho": {
+          "role": "secondary",
+          "displayName": "Zebra",
+          "canonical": "#e10600",
+          "oklch": "oklch(57.3% 0.233 29.5)",
+          "purpose": "Listras de 10px: item aberto do índice, borda do assistente, início da volta.",
+          "tonalRamp": [
+            "#460000",
+            "#6f0000",
+            "#970000",
+            "#bf0000",
+            "#e7180d",
+            "#ff4d3c",
+            "#ff7963",
+            "#ffa38a"
+          ]
+        },
+        "zebra-branco": {
+          "role": "neutral",
+          "displayName": "Zebra · branco",
+          "canonical": "#ffffff",
+          "oklch": "oklch(100.0% 0.000 89.9)",
+          "purpose": "Listra branca da zebra.",
+          "tonalRamp": [
+            "#0b0b0b",
+            "#242424",
+            "#404040",
+            "#5d5d5d",
+            "#7d7d7d",
+            "#9e9e9e",
+            "#c4c4c4",
+            "#ebebeb"
+          ]
+        },
+        "traco-s1": {
+          "role": "secondary",
+          "displayName": "traco-s1",
+          "canonical": "#ff3b30",
+          "oklch": "oklch(65.4% 0.232 28.7)",
+          "purpose": "Traço do setor no circuito da capa.",
+          "tonalRamp": [
+            "#460000",
+            "#6e0000",
+            "#960000",
+            "#bf0000",
+            "#e71916",
+            "#ff4e40",
+            "#ff7a67",
+            "#ffa38d"
+          ]
+        },
+        "traco-s2": {
+          "role": "secondary",
+          "displayName": "traco-s2",
+          "canonical": "#3d8bff",
+          "oklch": "oklch(64.8% 0.189 258.5)",
+          "purpose": "Traço do setor no circuito da capa.",
+          "tonalRamp": [
+            "#080059",
+            "#00027c",
+            "#0032a0",
+            "#0055c5",
+            "#2a78eb",
+            "#4d9cff",
+            "#73c3ff",
+            "#9aebff"
+          ]
+        },
+        "traco-s3": {
+          "role": "secondary",
+          "displayName": "traco-s3",
+          "canonical": "#ffc800",
+          "oklch": "oklch(85.7% 0.175 88.5)",
+          "purpose": "Traço do setor no circuito da capa.",
+          "tonalRamp": [
+            "#260000",
+            "#451200",
+            "#643200",
+            "#855200",
+            "#a77300",
+            "#cb9500",
+            "#f2bc00",
+            "#ffe341"
+          ]
+        },
+        "transmissao-fundo": {
+          "role": "neutral",
+          "displayName": "Fundo das cerimônias",
+          "canonical": "#0a0c0f",
+          "oklch": "oklch(15.3% 0.007 258.4)",
+          "purpose": "Asfalto em tela cheia das cerimônias.",
+          "tonalRamp": [
+            "#090b0e",
+            "#222428",
+            "#3d4044",
+            "#5b5e62",
+            "#7b7d82",
+            "#9c9fa3",
+            "#c1c4c9",
+            "#e8ebf0"
+          ]
+        },
+        "tarja-fundo": {
+          "role": "neutral",
+          "displayName": "Fundo da tarja",
+          "canonical": "#0d0f13",
+          "oklch": "oklch(16.8% 0.009 264.3)",
+          "purpose": "Corpo do lower third.",
+          "tonalRamp": [
+            "#090b0f",
+            "#222429",
+            "#3d4045",
+            "#5b5e63",
+            "#7a7d83",
+            "#9c9ea4",
+            "#c1c4ca",
+            "#e8ebf1"
+          ]
+        },
+        "marco-bronze": {
+          "role": "tertiary",
+          "displayName": "marco-bronze",
+          "canonical": "#c4824a",
+          "oklch": "oklch(66.3% 0.109 59.6)",
+          "purpose": "Nível do marco.",
+          "tonalRamp": [
+            "#270000",
+            "#470d00",
+            "#672d00",
+            "#894c09",
+            "#ac6c33",
+            "#d08d55",
+            "#f9b37a",
+            "#ffdaa0"
+          ]
+        },
+        "marco-prata": {
+          "role": "tertiary",
+          "displayName": "marco-prata",
+          "canonical": "#c9ced6",
+          "oklch": "oklch(85.0% 0.012 259.8)",
+          "purpose": "Nível do marco.",
+          "tonalRamp": [
+            "#080b10",
+            "#21242a",
+            "#3c4046",
+            "#5a5e65",
+            "#797e85",
+            "#9a9fa6",
+            "#bfc4cc",
+            "#e6ebf4"
+          ]
+        },
+        "marco-ouro": {
+          "role": "tertiary",
+          "displayName": "marco-ouro",
+          "canonical": "#ffc800",
+          "oklch": "oklch(85.7% 0.175 88.5)",
+          "purpose": "Nível do marco.",
+          "tonalRamp": [
+            "#260000",
+            "#451200",
+            "#643200",
+            "#855200",
+            "#a77300",
+            "#cb9500",
+            "#f2bc00",
+            "#ffe341"
+          ]
+        },
+        "marco-lenda": {
+          "role": "tertiary",
+          "displayName": "marco-lenda",
+          "canonical": "#b06bff",
+          "oklch": "oklch(67.0% 0.214 302.5)",
+          "purpose": "Nível do marco.",
+          "tonalRamp": [
+            "#230053",
+            "#3c0075",
+            "#590099",
+            "#772abe",
+            "#9851e3",
+            "#b975ff",
+            "#e09cff",
+            "#ffc4ff"
+          ]
+        },
+        "graf-receita": {
+          "role": "secondary",
+          "displayName": "graf-receita",
+          "canonical": "#2fbf71",
+          "oklch": "oklch(71.2% 0.164 154.1)",
+          "purpose": "Série dos gráficos (noite).",
+          "tonalRamp": [
+            "#001800",
+            "#003600",
+            "#005509",
+            "#00762d",
+            "#00984d",
+            "#29bb6d",
+            "#5ce392",
+            "#87ffb8"
+          ]
+        },
+        "graf-despesa": {
+          "role": "secondary",
+          "displayName": "graf-despesa",
+          "canonical": "#ff8a4c",
+          "oklch": "oklch(75.1% 0.161 46.8)",
+          "purpose": "Série dos gráficos (noite).",
+          "tonalRamp": [
+            "#350000",
+            "#590000",
+            "#7d0800",
+            "#a13400",
+            "#c75708",
+            "#ed7a3a",
+            "#ffa063",
+            "#ffc78a"
+          ]
+        },
+        "graf-serie-1": {
+          "role": "secondary",
+          "displayName": "graf-serie-1",
+          "canonical": "#6f9bff",
+          "oklch": "oklch(70.3% 0.155 264.8)",
+          "purpose": "Série dos gráficos (noite).",
+          "tonalRamp": [
+            "#05004b",
+            "#02106d",
+            "#153590",
+            "#3156b4",
+            "#4f78d8",
+            "#6e9afe",
+            "#92c1ff",
+            "#b8e9ff"
+          ]
+        },
+        "graf-receita-dia": {
+          "role": "secondary",
+          "displayName": "graf-receita-dia",
+          "canonical": "#16855a",
+          "oklch": "oklch(54.7% 0.116 160.9)",
+          "purpose": "Série dos gráficos (dia).",
+          "tonalRamp": [
+            "#001600",
+            "#00330f",
+            "#00512a",
+            "#007147",
+            "#2a9266",
+            "#52b587",
+            "#7adbab",
+            "#a2ffd2"
+          ]
+        },
+        "graf-despesa-dia": {
+          "role": "secondary",
+          "displayName": "graf-despesa-dia",
+          "canonical": "#e8743b",
+          "oklch": "oklch(68.5% 0.160 44.7)",
+          "purpose": "Série dos gráficos (dia).",
+          "tonalRamp": [
+            "#350000",
+            "#590000",
+            "#7d0600",
+            "#a23300",
+            "#c75616",
+            "#ed7940",
+            "#ff9f67",
+            "#ffc78e"
+          ]
+        },
+        "graf-serie-1-dia": {
+          "role": "secondary",
+          "displayName": "graf-serie-1-dia",
+          "canonical": "#2c55c4",
+          "oklch": "oklch(48.9% 0.180 265.0)",
+          "purpose": "Série dos gráficos (dia).",
+          "tonalRamp": [
+            "#0b0056",
+            "#030079",
+            "#0f2f9c",
+            "#2a52c1",
+            "#4775e7",
+            "#6698ff",
+            "#8abfff",
+            "#b0e7ff"
+          ]
+        }
+      },
+      "runtimeColors": [
+        {
+          "name": "--org",
+          "value": "cor primária do jogador",
+          "purpose": "Bloco inclinado de Avançar/Continuar, placa da volta, marca e faixa da placa escolhida, passo atual, campo da capa."
+        },
+        {
+          "name": "--org-on",
+          "value": "#ffffff ou #121416, o de maior contraste sobre --org",
+          "purpose": "Tinta sobre --org."
+        },
+        {
+          "name": "--org-txt",
+          "value": "noite: --org-claro (--org clareada em passos de 6% até ≥4.6:1 sobre #161b26); dia: --org-deep (escurecida até ≥4.6:1 sobre branco)",
+          "purpose": "Foco, seleção em texto, número da semana, contorno de opção escolhida."
+        },
+        {
+          "name": "--org-chao",
+          "value": "noite: --org-noite (--org 16% sobre #0e121a); dia: --org-tint (--org 4.5% sobre branco)",
+          "purpose": "Fundo de opção escolhida no assistente; chão da capa."
+        },
+        {
+          "name": "--org2",
+          "value": "segunda cor do jogador",
+          "purpose": "Só nas faixas da pintura: emblema do trilho (62/38), vitrine, friso da placa da volta, largada do traçado, faixa b das cerimônias."
+        },
+        {
+          "name": ".dn-par",
+          "value": "U.corParecida: distância RGB < 120 do setor, e sempre na capa",
+          "purpose": "Avançar vira branco com tinta #0f1216."
+        }
+      ],
+      "sectors": {
+        "source": "U.CAPS (assets/dono/palco.js)",
+        "capa": [
+          "visao"
+        ],
+        "s1": [
+          "organizacao",
+          "divisoes",
+          "expansao",
+          "pessoal",
+          "pilotos"
+        ],
+        "s2": [
+          "patrocinio",
+          "financas",
+          "mercado",
+          "engenharia",
+          "infra"
+        ],
+        "s3": [
+          "calendario",
+          "resultados",
+          "historia"
+        ],
+        "tarjas": {
+          "s1": "Equipe",
+          "s2": "Patrocínio, Obra, Negócio",
+          "s3": "Corrida, Marco, Largada, Bandeirada, Fim de semana",
+          "capa": "Box, Aviso"
+        }
+      },
+      "resultClasses": {
+        "p1": "roxo, vitória",
+        "pod": "branco, pódio",
+        "pts": "verde, pontos",
+        "fora": "cinza #3b4250, sem pontos",
+        "dnf": "vermelho, nenhum carro chegou",
+        "vem": "contorno, por correr"
+      },
+      "typographyMeta": {
+        "dono-display": {
+          "displayName": "Display",
+          "purpose": "h1 da abertura, título do assistente; itálico, caixa alta. Encolhe pela palavra mais longa (U.palavraLonga).",
+          "fontStyle": "italic",
+          "textTransform": "uppercase"
+        },
+        "dono-cerimonia": {
+          "displayName": "Cerimônia",
+          "purpose": "Título das cerimônias; entra de 72% a 125% de largura.",
+          "fontStyle": "italic",
+          "textTransform": "uppercase"
+        },
+        "dono-monumental": {
+          "displayName": "Monumental",
+          "purpose": "Semana em --org-txt; ano de fundação clamp(80px,9vw,148px) em --c-txt.",
+          "fontStyle": "italic"
+        },
+        "dono-titulo-painel": {
+          "displayName": "Título de painel",
+          "purpose": "h2 de painel com a faixa de 4px do setor embaixo.",
+          "fontStyle": "italic",
+          "textTransform": "uppercase"
+        },
+        "dono-numero": {
+          "displayName": "Número",
+          "purpose": "Placar da abertura, com a prova embaixo."
+        },
+        "dono-rotulo": {
+          "displayName": "Rótulo",
+          "purpose": "Nome de um dado ou grupo de controles; caixa alta, 90-95% de largura.",
+          "textTransform": "uppercase"
+        },
+        "dono-botao": {
+          "displayName": "Botão",
+          "purpose": "Rótulo dos botões; itálico, caixa alta.",
+          "fontStyle": "italic",
+          "textTransform": "uppercase"
+        },
+        "dono-corpo": {
+          "displayName": "Corpo",
+          "purpose": "Texto corrido, 13-16px, 62-70ch, caixa normal."
+        }
+      },
+      "slant": {
+        "token": "--corte",
+        "value": "14deg",
+        "use": "skewX/skewY/rotate negativos: campo do setor, botão principal, placa do setor no índice, passos, amostras de cor, níveis, carro da volta, marcos, faixas das cerimônias."
+      },
+      "shadows": [
+        {
+          "name": "sombra (noite)",
+          "value": "0 1px 0 rgba(255,255,255,.03) inset, 0 10px 28px -18px rgba(0,0,0,.9)",
+          "purpose": "Blocos do assistente, instalações."
+        },
+        {
+          "name": "sombra (dia)",
+          "value": "0 1px 2px rgba(15,18,22,.06), 0 12px 28px -18px rgba(15,18,22,.28)",
+          "purpose": "Idem, de dia."
+        },
+        {
+          "name": "sombra-alta (noite)",
+          "value": "0 2px 8px rgba(0,0,0,.45), 0 26px 50px -24px rgba(0,0,0,.95)",
+          "purpose": "Abertura, vitrine, talento escolhido."
+        },
+        {
+          "name": "sombra-alta (dia)",
+          "value": "0 2px 6px rgba(15,18,22,.08), 0 26px 48px -22px rgba(15,18,22,.4)",
+          "purpose": "Idem, de dia."
+        },
+        {
+          "name": "avancar",
+          "value": "0 0 0 2px rgba(255,255,255,.9), 0 14px 26px -12px rgba(0,0,0,.65)",
+          "purpose": "Bloco de Avançar: aro branco para ler sobre qualquer setor."
+        },
+        {
+          "name": "tarja",
+          "value": "drop-shadow(0 18px 28px rgba(0,0,0,.45))",
+          "purpose": "Lower third."
+        },
+        {
+          "name": "painel da central",
+          "value": "inset 0 1px 0 color-mix(in srgb,var(--ink) 14%,transparent); título: inset 0 -4px 0 var(--cap)",
+          "purpose": "Seção sem cartão."
+        }
+      ],
+      "motion": [
+        {
+          "name": "--t0",
+          "value": "120ms",
+          "purpose": "Toque."
+        },
+        {
+          "name": "--t1",
+          "value": "180ms",
+          "purpose": "Hover, cor, risco curto."
+        },
+        {
+          "name": "--t2",
+          "value": "320ms",
+          "purpose": "Entrada de linha, tarja, marcador do índice."
+        },
+        {
+          "name": "--t3",
+          "value": "560ms",
+          "purpose": "Setor, título, barras."
+        },
+        {
+          "name": "--t4",
+          "value": "900ms",
+          "purpose": "Carro da volta, foto, barras do gráfico."
+        },
+        {
+          "name": "--t5",
+          "value": "1600ms",
+          "purpose": "Traçados de linha e do circuito."
+        },
+        {
+          "name": "--passo",
+          "value": "35ms",
+          "purpose": "Cascata."
+        },
+        {
+          "name": "--sai",
+          "value": "cubic-bezier(.23,1,.32,1)",
+          "purpose": "Assentar."
+        },
+        {
+          "name": "--vai",
+          "value": "cubic-bezier(.77,0,.175,1)",
+          "purpose": "Percursos (setor, carro, marcador)."
+        },
+        {
+          "name": "--lento",
+          "value": "cubic-bezier(.16,1,.3,1)",
+          "purpose": "Zoom da foto no hover."
+        },
+        {
+          "name": "dnSetor",
+          "value": "translateX(-105%) skewX(-14deg) → 0, --t3 --vai",
+          "purpose": "O campo do setor passa pela diagonal ao trocar de área."
+        },
+        {
+          "name": "dnAcelera",
+          "value": "opacity 0, font-stretch 72% → 125%, translateX(-24px)",
+          "purpose": "Título acelera na largura."
+        },
+        {
+          "name": "dnFila",
+          "value": "opacity 0, translateX(-18px), --t2, cascata --passo",
+          "purpose": "Painéis e linhas como torre de tempos."
+        },
+        {
+          "name": "dnRisco",
+          "value": "scaleX 0 → 1",
+          "purpose": "Barras, metas, listras."
+        },
+        {
+          "name": "dnLinha",
+          "value": "stroke-dashoffset --len → 0",
+          "purpose": "Gráficos e traçado setor a setor."
+        },
+        {
+          "name": "dnTroca",
+          "value": "translateY(-45%), blur(2px) → 0, --t3",
+          "purpose": "Número do placar que mudou."
+        },
+        {
+          "name": "dnSurge",
+          "value": "scale .4 → 1",
+          "purpose": "Etapa recém-corrida na volta."
+        },
+        {
+          "name": "U.marcador",
+          "value": "translateY, 320ms, --vai",
+          "purpose": "Marcador do índice desliza até a área nova."
+        },
+        {
+          "name": "U.moverCarro",
+          "value": "translateX, 900ms, --vai",
+          "purpose": "Carro da volta anda até a semana nova."
+        },
+        {
+          "name": "cerLargada",
+          "value": "5 colunas acendem a cada 420ms; apagam após 500-1100ms aleatórios",
+          "purpose": "Começo da temporada."
+        },
+        {
+          "name": "cerCorrida",
+          "value": "4200ms + 600ms por carro",
+          "purpose": "Bandeirada com nossos carros e o efeito da ordem do dono."
+        },
+        {
+          "name": "cerAno / cerMarco",
+          "value": "4200ms / 4600ms",
+          "purpose": "Fim do ano; marco grande com a medalha."
+        },
+        {
+          "name": "tarja",
+          "value": "3200ms + 28ms por caractere, até 7000ms; até 3 empilhadas; espera a cerimônia",
+          "purpose": "Lower third."
+        }
+      ],
+      "motionSwitch": "Chave de Animações do jogo (.sem-mov no html), não prefers-reduced-motion; ligada por padrão. Com .sem-mov, animações e transições somem e cada cerimônia vira uma tarja. Toda cerimônia pula com clique ou tecla.",
+      "breakpoints": [
+        {
+          "name": "placar-capa-2col",
+          "value": "1400px"
+        },
+        {
+          "name": "placas-3",
+          "value": "1280px"
+        },
+        {
+          "name": "faixas-rolam",
+          "value": "1240px"
+        },
+        {
+          "name": "empilha-vitrine",
+          "value": "1100px"
+        },
+        {
+          "name": "indice-no-alto",
+          "value": "980px"
+        },
+        {
+          "name": "celular",
+          "value": "700px"
+        }
+      ],
+      "components": [
+        {
+          "name": "Ação principal inclinada",
+          "kind": "button",
+          "description": "Bloco --org inclinado por --corte atrás do rótulo, seta desenhada.",
+          "html": "<button class=\"ds-acao\"><span>Fim de semana de corrida</span><b>Largar</b></button>",
+          "css": ".ds-acao{position:relative;isolation:isolate;display:grid;gap:3px;padding:12px 26px 13px;border:0;background:transparent;color:#fff;font-family:Archivo,system-ui,sans-serif;text-align:left;cursor:pointer}.ds-acao::before{content:'';position:absolute;inset:0;z-index:-1;background:#1463f0;transform:skewX(-14deg);border-radius:3px;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 14px 26px -12px rgba(0,0,0,.65)}.ds-acao span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;opacity:.82}.ds-acao b{display:flex;align-items:center;gap:10px;font-size:18px;line-height:1;font-style:italic;font-weight:800;font-stretch:118%;text-transform:uppercase}.ds-acao b::after{content:'';width:7px;height:7px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg)}"
+        },
+        {
+          "name": "Item do índice com zebra",
+          "kind": "navigation",
+          "description": "Placa do setor e o marcador do item aberto com a zebra de 4px.",
+          "html": "<nav class=\"ds-nav\"><div class=\"ds-cap\"><i>S1</i>A organização</div><a class=\"ds-at\">Organização</a><a>Divisões</a></nav>",
+          "css": ".ds-nav{width:236px;padding:10px;background:#0a0c0f;font-family:Archivo,system-ui,sans-serif;color:#aeb5c1;display:grid;gap:1px}.ds-cap{display:flex;align-items:center;gap:10px;margin:4px 4px 6px;font-size:11.5px;font-weight:750;font-stretch:95%;text-transform:uppercase;letter-spacing:.08em;color:#ff6a5c}.ds-cap i{position:relative;isolation:isolate;display:grid;place-items:center;width:26px;height:18px;font-size:11px;font-weight:800;color:#fff}.ds-cap i::before{content:'';position:absolute;inset:0;z-index:-1;background:#e10600;transform:skewX(-14deg);border-radius:2px}.ds-nav a{position:relative;min-height:38px;display:flex;align-items:center;padding:0 14px;border-radius:4px;font-size:14.5px}.ds-at{background:color-mix(in srgb,#e10600 22%,#17181a);color:#fff;font-weight:700;overflow:hidden}.ds-at::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:repeating-linear-gradient(90deg,#e10600 0 8px,#fff 8px 16px)}"
+        },
+        {
+          "name": "Linha do grid",
+          "kind": "list",
+          "description": "Torre de tempos do fim de semana: posição na placa cortada.",
+          "html": "<ol class=\"ds-grid\"><li><span>5</span><b>Alfredinho Ibiapina</b><small>larga em 5º</small></li><li class=\"r\"><span>6</span><b>Rival</b><small>Equipe X</small></li></ol>",
+          "css": ".ds-grid{list-style:none;margin:0;padding:0;display:grid;gap:4px;width:420px;font-family:Archivo,system-ui,sans-serif;color:#f3f5f8}.ds-grid li{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;min-height:40px;padding-right:12px;background:#1f2123;border-radius:3px;overflow:hidden}.ds-grid span{position:relative;isolation:isolate;height:100%;display:grid;place-items:center;font-style:italic;font-weight:800;font-size:18px;color:#0d0f13}.ds-grid span::before{content:'';position:absolute;inset:0 -6px 0 0;z-index:-1;background:#f3f5f8;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}.ds-grid b{font-size:14.5px;font-style:italic;font-weight:800;text-transform:uppercase}.ds-grid small{font-size:12.5px;color:#aeb5c1}.ds-grid li.r{background:transparent;box-shadow:inset 0 0 0 1px #26282b}.ds-grid li.r span{color:#f3f5f8}.ds-grid li.r span::before{background:#303236}"
+        },
+        {
+          "name": "Tarja (lower third)",
+          "kind": "toast",
+          "description": "Etiqueta do assunto na cor do setor, corpo escuro com friso.",
+          "html": "<div class=\"ds-tarja\"><span class=\"t\">Corrida</span><span class=\"x\"><b>GP Goiânia</b><span>Ibiapina: 5º · Di Grassi: 10º</span></span></div>",
+          "css": ".ds-tarja{display:grid;grid-template-columns:auto 1fr;min-height:60px;max-width:520px;font-family:Archivo,system-ui,sans-serif;color:#f3f5f8;filter:drop-shadow(0 18px 28px rgba(0,0,0,.45))}.ds-tarja .t{position:relative;isolation:isolate;display:grid;place-items:center;padding:0 16px 0 14px;font-style:italic;font-weight:800;font-size:13px;text-transform:uppercase;color:#111317}.ds-tarja .t::before{content:'';position:absolute;inset:0 -8px 0 0;z-index:-1;background:#ffc800;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}.ds-tarja .x{display:grid;align-content:center;gap:3px;padding:10px 18px 10px 22px;background:#0d0f13;box-shadow:inset 0 -3px 0 #ffc800;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%)}.ds-tarja b{font-size:16px;font-style:italic;font-weight:800;text-transform:uppercase}.ds-tarja .x span{font-size:13px;color:#c9ced6}"
+        },
+        {
+          "name": "Painel da central",
+          "kind": "container",
+          "description": "Seção sem cartão: fio no alto e faixa de 4px do setor sob o título.",
+          "html": "<section class=\"ds-painel\"><h2>Metas de 2026</h2><p>Meta cumprida melhora a reputação.</p></section>",
+          "css": ".ds-painel{width:460px;padding:14px 0 22px;background:#121314;box-shadow:inset 0 1px 0 rgba(243,245,248,.14);font-family:Archivo,system-ui,sans-serif;color:#f3f5f8}.ds-painel h2{margin:0 0 12px;padding-bottom:10px;box-shadow:inset 0 -4px 0 #ffc800;font-size:18px;font-style:italic;font-weight:800;font-stretch:118%;text-transform:uppercase}.ds-painel p{margin:0;font-size:14px;color:#aeb5c1}"
+        }
+      ],
+      "rules": [
+        {
+          "name": "A Regra das Três Camadas",
+          "body": "Setor diz onde se está; organização diz o que se aciona; cronometragem e bandeira dizem o estado. A cor do setor nunca vira botão principal; cor de cronometragem nunca é decoração nem vai sem texto.",
+          "section": "colors"
+        },
+        {
+          "name": "A Regra do Contraste por Tema",
+          "body": "Texto nunca usa a cor crua do setor ou da organização sobre o chão: usa --c-txt ou --org-txt do tema. Sobre o campo, só -on; negativo no placar é sublinhado de 2px.",
+          "section": "colors"
+        },
+        {
+          "name": "A Regra da Velocidade na Largura",
+          "body": "Títulos a 118-125%, rótulos a 90-95%, texto a 100%; na entrada o título acelera de 72% a 125%.",
+          "section": "typography"
+        },
+        {
+          "name": "A Regra do Corte Único",
+          "body": "Toda inclinação usa --corte (14deg). Nenhum outro ângulo.",
+          "section": "shapes"
+        },
+        {
+          "name": "A Regra da Chave do Jogo",
+          "body": "O movimento segue .sem-mov, não prefers-reduced-motion; ligado por padrão. Com .sem-mov, cada cerimônia vira tarja. Toda cerimônia pula com clique ou tecla.",
+          "section": "components"
+        }
+      ],
+      "dos": [
+        "Pôr cada área no seu setor por U.CAPS.",
+        "Derivar toda cor de organização por U.varsCor; texto e traço em --org-txt.",
+        "Inclinar tudo pelo mesmo --corte.",
+        "Dar a cada número grande a sua prova e a cada resultado a sua cor de cronometragem, com texto junto.",
+        "Só fotos reais de licença livre, creditadas; pessoas como monograma; patrocinadores em letra.",
+        "Toda cerimônia pulável, e tarja no lugar com .sem-mov."
+      ],
+      "donts": [
+        "Vidro ou backdrop-filter.",
+        "Imagem, rosto ou pintura gerados por IA.",
+        "Logotipo de marca de terceiros (patrocinador, fabricante); logotipos de texto das séries (U.LOGO_SERIE, domínio público) só monocromáticos na etiqueta da placa e da abertura.",
+        "Faixa lateral colorida (border-left de acento) em painel, aviso ou linha; a borda quadriculada do fim de carreira é a bandeira.",
+        "Material 3D falso: chanfro, brilho de metal, fibra de carbono desenhada, sombra dura deslocada.",
+        "Voltar ao anuário (papel branco, capítulos de cores nacionais, caixa normal) ou a grades de cartões iguais na central.",
+        "Levar dono-*, setor-*, tempo-*, marco-* para fora do Modo Proprietário."
+      ]
+    }
   },
   "components": [
     {

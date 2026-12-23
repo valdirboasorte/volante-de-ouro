@@ -497,7 +497,7 @@
       const pin = c.pintura || null;
       const cor = pin ? pin.c[0] : c.cor || '#e2231a', cor2 = pin ? pin.c[1] || segunda(cor, c.eq || c.id) : c.cor2 || segunda(cor, c.eq || c.id), num = c.num != null ? c.num : null;
       const falta = c.mascara || '';
-      const k = [est, cor, cor2, num, c.me ? 1 : 0, comp || '', falta, pin ? pin.chave : '', c.capCor || ''].join('|');
+      const k = [est, cor, cor2, num, c.me ? 1 : 0, comp || '', falta, pin ? pin.chave : '', c.capCor || '', C2D.Marcas2D ? C2D.Marcas2D.chave(c) : ''].join('|');
       let s = C2D.Arte._cache.get(k);
       if(s) return s;
       const L = sp.comp, W = sp.larg, mx = L / 2 + .45, my = W / 2 + .35;
@@ -511,14 +511,16 @@
       const E = C2D.Estilos && C2D.Estilos.DEF[est];
       const faltam = falta ? new Set(falta.split(',')) : null;
       /* o carro inteiro numa cor de base (as outras cores da pintura entram por cima, recortadas) */
-      const pinta = base => {
+      const pinta = (base, o) => {
+        /* o: { cor2, num } trocados (a máscara da lataria em marcas2d.js) */
+        const c2 = o && o.cor2 || cor2, nm = o && o.semNum ? null : num;
         const cv = tela(), g = cv.getContext('2d');
         g.translate(cw / 2, ch / 2); g.scale(ESC, ESC);
         g.save();
-        if(E && E.f) C2D.Estilos.desenhar(g, E, { cor: base, cor2, num, capCor, compCor, padrao, L, W, est, faltam });
-        else if(est === 'kart'){ g.scale(L / 1.85, W / 1.35); kart(g, base, cor2, num, capCor); }
-        else if(FORM[est]){ const b0 = C2D.Arte.semPecas(FORM[est], faltam); const Lb = (FORM[est].asaD ? FORM[est].asaD.x : FORM[est].bico[0]) - (FORM[est].asaT ? FORM[est].asaT.x - FORM[est].asaT.prof : FORM[est].motor[1]) ; g.scale(L / Math.max(3, Lb + .05), W / 2); formula(g, b0, base, cor2, num, capCor, compCor, padrao, est); }
-        else fechado(g, est, L, W, base, cor2, num, capCor, compCor, padrao);
+        if(E && E.f) C2D.Estilos.desenhar(g, E, { cor: base, cor2: c2, num: nm, capCor, compCor, padrao, L, W, est, faltam });
+        else if(est === 'kart'){ g.scale(L / 1.85, W / 1.35); kart(g, base, c2, nm, capCor); }
+        else if(FORM[est]){ const b0 = C2D.Arte.semPecas(FORM[est], faltam); const Lb = (FORM[est].asaD ? FORM[est].asaD.x : FORM[est].bico[0]) - (FORM[est].asaT ? FORM[est].asaT.x - FORM[est].asaT.prof : FORM[est].motor[1]) ; g.scale(L / Math.max(3, Lb + .05), W / 2); formula(g, b0, base, c2, nm, capCor, compCor, padrao, est); }
+        else fechado(g, est, L, W, base, c2, nm, capCor, compCor, padrao);
         g.restore();
         return cv;
       };
@@ -538,6 +540,8 @@
           g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(tmp, 0, 0); g.restore();
         }
       }
+      /* as logos dos patrocinadores (marcas2d.js) */
+      if(C2D.Marcas2D) C2D.Marcas2D.pintar(g, c, est, L, W, cw, ch, ESC, faltam, pinta);
       /* o que foi arrancado: a estrutura aparecendo e o cubo da roda */
       if(faltam) C2D.Arte.buracos(g, faltam, L, W, est);
       /* o contorno escuro em volta do carro inteiro (lê contra asfalto, grama e brita) */

@@ -70,6 +70,8 @@ const testes = [
   ['corrida interativa 2D: pista e física', 'corrida2d.js'],
   ['corrida interativa 2D: IA e campeonato', 'corrida2d-corrida.js'],
   ['corrida interativa 2D: direção de prova e punições', 'punicoes2d.js'],
+  ['chefe de equipe na pista 2D', 'corrida-viva.js'],
+  ['logos da época e sons gravados', 'logos-sons.js'],
   ['piloto machucado', 'lesao.js'],
   ['proposta é o campeonato corrido', 'oferta.js'],
   ['acontecimentos durante a temporada', 'eventos.js'],
@@ -82,7 +84,15 @@ const testes = [
   ['superlicença pela tabela real de cada ano', 'superlicenca.js'],
   ['banco histórico (escadas e grids reais)', 'historico.js'],
   ['save de antes do banco histórico', 'migracao-historico.js'],
-  ['tamanho do save', 'save.js']
+  ['tamanho do save', 'save.js'],
+  ['modo proprietário de ponta a ponta', 'dono.js'],
+  ['modo proprietário: mercado, evolução e contratos', 'dono-mercado.js'],
+  ['modo proprietário: cartas do domingo e revisão do mercado', 'dono-cartas.js'],
+  ['modo proprietário: decisões do dono, grande corrida e apostas', 'dono-decisoes.js'],
+  ['modo proprietário: o rival do ano e o que deu', 'dono-rival.js'],
+  ['modo proprietário: assistir à corrida', 'dono-assistir.js'],
+  ['modo proprietário não muda os outros modos', 'dono-modos.js'],
+  ['modo proprietário: campanhas longas e economia', 'dono-longo.js', ['30']]
 ];
 let falhou = 0;
 for(const [nome, arq, args] of testes){

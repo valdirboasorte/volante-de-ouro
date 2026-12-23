@@ -2192,6 +2192,11 @@ html[data-theme="light"] .chx-capa.sem-foto::before{background:rgba(11,12,14,.45
 </style>
 <link rel="stylesheet" href="assets/presenca-web.css?v=20261021-movimento">
 <link rel="stylesheet" href="assets/painel-piloto.css?v=20261119-cores">
+<link rel="stylesheet" href="assets/marcas/marcas.css?v=20261223-1">
+<link rel="stylesheet" href="assets/corrida-viva.css?v=20261223-5">
+<link rel="stylesheet" href="assets/dono/dono.css?v=20261223-1">
+<link rel="stylesheet" href="assets/dono/palco.css?v=20261223-2">
+<link rel="stylesheet" href="assets/modos/guia.css?v=20261223-2">
 </head>
 <body>
 <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
@@ -2255,6 +2260,7 @@ html[data-theme="light"] .chx-capa.sem-foto::before{background:rgba(11,12,14,.45
         <div class="ini-cont">
           <button class="ini-continuar" id="btnContinue" onclick="Game.continueSave()" style="display:none"><b>Continuar carreira</b> <span id="contDesc"></span></button>
           <button class="ini-continuar" id="btnChefeCont" onclick="UIC.continuar()" style="display:none"><b>Continuar como chefe</b> <span id="chefeContDesc"></span></button>
+          <button class="ini-continuar" id="btnDonoCont" onclick="Dono.UI.continuar()" style="display:none"><b>Continuar como proprietário</b> <span id="donoContDesc"></span></button>
           <button class="ini-continuar" id="btnSaves" onclick="Saves.abrir()" style="display:none"><b>Jogos salvos</b> <span id="savesDesc"></span></button>
           <button class="ini-continuar" id="btnMP" onclick="MP.abrir()" hidden><b>Multiplayer</b> <span id="mpDesc"><span>Sala com um amigo</span> · <span>teste</span></span></button>
         </div>
@@ -2266,7 +2272,7 @@ html[data-theme="light"] .chx-capa.sem-foto::before{background:rgba(11,12,14,.45
         <p class="ini-anos"><b>1950 — 2026</b><span id="iniAnosTx">7 categorias, 77 temporadas de grids reais</span></p>
       </div>
 
-      <div class="ini-modos">
+      <div class="ini-modos dn-4">
         <button class="ini-modo" onclick="Abertura.comecar()" data-rv style="--d:0">
           <img src="assets/cartoes/capacete-cockpit.jpg" width="1280" height="853" alt="Piloto de capacete no cockpit de um monoposto" loading="lazy" decoding="async" style="object-position:45% 30%">
           <span class="ini-modo-tx">
@@ -2291,6 +2297,15 @@ html[data-theme="light"] .chx-capa.sem-foto::before{background:rgba(11,12,14,.45
             <b>Modo cenário</b>
             <em>Reescreva a história</em>
             <span>Senna em 1994, Massa em 2008, Hamilton em 2021: o que vem depois é com você.</span>
+          </span>
+          <span class="ini-modo-ir" aria-hidden="true">→</span>
+        </button>
+        <button class="ini-modo" onclick="Dono.UI.novo()" data-rv style="--d:3">
+          <img src="assets/apoio/spa-2008-before-start.jpg" width="1280" height="853" alt="O grid da Fórmula 1 em Spa-Francorchamps antes da largada, 2008" loading="lazy" decoding="async" style="object-position:50% 55%">
+          <span class="ini-modo-tx">
+            <b>Proprietário</b>
+            <em>Construa um império</em>
+            <span>Funde ou compre uma organização, contrate chefes, negocie com marcas reais e abra divisões em várias categorias.</span>
           </span>
           <span class="ini-modo-ir" aria-hidden="true">→</span>
         </button>
@@ -2586,6 +2601,9 @@ html[data-theme="light"] .chx-capa.sem-foto::before{background:rgba(11,12,14,.45
     </div>
   </div>
 </section>
+<!-- ═════════ MODO PROPRIETÁRIO (assets/dono/ui.js) ═════════ -->
+<section class="screen" id="scr-dono-novo"></section>
+<section class="screen" id="scr-dono"></section>
 </main>
 
 <!-- ═════════ JANELAS ═════════ -->
@@ -2624,18 +2642,57 @@ html[data-theme="light"] .chx-capa.sem-foto::before{background:rgba(11,12,14,.45
 <script src="assets/i18n/novidades.js?v=20261121-rede" defer></script>
 <script src="assets/i18n/presenca.js" defer></script>
 <script src="assets/i18n/passado.js?v=20261117-passado" defer></script>
-<script src="assets/i18n/runtime.js?v=20261103-i18n" defer></script>
+<script src="assets/i18n/dono-dados.js?v=20261223-1" defer></script>
+<script src="assets/i18n/dono-ui.js?v=20261223-3" defer></script>
+<script src="assets/i18n/modos.js?v=20261223-2" defer></script>
+<script src="assets/i18n/runtime.js?v=20261223-1" defer></script>
 <script src="assets/presenca-web.js?v=20261021-movimento" defer></script>
 <script src="assets/multiplayer.js?v=20261121-aberto" defer></script>
-<script src="assets/trilho.js?v=20261112-mov" defer></script>
+<script src="assets/trilho.js?v=20261218a" defer></script>
 <!-- a idade real de cada piloto em qualquer ano (logo depois do jogo; fora dos blocos, então fora da versão do multiplayer) -->
 <script src="assets/idades.js?v=20261112-idades4" defer></script>
 <script src="assets/correcoes-chefe.js?v=20261112-sl" defer></script>
 <script src="assets/pistas-correcoes.js?v=20261112-pistas3" defer></script>
-<script src="assets/painel-piloto.js?v=20261117-passado" defer></script>
+<script src="assets/painel-piloto.js?v=20261223-guia2" defer></script>
 <script src="assets/passado-piloto.js?v=20261117-passado" defer></script>
 <script src="assets/apoio-pagina.js?v=20261117-apoio3" defer></script>
-<script src="assets/corrida2d.js?v=20261121-rede2" defer></script>
+<!-- as logos de patrocinadores e equipes (assets/marcas/) -->
+<script src="assets/marcas/indice.js?v=20261223-4" defer></script>
+<script src="assets/marcas/marcas.js?v=20261223-4" defer></script>
+<script src="assets/marcas/lista.js?v=20261223-2" defer></script>
+<script src="assets/marcas/patrocinios.js?v=20261223-4" defer></script>
+<script src="assets/corrida2d.js?v=20261223-viva9" defer></script>
+<!-- a corrida ao vivo vista na pista 2D e os sons gravados (assets/sons/) -->
+<script src="assets/corrida-viva.js?v=20261223-2" defer></script>
+<script src="assets/sons/lista.js?v=20261223-2" defer></script>
+<script src="assets/sons/sons.js?v=20261223-3" defer></script>
+<!-- Modo Proprietário: tudo em assets/dono/ (fora dos scripts da página, o multiplayer não muda) -->
+<script src="assets/dono/nucleo.js?v=20261223-1" defer></script>
+<script src="assets/dono/financas.js?v=20261223-1" defer></script>
+<script src="assets/dono/org.js?v=20261223-1" defer></script>
+<script src="assets/dono/pessoal.js?v=20261223-1" defer></script>
+<script src="assets/dono/divisoes.js?v=20261223-1" defer></script>
+<script src="assets/dono/patrocinio.js?v=20261223-3" defer></script>
+<script src="assets/dono/engenharia.js?v=20261223-1" defer></script>
+<script src="assets/dono/mundo.js?v=20261223-1" defer></script>
+<script src="assets/dono/jogo.js?v=20261223-1" defer></script>
+<script src="assets/dono/temporada.js?v=20261223-1" defer></script>
+<script src="assets/dono/mercado.js?v=20261223-1" defer></script>
+<script src="assets/dono/cartas.js?v=20261223-1" defer></script>
+<script src="assets/dono/decisoes.js?v=20261223-1" defer></script>
+<script src="assets/dono/grande.js?v=20261223-1" defer></script>
+<script src="assets/dono/rival.js?v=20261223-1" defer></script>
+<script src="assets/dono/pintura.js?v=20261223-2" defer></script>
+<script src="assets/dono/ui.js?v=20261223-1" defer></script>
+<script src="assets/dono/ui-paginas.js?v=20261223-3" defer></script>
+<script src="assets/dono/ui-mercado.js?v=20261223-1" defer></script>
+<script src="assets/dono/fotos.js?v=20261223-1" defer></script>
+<script src="assets/dono/palco.js?v=20261223-2" defer></script>
+<script src="assets/dono/ui-assistente.js?v=20261223-1" defer></script>
+<script src="assets/dono/cerimonia.js?v=20261223-1" defer></script>
+<script src="assets/dono/assistir.js?v=20261223-2" defer></script>
+<!-- o chefe e o piloto no estilo do Modo Proprietário -->
+<script src="assets/modos/guia.js?v=20261223-2" defer></script>
 <!-- apoio ao projeto: a configuração fica toda neste arquivo; vazio, o botão não aparece -->
 <script src="assets/doacao.js?v=20261117-kofi"></script>
 <script>

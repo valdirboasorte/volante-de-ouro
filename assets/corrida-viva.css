@@ -1,0 +1,151 @@
+/* A corrida ao vivo na pista 2D (assets/corrida-viva.js). Mesmos tons do muro: carbono,
+   vermelho da ação, dourado do que é seu; superfícies separadas por tom. */
+.av-vista{display:flex; background:var(--av-s2); border-radius:999px; padding:3px; flex:none}
+.av-vista button{height:34px; padding:0 13px; border-radius:999px; color:var(--av-soft); font-size:14px; font-weight:700; white-space:nowrap}
+.av-vista button:hover{color:var(--av-ink)}
+.av-vista button.on{background:var(--av-gold); color:#15110a}
+
+/* com a troca de vista no alto, os botões cabem numa linha só */
+@media (min-width:821px){
+  .av-topo:has(.av-vista){grid-template-columns:minmax(120px,1fr) auto auto; gap:14px}
+  .av-topo:has(.av-vista) .av-ctrl{flex-wrap:nowrap; gap:6px}
+  .av-topo:has(.av-vista) .av-vel button{min-width:33px; padding:0 7px}
+  .av-topo:has(.av-vista) .av-pular{padding:0 13px}
+}
+@media (min-width:821px) and (max-width:1330px){
+  .av-topo:has(.av-vista){grid-template-columns:minmax(0,1fr) auto} .av-topo:has(.av-vista) .av-ctrl{grid-column:1/-1; justify-content:flex-start; flex-wrap:wrap}
+}
+
+/* a pista ganha o espaço: o tempo e o rádio viram uma faixa baixa */
+.av-tela.av-2d{grid-template-columns:272px minmax(0,1fr) minmax(392px,27vw)}
+.av-tela.av-2d .av-info{height:clamp(112px,15vh,150px); grid-template-columns:minmax(300px,.9fr) minmax(0,1.1fr)}
+.av-tela.av-2d .av-clima{grid-template-columns:auto minmax(0,1fr); align-content:center; align-items:center; gap:6px 14px; padding:8px 12px}
+.av-tela.av-2d .av-clima > *:nth-child(n+3){grid-column:1/-1}
+.av-tela.av-2d .av-clima .av-prev{font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.av-tela.av-2d-so{grid-template-columns:272px minmax(0,1fr); grid-template-areas:"topo topo" "torre mapa" "torre info"}
+.av-tela.av-2d-so .av-muro{display:none}
+.av-tela.av-2d-limpa{grid-template-columns:minmax(0,1fr); grid-template-areas:"topo" "mapa"; grid-template-rows:auto minmax(0,1fr)}
+.av-tela.av-2d-limpa .av-torre,.av-tela.av-2d-limpa .av-muro,.av-tela.av-2d-limpa .av-info{display:none}
+.av-tela.av-2d .av-mapa > svg,.av-tela.av-2d .av-fonte{display:none !important}
+
+.av2{position:absolute; inset:0; background:#101215; overflow:hidden}
+.av2-cv{position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; transition:opacity .35s ease-out; touch-action:none}
+.av2.pronta .av2-cv{opacity:1}
+.av2-carga{position:absolute; inset:0; display:grid; place-content:center; color:var(--av-soft); font-size:15px; text-align:center}
+.av2.pronta .av2-carga{display:none}
+.av2-mini{position:absolute; left:12px; top:12px; width:clamp(112px,15%,176px); aspect-ratio:1.15; background:rgba(12,14,17,.78); border-radius:10px; opacity:0}
+.av2.pronta .av2-mini{opacity:1}
+.av2-pe{position:absolute; left:12px; right:12px; bottom:12px; display:flex; align-items:flex-end; justify-content:space-between; gap:10px; pointer-events:none}
+.av2-pe > *{pointer-events:auto}
+
+/* o carro que a câmera segue */
+.av2-foco{display:flex; align-items:center; gap:14px; min-width:0; padding:9px 14px 9px 10px; background:var(--av-s1); border-left:4px solid var(--av-s4); box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.av2-foco[hidden]{display:none}
+.av2-foco.meu{border-left-color:var(--av-red)}
+.av2-pos{font-size:30px; font-weight:800; line-height:1; min-width:36px; text-align:center; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.av2-foco > s{width:5px; height:34px; flex:none}
+.av2-nome{display:grid; min-width:0; max-width:210px}
+.av2-nome b{font-size:16px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.av2-nome span{font-size:13px; color:var(--av-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.av2-foco .av2-eq{width:62px; height:34px; flex:none}
+.av2-vel,.av2-m{display:grid; justify-items:center; min-width:46px}
+.av2-m{min-width:40px}
+.av2-vel b,.av2-m b{font-size:22px; line-height:1.05; font-weight:800; font-variant-numeric:tabular-nums}
+.av2-vel span,.av2-m span{font-size:11px; color:var(--av-soft)}
+.av2-pn{display:grid; justify-items:center; gap:4px}
+.av2-pn > div{width:34px; height:5px; background:var(--av-s4); overflow:hidden}
+.av2-pn i{display:block; height:100%; background:var(--av-verde)}
+.av2-pn i.meio{background:#ffd60a} .av2-pn i.ruim{background:#ff453a}
+.av2-foco dl{display:flex; gap:14px; margin:0}
+.av2-foco dl div{display:grid; min-width:52px}
+.av2-foco dt{font-size:11px; color:var(--av-soft)}
+.av2-foco dd{margin:0; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
+.av2-bt{display:flex; align-items:center; gap:2px; padding:3px; background:var(--av-s1); border-radius:999px; flex:none; box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.av2-bt button{height:36px; min-width:36px; padding:0 10px; border-radius:999px; color:var(--av-soft); font-size:13px; font-weight:700; white-space:nowrap}
+.av2-bt button[data-a="ant"],.av2-bt button[data-a="prox"],.av2-bt button[data-a="mais"],.av2-bt button[data-a="menos"]{font-size:20px; line-height:1; padding:0 0 2px}
+.av2-bt button:hover{color:var(--av-ink); background:var(--av-s3)}
+.av2-bt button.on{background:var(--av-ink); color:#0b0c0e}
+.av2-bt i{width:1px; height:20px; background:var(--av-s4); margin:0 3px}
+/* o rádio e a bandeirada sobem para não cobrir a ficha do carro */
+.av-tela.av-2d .av-radio{bottom:82px}
+.av-tela.av-2d .av-fim{bottom:82px}
+/* na 2D as luzes aparecem sobre a pista, sem apagar o grid */
+.av-tela.av-2d .av-luzes{background:rgba(8,9,11,.28); place-items:start center; padding-top:9vh}
+.av-tela.av-2d .av-luzes-in{width:min(420px,100%); gap:9px; padding:12px 16px 14px}
+.av-tela.av-2d .av-luzes-in h2{display:none}
+.av-tela.av-2d .av-portico{max-width:264px; gap:7px; padding:8px 10px}
+.av-tela.av-2d .av-luzes-tx{font-size:14px; min-height:2.8em}
+@media (max-width:1500px){ .av-tela.av-2d .av2-foco .av2-eq,.av-tela.av-2d .av2-m{display:none} }
+@media (max-width:1380px){ .av-tela.av-2d:not(.av-2d-so) .av2-foco dl{display:none} .av2-nome{max-width:150px} .av-tela.av-2d .av-feed{display:none} .av-tela.av-2d .av-info{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:1180px){ .av-tela.av-2d{grid-template-columns:232px minmax(0,1fr) 380px} .av2-pe{flex-direction:column; align-items:flex-start} }
+@media (max-width:1000px) and (min-width:821px){
+  .av-tela.av-2d{grid-template-columns:232px minmax(0,1fr); grid-template-rows:auto minmax(420px,62vh) auto auto}
+  .av-tela.av-2d-so{grid-template-rows:auto minmax(420px,1fr) auto}
+}
+@media (max-width:820px){
+  .av-vista{order:-1; padding:2px} .av-vista button{height:32px; padding:0 9px; font-size:12px}
+  .av-tela.av-2d,.av-tela.av-2d-so,.av-tela.av-2d-limpa{display:flex}
+  .av-tela.av-2d .av-mapa{height:46vh; height:46dvh; min-height:250px; max-height:none}
+  .av-tela.av-2d .av-clima{grid-template-columns:minmax(0,1fr)} .av-tela.av-2d .av-info{height:auto} .av-tela.av-2d .av-feed{display:grid}
+  .av-tela.av-2d .av-clima .av-prev{white-space:normal}
+  .av-tela.av-2d-so .av-abas button[data-aba="carros"]{display:none}
+  .av-tela.av-2d-limpa .av-mapa,.av-tela.av-2d-limpa.av-chefe[data-aba] .av-mapa{display:block; flex:1 1 auto; height:auto}
+  .av-tela.av-2d-limpa .av-abas:not(.av-nav){display:none}
+  .av-tela.av-2d .av-cam{top:6px}
+  .av2-mini{top:44px; left:6px; width:84px}
+  .av2-pe{left:6px; right:6px; bottom:6px; gap:6px; flex-direction:column; align-items:stretch}
+  .av2-foco{gap:9px; padding:6px 10px 6px 6px} .av2-pos{font-size:22px; min-width:28px} .av2-foco > s{height:26px}
+  .av2-nome{flex:1; max-width:none} .av2-nome b{font-size:14px} .av2-nome span{font-size:12px}
+  .av2-vel b{font-size:18px}
+  .av2-bt{align-self:flex-start} .av2-bt button{height:34px; min-width:34px; padding:0 8px; font-size:12px}
+  .av-tela.av-2d .av-radio,.av-tela.av-2d .av-fim{bottom:8px}
+  .av-tela.av-2d.av-chefe .av-radio,.av-tela.av-2d.av-chefe .av-fim{bottom:calc(70px + env(safe-area-inset-bottom))}
+  /* na central do chefe a pista aparece nas abas Corrida e Circuito */
+  .av-tela.av-chefe .av2{display:none}
+  .av-tela.av-chefe[data-aba="circuito"] .av2,.av-tela.av-chefe[data-aba="corrida"][data-mini="1"] .av2,.av-tela.av-2d-limpa .av2{display:block}
+  .av-tela.av-2d.av-chefe[data-aba="corrida"][data-mini="1"] .av-mapa{height:44vh; height:44dvh; max-height:none}
+}
+html.sem-mov .av2-cv{transition:none}
+
+/* a escolha antes da largada */
+.cv-esc .dil{border-radius:var(--r-sm); margin-bottom:8px}
+.cv-esc .dil b,.cv-pil > b{font-weight:700}
+.cv-pil{display:grid; gap:4px; padding:16px 18px; background:var(--s2); border-radius:var(--r-sm)}
+.cv-pil > b{font-size:17px} .cv-pil > span{font-size:15px; color:var(--soft); line-height:1.5}
+.cv-pil-b{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+.cv-pil-o{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:8px; font-size:14px; color:var(--soft)}
+.cv-pil-o label{display:inline-flex; align-items:center; gap:8px}
+.cv-lb{display:flex; align-items:flex-start; gap:10px; margin-top:14px; font-size:14px; line-height:1.45; color:var(--soft); cursor:pointer}
+.cv-lb input{margin-top:3px; accent-color:var(--accent)}
+
+/* o dono assiste: a equipe comanda, então os cartões mostram o carro e não têm botões */
+.av-dono .av-comandos,.av-dono .av-box,.av-dono .av-ordem,.av-dono .av-ordemeq,.av-dono .av-mais,.av-dono .av-rapida{display:none!important}
+
+/* ── a transmissão no mesmo traço do guia (assets/modos/guia.css): cantos retos, títulos em
+   itálico largo, a posição como número de largada e nenhuma pílula ── */
+.av-vista,.av-vel,.av-seg-b,.av-cam,.av2-bt{border-radius:4px}
+.av-vista button,.av-vel button,.av-seg-b button,.av-cam button,.av2-bt button,.av-torre-modo button{border-radius:3px}
+.av-pular,.av-cancela,.av-ceder,.av-sug button,.av-segurar,.av-larg-modo button,.av-som,.av-alerta,.av-mini-bt,.av-exp{border-radius:4px}
+.av-topo{position:relative; padding-bottom:14px}
+.av-topo::after{content:''; position:absolute; left:0; right:0; bottom:0; height:4px; background:linear-gradient(90deg,#e10600 0 33.33%,#1463f0 0 66.66%,#ffc800 0)}
+.av-gp b,.av-c-nome b,.av2-nome b,.av-fim .av-fim-tit,.av-luzes-in h2,.av-rel,.av-c-topo em,.av2-pos,.av2-vel b{font-style:italic; font-weight:800; font-stretch:112%; text-transform:uppercase; letter-spacing:0}
+.av-gp b{font-stretch:120%}
+.av-c-nome b,.av2-nome b{font-stretch:108%}
+.av-l > b,.av-l .n{font-style:italic}
+.av-bandeira{border-radius:0; clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%); padding-inline:20px}
+.av-prevs{border-left:0; box-shadow:inset 0 2px 0 var(--av-gold)}
+.av-sug{border-left:0; box-shadow:inset 0 2px 0 var(--av-red)}
+@media (min-width:821px){ .av-play{border-radius:4px} }
+/* a torre: seis leituras em duas linhas, com os nomes inteiros, e o intervalo sempre legível */
+.av-torre-modo{display:flex; flex-wrap:wrap}
+.av-torre-modo button{flex:1 0 auto; height:30px; padding:0 5px; font-size:12.5px; white-space:nowrap}
+@media (min-width:821px) and (max-width:1380px){ .av-l{gap:5px; grid-template-columns:20px 4px 38px 24px minmax(0,1fr) 22px} .av-l .av-par{display:none} }
+.cv-esc .dil,.cv-esc .cv-pil,.cv-esc select{border-radius:4px}
+.av-chefe :is(.av-mapa,.av-torre,.av-linhas,.av-cartao,.av-clima,.av-feed,.av-circ,.av-opcoes,.av-pilsel,.av-pilsel button,.av-subs,.av-subs button,.av-mini-bt,.av-exp,.av-filtros button,.av-rapida,.av-mais,.av-op-pular,.av-ordemeq){border-radius:4px}
+@media (max-width:820px){
+  /* no chefe, o mapa só abre em Corrida e Circuito; nas outras abas ele não guarda lugar */
+  .av-tela.av-2d.av-chefe:is([data-aba="pilotos"],[data-aba="clima"],[data-aba="mais"]):not(.av-2d-limpa) .av-mapa{height:0; min-height:0}
+  /* as luzes da largada começam abaixo do placar, que fica preso no alto */
+  .av-tela.av-2d .av-luzes{padding:calc(128px + env(safe-area-inset-top)) 10px 0}
+  .av-chefe .av-topo{padding-bottom:12px}
+}

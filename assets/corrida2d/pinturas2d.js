@@ -1,7 +1,7 @@
 /* Corrida 2D: a pintura de cada equipe, como ela era de verdade naquele ano.
    O jogo dá a cada equipe um nome (o real) e uma cor. Aqui, pelo nome e pelo ano, sai a
    pintura: as cores (até três) e o desenho (faixas, metade de trás em outra cor, a flecha
-   do bico, as asas pintadas...). Só cores e formas: nenhum patrocinador, marca ou logotipo.
+   do bico, as asas pintadas...). As logos dos patrocinadores entram por cima (marcas2d.js).
    Equipe que não está na lista ganha um desenho próprio e fixo, tirado da cor dela.
 
    Desenho: palavras separadas por espaço, "forma:cor[:medidas]". cor = 2 ou 3 (a segunda

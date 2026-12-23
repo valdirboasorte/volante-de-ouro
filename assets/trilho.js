@@ -10,6 +10,7 @@
     { k: 'inicio', ic: 'casa', nome: 'Início', telas: ['intro'] },
     { k: 'carreira', ic: 'trofeu', nome: 'Carreira', telas: ['new', 'career'] },
     { k: 'chefe', ic: 'maleta', nome: 'Chefe de equipe', telas: ['chefe-novo', 'chefe'] },
+    { k: 'dono', ic: 'fabrica', nome: 'Proprietário', telas: ['dono-novo', 'dono'] },
     { k: 'mp', ic: 'pessoas', nome: 'Multiplayer', telas: ['multiplayer'] },
     { k: 'recordes', ic: 'barras', nome: 'Recordes', telas: [] },
     { k: 'lendas', ic: 'coroa', nome: 'Lendas', telas: [] },
@@ -32,6 +33,11 @@
         if(tela === 'chefe' || tela === 'chefe-novo') return;
         Game.goHome();
         return visivel(el('btnChefeCont')) ? UIC.continuar() : Abertura.chefe();
+      }
+      if(k === 'dono'){
+        if(tela === 'dono' || tela === 'dono-novo' || typeof Dono === 'undefined' || !Dono.UI) return;
+        Game.goHome();
+        return visivel(el('btnDonoCont')) ? Dono.UI.continuar() : Dono.UI.novo();
       }
       if(k === 'mp') return mpLigado() ? MP.tela() : null;
       if(k === 'recordes') return UI.records();
@@ -59,7 +65,7 @@
         if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
         if(it.k === 'mp') b.hidden = !mpLigado();
         /* só com os ícones (telas do chefe e da carreira), o nome aparece ao passar o mouse */
-        if(tela === 'chefe' || (tela === 'career' && !document.body.classList.contains('pp-antigo'))) b.title = it.nome; else b.removeAttribute('title');
+        if(tela === 'chefe' || tela === 'dono' || tela === 'dono-novo' || (tela === 'career' && !document.body.classList.contains('pp-antigo'))) b.title = it.nome; else b.removeAttribute('title');
       });
     }
   };

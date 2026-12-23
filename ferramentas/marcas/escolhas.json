@@ -1,0 +1,1921 @@
+{
+ "petrobras": {
+  "f": "png/petrobras.png"
+ },
+ "bancobrasil": {
+  "f": "png/bancobrasil.png"
+ },
+ "caixa": {
+  "f": "png/caixa.png"
+ },
+ "itau": {
+  "f": "png/itau.png",
+  "furos": "#ffffff"
+ },
+ "bradesco": {
+  "f": "png/bradesco.png"
+ },
+ "nubank": {
+  "f": "png/nubank.png"
+ },
+ "btg": {
+  "f": "png/btg.png"
+ },
+ "localiza": {
+  "f": "png/localiza.png"
+ },
+ "embraer": {
+  "f": "png/embraer.png"
+ },
+ "weg": {
+  "f": "png/weg.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "gerdau": {
+  "f": "png/gerdau.png"
+ },
+ "ambev": {
+  "f": "png/ambev.png"
+ },
+ "brahma": {
+  "f": "png/brahma.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "guarana": {
+  "f": "png/guarana.png"
+ },
+ "havaianas": {
+  "f": "png/havaianas.png"
+ },
+ "vivo": {
+  "f": "png/vivo.png"
+ },
+ "magalu": {
+  "f": "png/magalu.png"
+ },
+ "casasbahia": {
+  "f": "png/casasbahia.png"
+ },
+ "ifood": {
+  "f": "png/ifood.png"
+ },
+ "pagbank": {
+  "f": "png/pagbank.png"
+ },
+ "tramontina": {
+  "f": "png/tramontina.png"
+ },
+ "marcopolo": {
+  "f": "png/marcopolo.png"
+ },
+ "totvs": {
+  "f": "png/totvs.png"
+ },
+ "suzano": {
+  "f": "png/suzano.png"
+ },
+ "raizen": {
+  "f": "png/raizen.png"
+ },
+ "vibra": {
+  "f": "png/vibra.png"
+ },
+ "ipiranga": {
+  "f": "png/ipiranga.png"
+ },
+ "natura": {
+  "f": "png/natura.png"
+ },
+ "boticario": {
+  "f": "png/boticario.png"
+ },
+ "jbs": {
+  "f": "png/jbs.png"
+ },
+ "sadia": {
+  "f": "png/sadia.png"
+ },
+ "cielo": {
+  "f": "png/cielo.png"
+ },
+ "azul": {
+  "f": "png/azul.png"
+ },
+ "gol": {
+  "f": "png/gol.png"
+ },
+ "hering": {
+  "f": "png/hering.png"
+ },
+ "olympikus": {
+  "f": "png/olympikus.png"
+ },
+ "copersucar": {
+  "f": "png/copersucar.png"
+ },
+ "bancnacional": {
+  "f": "png/bancnacional.png"
+ },
+ "renner": {
+  "f": "png/renner.png"
+ },
+ "eletrobras": {
+  "f": "web/eletrobras~0.png",
+  "branco": 2,
+  "mono": 1
+ },
+ "positivo": {
+  "f": "png/positivo.png",
+  "mono": 0
+ },
+ "ypf": {
+  "f": "png/ypf.png"
+ },
+ "quilmes": {
+  "f": "png/quilmes.png"
+ },
+ "mercadolivre": {
+  "f": "extra/mercadolivre~1.png"
+ },
+ "telmex": {
+  "f": "png/telmex.png"
+ },
+ "claro": {
+  "f": "../logos_epoca/marcas3/claro__2013_9999_2.jpg",
+  "branco": 1
+ },
+ "pemex": {
+  "f": "png/pemex.png"
+ },
+ "cemex": {
+  "f": "png/cemex.png"
+ },
+ "bimbo": {
+  "f": "png/bimbo.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "corona": {
+  "f": "png/corona.png"
+ },
+ "copec": {
+  "f": "extra/copec~1.png"
+ },
+ "latam": {
+  "f": "png/latam.png"
+ },
+ "avianca": {
+  "f": "png/avianca.png"
+ },
+ "exxonmobil": {
+  "f": "png/exxonmobil.png"
+ },
+ "mobil1": {
+  "f": "png/mobil1.png",
+  "caixa": 0,
+  "mono": 0
+ },
+ "gulf": {
+  "f": "png/gulf.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "valvoline": {
+  "f": "png/valvoline.png"
+ },
+ "chevron": {
+  "f": "png/chevron.png"
+ },
+ "texaco": {
+  "f": "png/texaco.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "stp": {
+  "f": "png/stp.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "cocacola": {
+  "f": "extra/cocacola~0.png"
+ },
+ "pepsi": {
+  "f": "png/pepsi.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "gatorade": {
+  "f": "png/gatorade.png"
+ },
+ "marlboro": {
+  "f": "png/marlboro.png"
+ },
+ "camel": {
+  "f": "png/camel.png"
+ },
+ "luckystrike": {
+  "f": "png/luckystrike.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "firestone": {
+  "f": "png/firestone.png"
+ },
+ "ford": {
+  "f": "png/ford.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "chevrolet": {
+  "f": "png/chevrolet.png"
+ },
+ "cadillac": {
+  "f": "extra/cadillac~0.png"
+ },
+ "oracle": {
+  "f": "png/oracle.png"
+ },
+ "ibm": {
+  "f": "png/ibm.png"
+ },
+ "microsoft": {
+  "f": "png/microsoft.png"
+ },
+ "google": {
+  "f": "png/google.png"
+ },
+ "aws": {
+  "f": "png/aws.png"
+ },
+ "dell": {
+  "f": "extra/dell~2.png"
+ },
+ "hp": {
+  "f": "png/hp.png"
+ },
+ "amd": {
+  "f": "png/amd.png"
+ },
+ "intel": {
+  "f": "png/intel.png"
+ },
+ "nvidia": {
+  "f": "png/nvidia.png"
+ },
+ "qualcomm": {
+  "f": "png/qualcomm.png"
+ },
+ "cisco": {
+  "f": "png/cisco.png"
+ },
+ "salesforce": {
+  "f": "png/salesforce.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "adobe": {
+  "f": "png/adobe.png"
+ },
+ "ups": {
+  "f": "png/ups.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "fedex": {
+  "f": "extra/fedex~0.png",
+  "corte": [
+   0,
+   0,
+   1,
+   0.615
+  ]
+ },
+ "delta": {
+  "f": "png/delta.png"
+ },
+ "united": {
+  "f": "png/united.png"
+ },
+ "amex": {
+  "f": "png/amex.png",
+  "fundo": "#ffffff"
+ },
+ "mastercard": {
+  "f": "png/mastercard.png",
+  "mono": 0,
+  "caixa": 1
+ },
+ "visa": {
+  "f": "png/visa.png"
+ },
+ "cashapp": {
+  "f": "png/cashapp.png"
+ },
+ "moneygram": {
+  "f": "png/moneygram.png"
+ },
+ "mcdonalds": {
+  "f": "extra/mcdonalds~0.png"
+ },
+ "kfc": {
+  "f": "png/kfc.png"
+ },
+ "subway": {
+  "f": "png/subway.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "oreo": {
+  "f": "png/oreo.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "pringles": {
+  "f": "png/pringles.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "kelloggs": {
+  "f": "png/kelloggs.png"
+ },
+ "mms": {
+  "f": "png/mms.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "lowes": {
+  "f": "png/lowes.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "homedepot": {
+  "f": "png/homedepot.png"
+ },
+ "dupont": {
+  "f": "png/dupont.png"
+ },
+ "target": {
+  "f": "png/target.png"
+ },
+ "sprint": {
+  "f": "extra/sprint~0.png"
+ },
+ "xfinity": {
+  "f": "png/xfinity.png"
+ },
+ "verizon": {
+  "f": "png/verizon.png"
+ },
+ "nike": {
+  "f": "png/nike.png"
+ },
+ "newbalance": {
+  "f": "png/newbalance.png"
+ },
+ "underarmour": {
+  "f": "png/underarmour.png"
+ },
+ "hilton": {
+  "f": "png/hilton.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "marriott": {
+  "f": "png/marriott.png"
+ },
+ "bell": {
+  "f": "png/bell.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "snapon": {
+  "f": "png/snapon.png"
+ },
+ "shell": {
+  "f": "extra/shell~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "bp": {
+  "f": "png/bp.png"
+ },
+ "castrol": {
+  "f": "png/castrol.png",
+  "mono": 0
+ },
+ "vodafone": {
+  "f": "png/vodafone.png"
+ },
+ "hsbc": {
+  "f": "png/hsbc.png"
+ },
+ "barclays": {
+  "f": "png/barclays.png"
+ },
+ "astonmartin": {
+  "f": "png/astonmartin.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "bentley": {
+  "f": "extra/bentley~1.png"
+ },
+ "jps": {
+  "f": "png/jps.png"
+ },
+ "bensonhedges": {
+  "f": "png/bensonhedges.png"
+ },
+ "dunlop": {
+  "f": "png/dunlop.png"
+ },
+ "johnniewalker": {
+  "f": "png/johnniewalker.png"
+ },
+ "virgin": {
+  "f": "png/virgin.png"
+ },
+ "bt": {
+  "f": "extra/bt~0.png"
+ },
+ "unilever": {
+  "f": "png/unilever.png"
+ },
+ "arm": {
+  "f": "png/arm.png"
+ },
+ "revolut": {
+  "f": "png/revolut.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "mercedes": {
+  "f": "png/mercedes.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "bmw": {
+  "f": "extra/bmw~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "audi": {
+  "f": "png/audi.png"
+ },
+ "porsche": {
+  "f": "extra/porsche~0.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "opel": {
+  "f": "png/opel.png"
+ },
+ "bosch": {
+  "f": "png/bosch.png"
+ },
+ "continental": {
+  "f": "png/continental.png"
+ },
+ "sap": {
+  "f": "png/sap.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "siemens": {
+  "f": "png/siemens.png"
+ },
+ "allianz": {
+  "f": "png/allianz.png"
+ },
+ "telekom": {
+  "f": "png/telekom.png"
+ },
+ "hugoboss": {
+  "f": "png/hugoboss.png"
+ },
+ "puma": {
+  "f": "png/puma.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "adidas": {
+  "f": "png/adidas.png"
+ },
+ "liquimoly": {
+  "f": "png/liquimoly.png"
+ },
+ "jagermeister": {
+  "f": "png/jagermeister.png",
+  "branco": 2,
+  "mono": 1,
+  "caixa": 0
+ },
+ "dhl": {
+  "f": "png/dhl.png"
+ },
+ "lufthansa": {
+  "f": "png/lufthansa.png"
+ },
+ "schaeffler": {
+  "f": "png/schaeffler.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "zf": {
+  "f": "png/zf.png"
+ },
+ "pirelli": {
+  "f": "png/pirelli.png"
+ },
+ "martini": {
+  "f": "png/martini.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eni": {
+  "f": "png/eni.png"
+ },
+ "brembo": {
+  "f": "png/brembo.png"
+ },
+ "omp": {
+  "f": "png/omp.png"
+ },
+ "sparco": {
+  "f": "png/sparco.png"
+ },
+ "alpinestars": {
+  "f": "png/alpinestars.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "lamborghini": {
+  "f": "png/lamborghini.png"
+ },
+ "alfaromeo": {
+  "f": "extra/alfaromeo~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "maserati": {
+  "f": "png/maserati.png"
+ },
+ "lavazza": {
+  "f": "png/lavazza.png"
+ },
+ "barilla": {
+  "f": "png/barilla.png"
+ },
+ "unicredit": {
+  "f": "png/unicredit.png",
+  "mono": 0
+ },
+ "generali": {
+  "f": "png/generali.png"
+ },
+ "benetton": {
+  "f": "png/benetton.png"
+ },
+ "parmalat": {
+  "f": "png/parmalat.png"
+ },
+ "fiat": {
+  "f": "png/fiat.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "total": {
+  "f": "png/total.png"
+ },
+ "elf": {
+  "f": "png/elf.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "michelin": {
+  "f": "png/michelin.png"
+ },
+ "peugeot": {
+  "f": "extra/peugeot~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "renault": {
+  "f": "extra/renault~0.png"
+ },
+ "alpine": {
+  "f": "png/alpine.png",
+  "branco": 2,
+  "mono": 1,
+  "caixa": 0
+ },
+ "loreal": {
+  "f": "png/loreal.png"
+ },
+ "axa": {
+  "f": "png/axa.png"
+ },
+ "bnp": {
+  "f": "png/bnp.png"
+ },
+ "orange": {
+  "f": "png/orange.png"
+ },
+ "airfrance": {
+  "f": "png/airfrance.png"
+ },
+ "moet": {
+  "f": "png/moet.png"
+ },
+ "lacoste": {
+  "f": "png/lacoste.png"
+ },
+ "heineken": {
+  "f": "png/heineken.png"
+ },
+ "philips": {
+  "f": "png/philips.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "booking": {
+  "f": "png/booking.png"
+ },
+ "redbull": {
+  "f": "png/redbull.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "rolex": {
+  "f": "png/rolex.png"
+ },
+ "tagheuer": {
+  "f": "png/tagheuer.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "richardmille": {
+  "f": "png/richardmille.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "hublot": {
+  "f": "png/hublot.png"
+ },
+ "iwc": {
+  "f": "png/iwc.png"
+ },
+ "breitling": {
+  "f": "png/breitling.png",
+  "branco": 2,
+  "mono": 1,
+  "caixa": 0
+ },
+ "oris": {
+  "f": "png/oris.png"
+ },
+ "ubs": {
+  "f": "png/ubs.png"
+ },
+ "creditsuisse": {
+  "f": "png/creditsuisse.png"
+ },
+ "nestle": {
+  "f": "png/nestle.png"
+ },
+ "kitkat": {
+  "f": "png/kitkat.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "nescafe": {
+  "f": "png/nescafe.png"
+ },
+ "logitech": {
+  "f": "png/logitech.png"
+ },
+ "msc": {
+  "f": "png/msc.png"
+ },
+ "volvo": {
+  "f": "png/volvo.png"
+ },
+ "ikea": {
+  "f": "png/ikea.png"
+ },
+ "ericsson": {
+  "f": "png/ericsson.png"
+ },
+ "spotify": {
+  "f": "png/spotify.png"
+ },
+ "nokia": {
+  "f": "png/nokia.png"
+ },
+ "neste": {
+  "f": "png/neste.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "lego": {
+  "f": "png/lego.png"
+ },
+ "carlsberg": {
+  "f": "extra/carlsberg~0.png"
+ },
+ "maersk": {
+  "f": "png/maersk.png"
+ },
+ "equinor": {
+  "f": "png/equinor.png"
+ },
+ "santander": {
+  "f": "png/santander.png"
+ },
+ "telefonica": {
+  "f": "png/telefonica.png"
+ },
+ "repsol": {
+  "f": "png/repsol.png"
+ },
+ "estrellagalicia": {
+  "f": "png/estrellagalicia.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "mapfre": {
+  "f": "png/mapfre.png"
+ },
+ "iberia": {
+  "f": "png/iberia.png"
+ },
+ "inditex": {
+  "f": "png/inditex.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "galp": {
+  "f": "png/galp.png"
+ },
+ "honda": {
+  "f": "png/honda.png"
+ },
+ "toyota": {
+  "f": "png/toyota.png"
+ },
+ "nissan": {
+  "f": "png/nissan.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "mazda": {
+  "f": "png/mazda.png"
+ },
+ "subaru": {
+  "f": "png/subaru.png"
+ },
+ "yamaha": {
+  "f": "png/yamaha.png"
+ },
+ "bridgestone": {
+  "f": "png/bridgestone.png"
+ },
+ "yokohama": {
+  "f": "png/yokohama.png"
+ },
+ "panasonic": {
+  "f": "png/panasonic.png"
+ },
+ "sony": {
+  "f": "png/sony.png"
+ },
+ "canon": {
+  "f": "png/canon.png"
+ },
+ "seiko": {
+  "f": "png/seiko.png"
+ },
+ "casio": {
+  "f": "png/casio.png"
+ },
+ "denso": {
+  "f": "png/denso.png"
+ },
+ "ntt": {
+  "f": "png/ntt.png"
+ },
+ "mildseven": {
+  "f": "extra/mildseven~g.png",
+  "branco": 1
+ },
+ "asahi": {
+  "f": "png/asahi.png"
+ },
+ "suntory": {
+  "f": "png/suntory.png"
+ },
+ "uniqlo": {
+  "f": "png/uniqlo.png"
+ },
+ "arai": {
+  "f": "png/arai.png"
+ },
+ "petronas": {
+  "f": "png/petronas.png"
+ },
+ "airasia": {
+  "f": "png/airasia.png"
+ },
+ "singapore": {
+  "f": "png/singapore.png"
+ },
+ "bybit": {
+  "f": "png/bybit.png"
+ },
+ "tata": {
+  "f": "png/tata.png"
+ },
+ "infosys": {
+  "f": "png/infosys.png"
+ },
+ "mahindra": {
+  "f": "extra/mahindra~1.png"
+ },
+ "samsung": {
+  "f": "png/samsung.png"
+ },
+ "lg": {
+  "f": "png/lg.png",
+  "caixa": 0,
+  "mono": 0
+ },
+ "hyundai": {
+  "f": "png/hyundai.png"
+ },
+ "kia": {
+  "f": "png/kia.png"
+ },
+ "hankook": {
+  "f": "png/hankook.png"
+ },
+ "lenovo": {
+  "f": "extra/lenovo~2.png"
+ },
+ "huawei": {
+  "f": "png/huawei.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "aramco": {
+  "f": "../logos_epoca/marcas3/aramco__2019_9999_2.jpg",
+  "branco": 1
+ },
+ "emirates": {
+  "f": "png/emirates.png"
+ },
+ "etihad": {
+  "f": "png/etihad.png"
+ },
+ "qatarairways": {
+  "f": "png/qatarairways.png"
+ },
+ "gulfair": {
+  "f": "png/gulfair.png"
+ },
+ "turkish": {
+  "f": "png/turkish.png"
+ },
+ "qantas": {
+  "f": "png/qantas.png"
+ },
+ "fosters": {
+  "f": "png/fosters.png"
+ },
+ "xp": {
+  "f": "extra/xp~0.png",
+  "mono": 0
+ },
+ "porto": {
+  "f": "extra/porto~0.png",
+  "branco": 2,
+  "mono": 0,
+  "caixa": 0
+ },
+ "vale": {
+  "f": "extra/vale~0.png"
+ },
+ "picpay": {
+  "f": "extra/picpay~0.png"
+ },
+ "stone": {
+  "f": "extra/stone~0.png"
+ },
+ "sunoco": {
+  "f": "extra/sunoco~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "monster": {
+  "f": "extra/monster~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "budweiser": {
+  "f": "extra/budweiser~3.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "winston": {
+  "f": "extra/winston~4.png"
+ },
+ "goodyear": {
+  "f": "extra/goodyear~0.png"
+ },
+ "doritos": {
+  "f": "extra/doritos~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "jackdaniels": {
+  "f": "extra/jackdaniels~1.png"
+ },
+ "jaguar": {
+  "f": "extra/jaguar~0.png"
+ },
+ "rothmans": {
+  "f": "extra/rothmans~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "silkcut": {
+  "f": "extra/silkcut~0.png"
+ },
+ "embassy": {
+  "f": "extra/embassy~0.png"
+ },
+ "richenergy": {
+  "f": "extra/richenergy~0.png"
+ },
+ "gitanes": {
+  "f": "extra/gitanes~0.png"
+ },
+ "gauloises": {
+  "f": "extra/gauloises~0.png"
+ },
+ "ing": {
+  "f": "extra/ing~0.png"
+ },
+ "cryptocom": {
+  "f": "extra/cryptocom~0.png",
+  "caixa": 0,
+  "mono": 0
+ },
+ "kingfisher": {
+  "f": "extra/kingfisher~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "saudia": {
+  "f": "extra/saudia~0.png"
+ },
+ "intelbras": {
+  "f": "extra/intelbras~0.png"
+ },
+ "randon": {
+  "f": "extra/randon~1.png",
+  "corte": [
+   0,
+   0.24,
+   1,
+   1
+  ]
+ },
+ "moura": {
+  "f": "extra/moura~0.png"
+ },
+ "stefanini": {
+  "f": "extra/stefanini~0.png"
+ },
+ "frasle": {
+  "f": "extra/frasle~g.png",
+  "corte": [
+   0.12,
+   0.33,
+   0.885,
+   0.65
+  ],
+  "branco": 2,
+  "mono": 0,
+  "caixa": 0
+ },
+ "busch": {
+  "f": "extra/busch~g.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "shell-w": {
+  "f": "png/shell.png"
+ },
+ "cocacola-s": {
+  "f": "extra/cocacola~1.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "redbull-s": {
+  "f": "extra/redbull~2.png",
+  "mono": 0
+ },
+ "peugeot-w": {
+  "f": "extra/peugeot~1.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "renault-w": {
+  "f": "extra/renault~3.png"
+ },
+ "mcdonalds-s": {
+  "f": "extra/mcdonalds~1.png"
+ },
+ "brdistribuidora": {
+  "f": "extra/brdistribuidora~g.png"
+ },
+ "pagseguro": {
+  "f": "extra/pagseguro~g.png"
+ },
+ "visanet": {
+  "f": "extra/visanet~g.png"
+ },
+ "medley": {
+  "f": "extra/medley~0.png"
+ },
+ "itaipava": {
+  "f": "extra/itaipava~0.png"
+ },
+ "duratex": {
+  "f": "extra/duratex~0.png"
+ },
+ "eurofarma": {
+  "f": "extra/eurofarma~0.png",
+  "caixa": 0,
+  "mono": 0
+ },
+ "prati": {
+  "f": "extra/prati~0.png"
+ },
+ "bardahl": {
+  "f": "extra/bardahl~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-ferrari": {
+  "f": "extra/ferrari~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-penske": {
+  "f": "extra/penske~0.png"
+ },
+ "eq-mclaren": {
+  "f": "extra/mclaren~0.png"
+ },
+ "eq-woodbrothers": {
+  "f": "extra/woodbrothers~0.png"
+ },
+ "eq-petty": {
+  "f": "extra/petty~0.png",
+  "branco": 1
+ },
+ "eq-ganassi": {
+  "f": "web/ganassi~0.png"
+ },
+ "eq-childress": {
+  "f": "extra/childress~0.png"
+ },
+ "eq-williams": {
+  "f": "../logos_epoca/equipes/eqwilliams3__2026_9999_16.webp"
+ },
+ "eq-lola": {
+  "f": "extra/lola~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-hendrick": {
+  "f": "extra/hendrick~0.png"
+ },
+ "eq-astonf1": {
+  "f": "extra/astonf1~0.png"
+ },
+ "eq-mercedesf1": {
+  "f": "extra/mercedesf1~0.png"
+ },
+ "eq-toyota": {
+  "f": "extra/toyota~0.png"
+ },
+ "eq-gibbs": {
+  "f": "extra/gibbs~0.png"
+ },
+ "eq-lancia": {
+  "f": "extra/lancia~0.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "eq-brabham": {
+  "f": "extra/brabham~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-brm": {
+  "f": "extra/brm~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-matra": {
+  "f": "extra/matra~0.png"
+ },
+ "eq-abt": {
+  "f": "extra/abt~0.png"
+ },
+ "eq-andretti": {
+  "f": "extra/andretti~0.png",
+  "branco": 2,
+  "mono": 1,
+  "caixa": 0
+ },
+ "eq-stewarthaas": {
+  "f": "extra/stewarthaas~0.png",
+  "branco": 1
+ },
+ "eq-sauber": {
+  "f": "extra/sauber~0.png"
+ },
+ "eq-redbullracing": {
+  "f": "extra/redbullracing~0.png"
+ },
+ "eq-ligier": {
+  "f": "extra/ligier~0.png"
+ },
+ "eq-minardi": {
+  "f": "extra/minardi~0.png",
+  "mono": 0,
+  "caixa": 1
+ },
+ "eq-zakspeed": {
+  "f": "extra/zakspeed~0.png"
+ },
+ "eq-osella": {
+  "f": "extra/osella~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-aar": {
+  "f": "extra/aar~0.png"
+ },
+ "eq-roush": {
+  "f": "extra/roush~0.png",
+  "branco": 2,
+  "mono": 0,
+  "caixa": 0
+ },
+ "eq-rfk": {
+  "f": "extra/rfk~0.png"
+ },
+ "eq-arrows": {
+  "f": "extra/arrows~0.png"
+ },
+ "eq-hwa": {
+  "f": "extra/hwa~0.png",
+  "branco": 2,
+  "caixa": 0,
+  "mono": 0
+ },
+ "eq-cooper": {
+  "f": "extra/cooper~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-coyne": {
+  "f": "extra/coyne~0.png"
+ },
+ "eq-gordini": {
+  "f": "extra/gordini~0.png"
+ },
+ "eq-benettonf1": {
+  "f": "extra/benettonf1~0.png",
+  "branco": 2,
+  "mono": 0,
+  "caixa": 0
+ },
+ "eq-amg": {
+  "f": "extra/amg~0.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "eq-jordan": {
+  "f": "extra/jordan~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-panther": {
+  "f": "extra/panther~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-rahal": {
+  "f": "extra/rahal~0.png"
+ },
+ "eq-carpenter": {
+  "f": "extra/carpenter~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-frontrow": {
+  "f": "extra/frontrow~0.png"
+ },
+ "eq-tororosso": {
+  "f": "extra/tororosso~0.png"
+ },
+ "eq-kv": {
+  "f": "extra/kv~0.png"
+ },
+ "eq-waltrip": {
+  "f": "extra/waltrip~0.png"
+ },
+ "eq-pescarolo": {
+  "f": "extra/pescarolo~0.png",
+  "caixa": 0,
+  "mono": 1
+ },
+ "eq-zytek": {
+  "f": "extra/zytek~0.png"
+ },
+ "eq-kolles": {
+  "f": "extra/kolles~0.png"
+ },
+ "eq-forceindia": {
+  "f": "extra/forceindia~0.png"
+ },
+ "eq-haas": {
+  "f": "extra/haas~0.png"
+ },
+ "eq-twr": {
+  "f": "extra/twr~0.png"
+ },
+ "eq-billdavis": {
+  "f": "extra/billdavis~0.png",
+  "branco": 2,
+  "mono": 0,
+  "caixa": 0
+ },
+ "eq-jtg": {
+  "f": "extra/jtg~0.png"
+ },
+ "eq-ats": {
+  "f": "extra/ats~0.png"
+ },
+ "eq-arrowmclaren": {
+  "f": "extra/arrowmclaren~0.png"
+ },
+ "eq-talbot": {
+  "f": "extra/talbot~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-frazernash": {
+  "f": "extra/frazernash~0.png",
+  "forma": [
+   [
+    0.035,
+    0.45
+   ],
+   [
+    0.45,
+    0.215
+   ],
+   [
+    0.5,
+    0.205
+   ],
+   [
+    0.56,
+    0.215
+   ],
+   [
+    0.965,
+    0.44
+   ],
+   [
+    0.965,
+    0.52
+   ],
+   [
+    0.56,
+    0.735
+   ],
+   [
+    0.5,
+    0.75
+   ],
+   [
+    0.44,
+    0.725
+   ],
+   [
+    0.035,
+    0.52
+   ]
+  ],
+  "mono": 0,
+  "caixa": 1
+ },
+ "eq-gdrive": {
+  "f": "extra/gdrive~0.png"
+ },
+ "eq-leavine": {
+  "f": "extra/leavine~0.png",
+  "branco": 1
+ },
+ "eq-bmwm": {
+  "f": "extra/bmwm~0.png"
+ },
+ "eq-rover": {
+  "f": "extra/rover~0.png",
+  "branco": 1,
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-venturi": {
+  "f": "extra/venturi~0.png"
+ },
+ "eq-hondaf1": {
+  "f": "extra/hondaf1~0.png"
+ },
+ "eq-larrousse": {
+  "f": "extra/larrousse~0.png",
+  "branco": 1
+ },
+ "eq-panoz": {
+  "f": "extra/panoz~0.png",
+  "branco": 1,
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-lister": {
+  "f": "extra/lister~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-strakka": {
+  "f": "extra/strakka~0.png"
+ },
+ "eq-united": {
+  "f": "extra/united~0.png",
+  "branco": 2,
+  "mono": 1,
+  "caixa": 0
+ },
+ "eq-vanwall": {
+  "f": "extra/vanwall~0.png",
+  "branco": 2,
+  "mono": 1,
+  "caixa": 0
+ },
+ "eq-shadow": {
+  "f": "extra/shadow~0.png"
+ },
+ "eq-ensign": {
+  "f": "extra/ensign~0.png",
+  "branco": 2,
+  "mono": 1,
+  "caixa": 0
+ },
+ "eq-bar": {
+  "f": "extra/bar~0.png"
+ },
+ "eq-shank": {
+  "f": "extra/shank~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-juncos": {
+  "f": "extra/juncos~0.png",
+  "branco": 2,
+  "mono": 1,
+  "caixa": 0
+ },
+ "eq-furniture": {
+  "f": "extra/furniture~0.png",
+  "mono": 0
+ },
+ "eq-envision": {
+  "f": "extra/envision~0.png"
+ },
+ "eq-hesketh": {
+  "f": "extra/hesketh~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-footwork": {
+  "f": "extra/footwork~0.png"
+ },
+ "eq-gazoo": {
+  "f": "extra/gazoo~0.png"
+ },
+ "eq-wrt": {
+  "f": "extra/wrt~0.png"
+ },
+ "eq-winward": {
+  "f": "extra/winward~0.png"
+ },
+ "eq-dragon": {
+  "f": "extra/dragon~0.png"
+ },
+ "eq-prost": {
+  "f": "extra/prost~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-cadillacf1": {
+  "f": "extra/cadillacf1~0.png"
+ },
+ "eq-signatech": {
+  "f": "extra/signatech~0.png"
+ },
+ "eq-trackhouse": {
+  "f": "extra/trackhouse~0.png",
+  "branco": 2,
+  "mono": 1,
+  "caixa": 0
+ },
+ "eq-xxiii": {
+  "f": "extra/xxiii~0.png"
+ },
+ "eq-kaulig": {
+  "f": "extra/kaulig~0.png"
+ },
+ "eq-spire": {
+  "f": "extra/spire~1.png"
+ },
+ "eq-schubert": {
+  "f": "extra/schubert~0.png"
+ },
+ "eq-manthey": {
+  "f": "extra/manthey~0.png"
+ },
+ "eq-ags": {
+  "f": "extra/ags~0.png"
+ },
+ "eq-bmwsauber": {
+  "f": "extra/bmwsauber~0.png"
+ },
+ "eq-marussia": {
+  "f": "extra/marussia~0.png"
+ },
+ "eq-alphatauri": {
+  "f": "extra/alphatauri~0.png"
+ },
+ "eq-afcorse": {
+  "f": "extra/afcorse~0.png"
+ },
+ "eq-legacy": {
+  "f": "extra/legacy~0.png"
+ },
+ "eq-pettygms": {
+  "f": "extra/pettygms~0.png",
+  "branco": 2,
+  "mono": 1,
+  "caixa": 0
+ },
+ "eq-nio": {
+  "f": "extra/nio~0.png"
+ },
+ "eq-techeetah": {
+  "f": "extra/techeetah~0.png"
+ },
+ "eq-dsauto": {
+  "f": "extra/dsauto~0.png"
+ },
+ "eq-dspenske": {
+  "f": "extra/dspenske~0.png",
+  "branco": 2,
+  "mono": 1,
+  "caixa": 0
+ },
+ "eq-maseratimsg": {
+  "f": "extra/maseratimsg~0.png",
+  "branco": 2,
+  "mono": 1,
+  "caixa": 0
+ },
+ "eq-coloni": {
+  "f": "extra/coloni~1.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-leytonhouse": {
+  "f": "extra/leytonhouse~0.png"
+ },
+ "eq-stewart": {
+  "f": "extra/stewart~0.png",
+  "branco": 2,
+  "mono": 0,
+  "caixa": 0
+ },
+ "eq-superaguri": {
+  "f": "extra/superaguri~0.png"
+ },
+ "eq-hrt": {
+  "f": "extra/hrt~0.png"
+ },
+ "eq-caterham": {
+  "f": "extra/caterham~0.png"
+ },
+ "eq-dragonspeed": {
+  "f": "extra/dragonspeed~0.png"
+ },
+ "eq-nederland": {
+  "f": "extra/nederland~0.png",
+  "branco": 1,
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-glickenhaus": {
+  "f": "extra/glickenhaus~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-dams": {
+  "f": "extra/dams~0.png",
+  "branco": 2,
+  "mono": 1,
+  "caixa": 0
+ },
+ "eq-mercedeseq": {
+  "f": "extra/mercedeseq~0.png"
+ },
+ "eq-rial": {
+  "f": "extra/rial~0.png"
+ },
+ "eq-dallara": {
+  "f": "extra/dallara~0.png"
+ },
+ "eq-simtek": {
+  "f": "extra/simtek~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-pacific": {
+  "f": "extra/pacific~0.png"
+ },
+ "eq-forti": {
+  "f": "extra/forti~0.png",
+  "mono": 0
+ },
+ "eq-virginf1": {
+  "f": "extra/virginf1~0.png",
+  "branco": 2,
+  "mono": 1,
+  "caixa": 0
+ },
+ "eq-racingpoint": {
+  "f": "extra/racingpoint~0.png"
+ },
+ "eq-racingbulls": {
+  "f": "extra/racingbulls~0.png"
+ },
+ "eq-carlin": {
+  "f": "extra/carlin~0.png"
+ },
+ "eq-ginetta": {
+  "f": "extra/ginetta~0.png",
+  "forma": [
+   0.493,
+   0.505,
+   0.225
+  ],
+  "mono": 0,
+  "caixa": 1
+ },
+ "eq-highclass": {
+  "f": "extra/highclass~0.png"
+ },
+ "eq-coolracing": {
+  "f": "extra/coolracing~0.png"
+ },
+ "eq-trulli": {
+  "f": "extra/trulli~0.png",
+  "branco": 2
+ },
+ "eq-midland": {
+  "f": "extra/midland~0.png"
+ },
+ "eq-spyker": {
+  "f": "extra/spyker~0.png"
+ },
+ "eq-brawn": {
+  "f": "extra/brawn~0.png"
+ },
+ "eq-manor": {
+  "f": "extra/manor~0.png"
+ },
+ "eq-isotta": {
+  "f": "extra/isotta~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-teamlotus": {
+  "f": "extra/teamlotus~1.png",
+  "branco": 1,
+  "mono": 0,
+  "caixa": 1
+ },
+ "eq-ferrari-60": {
+  "f": "extra/ferrari~3.png"
+ },
+ "eq-ferrari-50": {
+  "f": "extra/ferrari~4.png"
+ },
+ "eq-lotus": {
+  "f": "extra/lotuscars~1.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-tyrrell": {
+  "f": "extra/tyrrell~0.png"
+ },
+ "axia": {
+  "f": "png/eletrobras.png"
+ },
+ "eq-ganassi-02": {
+  "f": "extra/ganassi~2.png"
+ },
+ "eq-newmanhaas": {
+  "f": "web/newmanhaas~1.png",
+  "branco": 2,
+  "corte": [
+   0,
+   0,
+   1,
+   0.9
+  ]
+ },
+ "eq-mahindra": {
+  "f": "web/mahindraracing~0.png"
+ },
+ "eq-holman": {
+  "f": "web/holman~1.png",
+  "branco": 2,
+  "mono": 1
+ },
+ "eq-jota": {
+  "f": "web/jota~0.png",
+  "mono": 1
+ },
+ "eq-mucke": {
+  "f": "web/mucke~0.png",
+  "branco": 1
+ },
+ "eq-patrick": {
+  "f": "web/patrick~0.png",
+  "branco": 2
+ },
+ "eq-phoenix": {
+  "f": "web/phoenix~0.png",
+  "branco": 2
+ },
+ "eq-rebellion": {
+  "f": "web/rebellion~0.png"
+ },
+ "eq-rosberg": {
+  "f": "web/rosberg~0.png"
+ },
+ "eq-blau": {
+  "f": "web/blau~0.png"
+ },
+ "eq-ktf": {
+  "f": "web/ktf~0.png"
+ },
+ "vipal": {
+  "f": "web/vipal~0.png",
+  "branco": 1
+ },
+ "eq-wolf": {
+  "f": "web/wolf~0.png",
+  "corte": [
+   0.05,
+   0.05,
+   0.95,
+   0.95
+  ]
+ },
+ "eq-march": {
+  "f": "web/march~0.png"
+ },
+ "eq-surtees": {
+  "f": "web/surtees~0.png"
+ },
+ "eq-smp": {
+  "f": "web/smp~0.png"
+ },
+ "lubrax": {
+  "f": "web/lubrax~0.png"
+ },
+ "eq-tmg": {
+  "f": "web/tmg~0.png"
+ },
+ "eq-pole": {
+  "f": "web/pole~0.png",
+  "branco": 1
+ },
+ "eq-schmidt": {
+  "f": "web/schmidt~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "eq-yates-92": {
+  "f": "web/yates~0.png"
+ },
+ "eq-yates": {
+  "f": "web/yates~1.png",
+  "branco": 1
+ },
+ "eq-drr": {
+  "f": "web/drr~0.png",
+  "caixa": 1,
+  "mono": 0
+ },
+ "acdelco": {
+  "f": "../logos_epoca/novas/acdelco__1995_2021_2.webp",
+  "branco": 1
+ },
+ "candy": {
+  "f": "../logos_epoca/novas/candy__2000_2024_6.png",
+  "branco": 1
+ },
+ "citgo": {
+  "f": "../logos_epoca/novas/citgo__1965_9999_6.jpg",
+  "branco": 1
+ },
+ "citi": {
+  "f": "../logos_epoca/novas/citi__2000_9999_4.jpg",
+  "branco": 1
+ },
+ "coors": {
+  "f": "../logos_epoca/novas/coors__2015_9999_6.jpg",
+  "branco": 1
+ },
+ "dewalt": {
+  "f": "../logos_epoca/novas/dewalt__1960_9999_3.jpg",
+  "branco": 1
+ },
+ "epson": {
+  "f": "../logos_epoca/novas/epson__1994_9999_1.jpg",
+  "branco": 1
+ },
+ "esso": {
+  "f": "../logos_epoca/novas/esso__1965_9999_4.jpg",
+  "branco": 1
+ },
+ "folgers": {
+  "f": "../logos_epoca/novas/folgers__2022_9999_8.webp",
+  "branco": 1
+ },
+ "fujifilm": {
+  "f": "../logos_epoca/novas/fujifilm__2006_9999_5.jpg",
+  "branco": 1
+ },
+ "gm": {
+  "f": "../logos_epoca/novas/gm__2021_9999_7.jpg",
+  "branco": 1
+ },
+ "hitachi": {
+  "f": "../logos_epoca/novas/hitachi__1992_9999_3.jpg",
+  "branco": 1
+ },
+ "kmart": {
+  "f": "../logos_epoca/novas/kmart__2004_9999_10.jpg",
+  "branco": 1
+ },
+ "kodak": {
+  "f": "../logos_epoca/novas/kodak__2016_9999_10.jpg",
+  "branco": 1
+ },
+ "magnetimarelli": {
+  "f": "../logos_epoca/novas/magnetimarelli__2019_9999_5.jpg",
+  "branco": 1
+ },
+ "miller": {
+  "f": "../logos_epoca/novas/miller__2014_9999_11.webp",
+  "branco": 1
+ },
+ "millerhl": {
+  "f": "../logos_epoca/novas/millerhl__2010_2010_0.webp",
+  "branco": 1
+ },
+ "minolta": {
+  "f": "../logos_epoca/novas/minolta__2003_9999_4.jpg",
+  "branco": 1
+ },
+ "motul": {
+  "f": "../logos_epoca/novas/motul__1982_9999_4.webp",
+  "branco": 1
+ },
+ "mountaindew": {
+  "f": "../logos_epoca/novas/mountaindew__2016_9999_9.jpg",
+  "branco": 1
+ },
+ "oldspice": {
+  "f": "../logos_epoca/novas/oldspice__2008_9999_5.webp",
+  "branco": 1
+ },
+ "olympus": {
+  "f": "../logos_epoca/novas/olympus__2000_9999_3.jpg",
+  "branco": 1
+ },
+ "pennzoil": {
+  "f": "../logos_epoca/novas/pennzoil__1925_9999_1.webp",
+  "branco": 1
+ },
+ "phillips66": {
+  "f": "../logos_epoca/novas/phillips66__1959_9999_2.jpg",
+  "branco": 1
+ },
+ "pioneer": {
+  "f": "../logos_epoca/novas/pioneer__1998_9999_9.jpg",
+  "branco": 1
+ },
+ "playstation": {
+  "f": "../logos_epoca/novas/playstation__2009_9999_3.jpg",
+  "branco": 1
+ },
+ "sevenup": {
+  "f": "../logos_epoca/novas/sevenup__2015_2024_17.png",
+  "branco": 1
+ },
+ "tide": {
+  "f": "../logos_epoca/novas/tide__2014_9999_5.jpg",
+  "branco": 1
+ },
+ "toshiba": {
+  "f": "../logos_epoca/novas/toshiba__1984_9999_9.jpg",
+  "branco": 1
+ },
+ "warsteiner": {
+  "f": "../logos_epoca/novas/warsteiner__2016_9999_2.jpg",
+  "branco": 1
+ },
+ "wrangler": {
+  "f": "../logos_epoca/novas/wrangler__2011_2019_2.png",
+  "branco": 1
+ },
+ "alitalia": {
+  "f": "../logos_epoca/novas/alitalia__2018_2018_4.jpg",
+  "branco": 1
+ },
+ "commodore": {
+  "f": "../logos_epoca/novas/commodore__1984_9999_3.webp",
+  "branco": 1
+ },
+ "barclay": {
+  "f": "../logos_epoca/wiki/barclay.png"
+ },
+ "havoline": {
+  "f": "../logos_epoca/wiki/havoline.png"
+ },
+ "ici": {
+  "f": "../logos_epoca/wiki/ici.png",
+  "branco": 0
+ },
+ "motorcraft": {
+  "f": "../logos_epoca/wiki/motorcraft.png"
+ },
+ "olivetti": {
+  "f": "../logos_epoca/wiki/olivetti.png"
+ },
+ "quakerstate": {
+  "f": "../logos_epoca/wiki/quakerstate.png"
+ },
+ "segafredo": {
+  "f": "../logos_epoca/wiki/segafredo.png"
+ },
+ "west": {
+  "f": "../logos_epoca/wiki/west.png"
+ },
+ "yardley": {
+  "f": "../logos_epoca/wiki/yardley.png",
+  "branco": 1
+ },
+ "unipart": {
+  "f": "../logos_epoca/wiki/unipart.png",
+  "branco": 1
+ },
+ "sonax": {
+  "f": "../logos_epoca/wiki/sonax.png",
+  "branco": 1
+ },
+ "kool": {
+  "f": "../logos_epoca/wiki/kool.png",
+  "branco": 1
+ }
+}

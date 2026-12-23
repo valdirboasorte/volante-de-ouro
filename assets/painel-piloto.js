@@ -78,10 +78,10 @@
     indy: { src: "assets/temas/2020-indycar-harvestgp-race2.jpg", alt: 'Largada da IndyCar em Indianápolis, 2020', pagina: "https://commons.wikimedia.org/wiki/File:2020-IndyCar-HarvestGP-Race2.jpg", autor: "Doctorindy", lic: "CC BY-SA 4.0" }
   };
   function fotoCapa(){
-    const ep = UIC.fotoEpoca(S.year), ft = FOTO_TEMA[PP.tema];
+    const ep = UIC.fotoEpoca(S.year), ft = FOTO_TEMA[PP.serie || PP.tema];
     if(ft) return { src: ft.src, alt: ft.alt,
       credito: `<span>Foto da categoria</span>: <a href="${esc(ft.pagina)}" target="_blank" rel="noopener noreferrer" data-i18n-ignore>${esc(ft.alt)}</a> · <span data-i18n-ignore>${esc(ft.autor)}, ${esc(ft.lic)}</span>, via Wikimedia Commons` };
-    if(PP.tema !== 'f1' || !S.team || S.team.livre) return ep;
+    if((PP.serie || PP.tema) !== 'f1' || !S.team || S.team.livre) return ep;
     const tm = companheiro();
     const k = tenta(() => Fotos.carro(S.team.name, S.year, [S.driver.name, tm && tm.name].filter(Boolean), S.season.cat), null);
     if(!k) return ep;
@@ -622,10 +622,14 @@
   /* ── desenhar ── */
   function desenhar(){
     guardar();
-    const tema = PP.tema = temaDe(), raiz = $('scr-career').querySelector('.pp');
+    /* com o guia do circuito (assets/modos/guia.js) os três modos têm o mesmo estilo: a categoria
+       escolhe só a foto; sem ele, vale o ambiente próprio de cada categoria */
+    PP.serie = temaDe();
+    const guia = window.Guia && Guia.piloto, tema = PP.tema = guia ? 'guia' : PP.serie, raiz = $('scr-career').querySelector('.pp');
     raiz.dataset.tema = tema; fonteTema(tema);
     /* as janelas abertas daqui herdam o ambiente da categoria */
-    document.body.classList.add('pp-modo'); document.body.dataset.ppTema = tema;
+    /* no guia, as janelas usam a roupa de assets/modos/guia.css; sem ele, a do tema da série */
+    document.body.classList.toggle('pp-modo', !guia); document.body.dataset.ppTema = tema;
     $('ppRail').innerHTML = trilho();
     $('ppTopo').innerHTML = topo();
     const pg = PAGINAS[PP.pag] ? PP.pag : 'inicio', anima = PP.anima;
@@ -639,7 +643,7 @@
     if(anima) contar($('ppPrincipal'));
     tracado($('ppPrincipal'), anima);
     if(PP.pag === 'inicio') pedirFotos();
-    abertura(tema, raiz);
+    if(guia) Guia.piloto(raiz, pg, anima); else abertura(tema, raiz);
   }
 
   /* se algum dado inesperado (um save muito antigo, uma série nova) quebrar a folha,
