@@ -45,6 +45,13 @@ export class Corrida3D {
   painel(){ this.pv = new PainelVivo(); return this.pv.tex; }
   redimensionar(){ if(!this.M) return; const e = this.escala; if(this.esc0 == null) this.esc0 = this.M.q.escala; this.M.q.escala = this.esc0 * e; this.M.redimensionar(); }
   get camera(){ return this.modo; }
+  /* o quadrinho da energia: a bateria (KERS, ERS e Fórmula E), o que resta de combustível ou, sem nenhum dos dois, de pneu. Quem assiste vê o combustível da corrida ao vivo */
+  carga(c, S){
+    const tipo = c.tipoEnergia || S.boost && S.boost.energia && S.boost.energia.tipo, pct = v => Math.round(Math.max(0, v) * 100) + '%';
+    if(tipo === 'bateria') return { er: 'BAT', e: c.energia != null ? pct(c.energia) : null }; if(c.ers && !this.op.assistir) return { er: 'BAT', e: pct(c.ers.bat) };
+    if(c.energia != null) return { er: 'COMB', e: pct(c.energia) }; if(c.comb != null && S.tanque < Infinity) return { er: 'COMB', e: (c.comb * S.tanque).toFixed(1) };
+    return { er: 'PNEU', e: pct(1 - (c.pneu && c.pneu.gasto || 0)) };
+  }
   /* o volante deste carro tem tela? (com ela, a visão do piloto dispensa o velocímetro do painel) */
   temPainel(c){ const r = this.carros.get(c); return !!(r && r.k.m.painel); }
   /* mais perto ou mais longe (1 = o normal); balanço da câmera ligado ou não */
@@ -95,7 +102,7 @@ export class Corrida3D {
     vis.sort((a, b) => a.d - b.d); const tele = this.modo === 'tv' || this.modo === 'heli' ? Math.max(1, 34 / Math.max(6, M.cam.fov)) : 1; for(const r of vis){ const d = r.d / tele, at = r.k.nivel, n = r === fr ? 0 : d < (at === 1 ? 95 : 80) ? 1 : 2; if(n !== at) r.k.usar(n); r.k.por(r.m, r.e, dt); }
     /* a câmera */
     const C = this.cams.andar(dt, foco, fr.k, fr.e, this.tras), piloto = C.id === 'piloto'; if(fr.k.vidro) fr.k.vidro.visible = !piloto; fr.k.esconder(piloto ? 1 << 14 | 1 << 15 : 0); this.cam.x = M.cam.position.x; this.cam.y = -M.cam.position.z; if(!this.cam.ok){ C.corte = true; this.cam.ok = true; }
-    if(piloto && this.t - (this.tT || 0) > .03){ this.tT = this.t; const n = S.carros.length, pt = foco.sp.rpm || 12000, tipo = fr.k.m.vivo || 'hoje', tq = foco.comb != null && S.tanque < Infinity ? foco.comb : null; this.pv.desenha({ tipo, m: foco.re ? 'R' : foco.vx < .3 ? 'N' : String(foco.marcha || 1), v: Math.round(Math.max(0, foco.vx || 0) * 3.6), p: foco.pos ? 'P' + foco.pos : 'P' + n, n: String(Math.max(1, Math.min(S.tipo === 'corrida' && S.N || 1e9, (foco.voltas || 0) + 1))), e: foco.ers ? Math.round(foco.ers.bat * 100) + '%' : tq != null ? (tq * S.tanque).toFixed(1) : null, er: foco.ers ? 'BAT' : 'COMB', giro: (foco.rpm || 0) / pt, max: pt, comb: tq, turbo: /turbo/i.test(foco.sp.motorTipo || '') || this.op.sk === 'f1' && this.op.ano >= 1980 && this.op.ano <= 1988 && fr.k.m.info.volante.painel === 'tag' ? .2 + 2.4 * lim(foco.acel || 0, 0, 1) * lim((foco.rpm || 0) / pt * 1.5 - .3, 0, 1) : null }); }
+    if((piloto || C.id === 'camt') && this.t - (this.tT || 0) > .03){ this.tT = this.t; const n = S.carros.length, pt = foco.sp.rpm || 12000, tipo = fr.k.m.vivo || 'hoje', tq = foco.comb != null && S.tanque < Infinity ? foco.comb : null; this.pv.desenha({ tipo, m: foco.re ? 'R' : foco.vx < .3 ? 'N' : String(foco.marcha || 1), v: Math.round(Math.max(0, foco.vx || 0) * 3.6), p: foco.pos ? 'P' + foco.pos : 'P' + n, n: String(Math.max(1, Math.min(S.tipo === 'corrida' && S.N || 1e9, (foco.voltas || 0) + 1))), ...this.carga(foco, S), giro: (foco.rpm || 0) / pt, max: pt, comb: tq, turbo: /turbo/i.test(foco.sp.motorTipo || '') || this.op.sk === 'f1' && this.op.ano >= 1980 && this.op.ano <= 1988 && fr.k.m.info.volante.painel === 'tag' ? .2 + 2.4 * lim(foco.acel || 0, 0, 1) * lim((foco.rpm || 0) / pt * 1.5 - .3, 0, 1) : null }); }
     G.uTela.value = C.id === 'tv' || C.id === 'heli' ? Math.max(1, M.cam.position.distanceTo(C.foco) - 5) : 0;
     this.safety(dt); this.equipe.andar(this, vis); if(this.semA !== S.luzes || this.estA !== S.estado){ this.semA = S.luzes; this.estA = S.estado; M.cenario.semaforo(S.estado === 'luzes' ? S.luzes || 0 : 0); }
     if(this.linha && !this.op.assistir) this.traj.andar(T, S, foco, fr.e.x, fr.e.y); else this.traj.o.visible = false;

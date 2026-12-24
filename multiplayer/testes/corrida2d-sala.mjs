@@ -160,6 +160,9 @@ try {
   checar('quem caiu volta para a mesma corrida (a sala manda tudo de novo)', voltou);
   checar('a sala assumiu o carro de quem caiu e devolveu quando a tela voltou', b.R.medidas.adocoes >= 1, b.R.medidas);
 
+  /* há Windows em que setInterval(50) só dispara a cada 62 ms: a sala, na mesma máquina, também anda mais devagar */
+  const relogio = await new Promise(ok => { const l = []; let u = performance.now(); const t = setInterval(() => { const n = performance.now(); l.push(n - u); u = n; if(l.length > 30){ clearInterval(t); l.sort((x, y) => x - y); ok(l[15]); } }, 50); });
+  const minimo = Math.min(15, 1000 / (relogio * 1.35));
   /* as medidas */
   const erros = [], entre = [];
   for(const [P, O] of [[a, b], [b, a]]){
@@ -185,7 +188,7 @@ try {
   const ocupada = trava.perdido / 1000 / dur > .03;
   console.log(`  · travadas do próprio teste: ${(trava.perdido / 1000).toFixed(1)} s em ${dur.toFixed(0)} s (máx ${trava.max.toFixed(0)} ms)${ocupada ? ' — máquina ocupada' : ''}`);
   if(ocupada) console.log('  – não verificável agora: cadência do quadro e erro do outro humano (a máquina travou o próprio teste)');
-  else checar('o quadro da sala chega ~20 vezes por segundo', a.msgs2d / dur > 15 && b.msgs2d / dur > 15, [a.msgs2d / dur, b.msgs2d / dur]);
+  else checar('o quadro da sala chega ~20 vezes por segundo (ou no passo do relógio desta máquina)', a.msgs2d / dur > minimo && b.msgs2d / dur > minimo, [a.msgs2d / dur, b.msgs2d / dur, relogio]);
   if(ATRASO + VARIA <= 120 && !ocupada){
     checar('o outro humano aparece perto de onde está (p95 < 3 m)', erros.length > 100 && pct(erros, .95) < 3, [erros.length, pct(erros, .95)]);
   }

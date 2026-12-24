@@ -18,6 +18,11 @@ Aqui só se desenha.
 
 O motor só é baixado quando alguém abre a primeira corrida em 3D.
 
+O 3D e os sons precisam de um endereço `http://`: numa página aberta direto da pasta (`file://`) o
+navegador recusa a leitura das texturas e dos `.mp3`. Quem baixa o jogo usa `Jogar.bat` (Windows) ou
+`jogar.sh` (Linux e Mac), que ligam um servidor só na própria máquina. Aberto da pasta, o cartão do 3D
+fica apagado e diz isso (`Corrida2D.naPasta` e `Corrida2D.porque3d` em `assets/corrida2d.js`).
+
 ## Montar
 
 ```
@@ -54,12 +59,22 @@ three.js: X = x, Z = −y, Y = altura. O carro olha para +X e o lado esquerdo de
 Para pilotar (tecla C): atrás do carro, mais longe, visão do piloto, câmera T, bico, roda dianteira e
 TV. V segura a vista para trás. Para assistir entram o helicóptero e a transmissão automática.
 
+O visor do volante (`Corrida.painel()`) é redesenhado nas câmeras do piloto e T: marcha, velocidade, posição,
+volta e um quadrinho de energia (`carga()`: bateria, combustível ou, sem nenhum dos dois, vida do pneu).
+Quem assiste vê a carga da corrida ao vivo (`s.carga`). Depois da bandeirada a transmissão vai ao vencedor
+(`Assistir.dirigir`).
+
 As de TV são torres em volta da pista. `Cameras.torres()` escolhe os pontos de onde se vê mais pista e
 põe mais uma onde sobraria um trecho sem câmera; a cada instante `avista()` confere se nada tapa o
 carro. Quando nenhuma torre enxerga, o helicóptero cobre.
 
 `avista()` testa a linha de visão contra o terreno, os prédios, as arquibancadas e os muros; o helicóptero
 também procura um ângulo livre.
+
+- O helicóptero olha um pouco à frente do carro (`adiante`, em `cameras.js`): a distância cresce com a velocidade e encolhe
+  com o zoom. Mexeu nela, confira com zoom 2 numa pista de rua e num oval: o carro inteiro tem de caber no quadro.
+- As câmeras de TV fogem do que tapa a pista. Obra nova e alta perto dela tem de chamar `tampa()` em `montar.js`, como as
+  bancadas do muro dos boxes; sem isso a câmera filma através dela.
 
 ## Onde um trecho passa perto do outro
 
@@ -82,6 +97,8 @@ os muros de arrimo e as muretas; o material do chão corta a grama de cima no v�
 Na simulação, quem está na ponte não bate em quem passa embaixo (`C2D.Carro.outroNivel`): antes, carros de trechos
 diferentes se acertavam no cruzamento.
 
+No 2D, `C2D.Render.ponte()` pinta o tabuleiro da pista de cima: os carros debaixo são desenhados antes dele.
+
 ## Cidades e matas em volta
 
 - `quarteiroes()` em `cenario/montar.js` ergue uma cidade em volta dos circuitos de rua: quadras de
@@ -103,6 +120,25 @@ A pista em 3D é a mesma do mapa e do 2D (`Pista.de`). Três arquivos guardam as
 
 `assets/pistas-correcoes.js` ajeita o que sai deles: a linha de chegada e as quinas vivas. O mapa desenha a
 esquina como um ponto só; `semQuina()` faz dela um arco que um carro consegue fazer.
+
+## A IA na corrida
+
+- `folego(c)` em `ia2d.js` diz quanto um carro avariado ainda anda. Raspão na asa custa pouco; sem a asa, muito. Antes,
+  qualquer toque tirava 6% do ritmo até o fim da corrida, e um carro assim segurava dez atrás dele.
+- Atrás de um avariado a IA tenta passar em toda reta; e a equipe chama logo o carro com peça quebrada, se a troca
+  compensa (`quebrado` em `boxes2d.js`).
+- Trocar de faixa: `passoLateral` diz a rapidez (na curva no limite, quase nada) e `cabeNaPista` junta o carro ao
+  traçado quando ele vem para o mesmo lado. Antes o alvo podia pular 7 m de uma vez: o carro dos anos 50 e 60 rodava
+  na reta da largada, e o moderno batia no S de Mônaco.
+- Só passa pelo lado que está livre (`corredorOcupado`), freia para quem está na sua faixa mesmo com outro ao lado
+  (`naMinhaFaixa`), e quem saiu da pista corre por fora até haver brecha (`espera`).
+- `semAsa(P)` separa os carros até 1967 mais ou menos (`fis.aero < 5e-5`): por fora de curva rápida eles não passam.
+- Em teste sem tela, `S.eu` é o primeiro carro da lista e fica **sem piloto**: ligue `S.eu.autopiloto = true` e dê uma `ia`
+  a ele, senão ele para na pista e estraga a medida.
+
+Depois da bandeirada ninguém mais se toca, mas quem chegou continua vendo os outros que chegaram
+(`naoConta` em `ia2d.js`): sem isso, na volta de desaceleração um carro entrava dentro do outro, o que no
+3D salta aos olhos.
 
 ## O multiplayer usa os mesmos arquivos
 

@@ -109,6 +109,8 @@
         c.estado = s.estado === 3 ? 'fora' : s.estado === 4 ? 'chegou' : 'pista';
         if(c.pneu.c !== s.pneu.c || c.pneu.voltas !== s.pneu.voltas){ c.pneu.c = s.pneu.c; c.pneu.voltas = s.pneu.voltas; }
         c.pneu.gasto = Math.min(1, s.pneu.gasto);
+        /* a energia ou o combustível que resta, para o visor do volante em 3D */
+        c.energia = s.carga != null ? s.carga : null; c.tipoEnergia = R.regras && R.regras.energia ? R.regras.energia.tipo : null;
         c.dano = s.furo ? .3 : Math.min(.5, (s.dano || 0) * 8);
         C2D.Carro.motor(c);
 
@@ -204,6 +206,8 @@
       if(A.sel != null && R.carros[A.sel] && !por[A.sel].recolhido) return R.carros[A.sel];
       if(cam === 'lider') return ord[0];
       if(cam.indexOf('i:') === 0 && R.carros[+cam.slice(2)] && !por[+cam.slice(2)].recolhido) return R.carros[+cam.slice(2)];
+      /* a corrida acabou: a imagem final é a do vencedor, e não a do último carro que abandonou */
+      if(R.fim && ord[0] && !por[ord[0].i].recolhido){ V.tvEv = R.eventos.length; V.tv = ord[0].i; return ord[0]; }
       const atual = V.tv != null ? R.carros[V.tv] : null;
       /* o que acabou de acontecer: a câmera corre para lá */
       for(; V.tvEv < R.eventos.length; V.tvEv++){

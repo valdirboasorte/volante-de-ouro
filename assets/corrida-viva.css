@@ -22,6 +22,10 @@
 .av-tela.av-2d .av-clima{grid-template-columns:auto minmax(0,1fr); align-content:center; align-items:center; gap:6px 14px; padding:8px 12px}
 .av-tela.av-2d .av-clima > *:nth-child(n+3){grid-column:1/-1}
 .av-tela.av-2d .av-clima .av-prev{font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.av-tela.av-2d .av-clima dl div{padding:6px} .av-tela.av-2d .av-clima dd{font-size:17px; white-space:nowrap}
+@media (max-width:1560px) and (min-width:1381px){ .av-tela.av-2d .av-info{grid-template-columns:minmax(392px,1fr) minmax(0,1fr)} .av-tela.av-2d .av-clima dl{gap:4px} .av-tela.av-2d .av-clima dl div{padding:6px 5px} .av-tela.av-2d .av-clima dd{font-size:15px} }
+/* em espanhol o nome da linha do muro é mais comprido */
+@media (min-width:821px){ :lang(es) .av-seg{grid-template-columns:70px minmax(0,1fr)} :lang(es) .av-seg-n{letter-spacing:-.01em} }
 .av-tela.av-2d-so{grid-template-columns:272px minmax(0,1fr); grid-template-areas:"topo topo" "torre mapa" "torre info"}
 .av-tela.av-2d-so .av-muro{display:none}
 .av-tela.av-2d-limpa{grid-template-columns:minmax(0,1fr); grid-template-areas:"topo" "mapa"; grid-template-rows:auto minmax(0,1fr)}
@@ -124,6 +128,13 @@ html.sem-mov .av2-cv{transition:none}
 .av3-aj label{display:flex; align-items:center; gap:9px; cursor:pointer} .av3-aj label:has(select){justify-content:space-between}
 .av3-aj input{accent-color:var(--av-red); width:17px; height:17px}
 .av-tela.av-3d .av2-nome{min-width:104px}
+/* tela estreita: a ficha do carro fica inteira e quem encolhe é o nome da câmera */
+.av-tela.av-3d .av2-foco{flex:none} .av-tela.av-3d .av2-bt,.av-tela.av-3d .av3-cam{flex:0 1 auto; min-width:0} .av-tela.av-3d .av2-bt > button{flex:none}
+.av3-cam select{min-width:0; flex:0 1 auto; text-overflow:ellipsis}
+@media (max-width:1560px) and (min-width:821px){ .av-tela.av-3d .av2-m{display:none} }
+@media (max-width:1400px) and (min-width:821px){ .av-tela.av-3d .av2-foco{gap:10px; padding-right:11px} .av-tela.av-3d .av2-bt > button{padding-left:8px; padding-right:8px} }
+@media (max-width:1340px) and (min-width:821px){ .av-tela.av-3d:not(.av-2d-so):not(.av-2d-limpa) .av2-pe{flex-direction:column; align-items:flex-start} }
+@media (max-width:1080px) and (min-width:1001px){ .av-tela.av-2d:not(.av-2d-so):not(.av-2d-limpa) .av2-mini{top:56px} }
 @media (max-width:1750px){ .av-tela.av-3d:not(.av-2d-so):not(.av-2d-limpa) .av2-foco :is(dl,.av2-pn){display:none} }
 @media (max-width:820px){ .av3-cam{height:34px; padding:0 2px 0 8px} .av3-cam select{max-width:128px; font-size:12px} .av3-aj{right:6px; left:6px; bottom:48px} .av2-tres .av2-bt i{display:none} }
 

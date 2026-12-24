@@ -6,7 +6,8 @@
   const locales = global.VDO_LOCALES || {}, compiled = new Map();
   const originals = new WeakMap(), attributes = new WeakMap();
   const ATTRS = ['title', 'aria-label', 'placeholder', 'alt', 'label'];
-  const SKIP = 'script,style,noscript,textarea,code,pre,[data-i18n-ignore]';
+  /* as siglas dos pilotos na corrida ao vivo não são palavras: "VER" é Verstappen, e não "Ver" */
+  const SKIP = 'script,style,noscript,textarea,code,pre,[data-i18n-ignore],.av-l>.n,.av-carro,#ccMeus em,[id^="avCV"] b';
   const IDENTITY = /^(eu|nome|piloto|rival|eq|equipe|team|jornalista)$/;
   const PARTICLES = new Set(['a','o','de','da','do','das','dos','e','di','del','della','la','le','van','von','der','den','the','of']);
   const normal = s => String(s).replace(/\s+/g, ' ').trim();

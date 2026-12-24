@@ -338,6 +338,27 @@
       }
     },
 
+    /* o viaduto, onde a pista passa por cima dela mesma (Suzuka): o pedaço de cima é pintado uma vez, com as
+       muretas, e cobre quem passa embaixo */
+    ponte(R){
+      if(R.pte !== undefined) return R.pte;
+      R.pte = null;
+      const P = R.P, cz = P.kart || P.oval || typeof document === 'undefined' ? null : C2D.Carro.cruzes(P)[0];
+      if(!cz) return null;
+      const n = P.n, m = P.meia, [i, j] = cz, em = q => (q % n + n) % n, rumo = q => Math.atan2(P.y[em(q + 1)] - P.y[em(q - 1)], P.x[em(q + 1)] - P.x[em(q - 1)]);
+      const dh = rumo(j) - rumo(i), sen = Math.max(.3, Math.abs(Math.sin(dh))), fora = m + 1.8, K = Math.ceil((m + 4 + fora * Math.abs(Math.cos(dh))) / sen / P.ds);
+      const pt = (q, d) => [P.x[em(q)] + P.nx[em(q)] * d, P.y[em(q)] + P.ny[em(q)] * d];
+      const faixa = d => { const c = new Path2D(); for(let q = -K; q <= K; q++) c.lineTo(...pt(j + q, d)); for(let q = K; q >= -K; q--) c.lineTo(...pt(j + q, -d)); c.closePath(); return c; };
+      const beira = d => { const c = new Path2D(); for(let q = -K; q <= K; q++) c.lineTo(...pt(j + q, d)); return c; };
+      const x = P.x[j], y = P.y[j], lado = Math.hypot(K * P.ds, fora) + 4, res = 16, cv = document.createElement('canvas'); cv.width = cv.height = Math.ceil(lado * 2 * res);
+      const g = cv.getContext('2d'); g.setTransform(res, 0, 0, -res, lado * res - x * res, lado * res + y * res);
+      g.fillStyle = 'rgba(0,0,0,.2)'; g.fill(faixa(fora + 1.7)); g.fill(faixa(fora + .8));
+      const R2 = Object.assign(Object.create(R), { cam: { x, y, z: res, ang: 0, ok: true }, raio: lado, bloco: null }), vis = R.pista.pedacos.filter((p, k) => { const b = P.pedacos[k], c = (b.i0 + b.i1) / 2, d = Math.abs(j - c); return Math.min(d, n - d) < (b.i1 - b.i0) / 2 + K + 1; });
+      g.save(); g.clip(faixa(fora)); C2D.Render.estatico(g, R2, vis); g.restore();
+      for(const l of [1, -1]){ g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = .62; g.stroke(beira(l * (fora - .16))); g.strokeStyle = '#d6d4cb'; g.lineWidth = .36; g.stroke(beira(l * (fora - .16))); }
+      return R.pte = { cv, x, y, lado, embaixo: c => { const d = Math.abs((c.i != null ? c.i : Math.round((c.s || 0) / P.ds)) - i); return Math.min(d, n - d) * P.ds < 34; } };
+    },
+
     /* um quadro. carros: lista; foco: o carro da câmera; alfa: fração do passo (interpolação) */
     quadro(R, carros, foco, alfa, dt){
       const ctx = R.ctx, P = R.P, W = R.W, H = R.H;
@@ -412,7 +433,11 @@
       /* carros (sombra, depois o desenho) */
       const sol = C2D.Relevo ? C2D.Relevo.sol(R) : { x: .6, y: -.6, forca: .34 }, aSombra = Math.min(.8, .36 + sol.forca * 1.4);
       const tS = R.S ? R.S.t : 0;
-      for(const c of carros){
+      const pte = C2D.Render.ponte(R), cobre = pte && Math.abs(pte.x - cam.x) < raio + pte.lado && Math.abs(pte.y - cam.y) < raio + pte.lado;
+      const cobrir = () => { ctx.save(); ctx.translate(pte.x, pte.y); ctx.scale(1, -1); ctx.drawImage(pte.cv, -pte.lado, -pte.lado, pte.lado * 2, pte.lado * 2); ctx.restore(); };
+      let falta = cobre;
+      for(const c of cobre ? carros.slice().sort((a, b) => pte.embaixo(b) - pte.embaixo(a)) : carros){
+        if(falta && !pte.embaixo(c)){ cobrir(); falta = false; }
         /* carro que abandonou: inteiro enquanto escorrega e para; parado, some (os fiscais o tiram) */
         if(c.recolhido) continue;
         const aFora = c.estado !== 'fora' ? 1 : c.parouEm != null && !(R.S && c === R.S.eu) ? Math.max(0, 1 - (tS - c.parouEm) / 1.5) : 1;
@@ -450,6 +475,7 @@
           ctx.restore();
         }
       }
+      if(falta) cobrir();
       /* a equipe em volta do carro parado no box. O vácuo não se desenha: é mecânica escondida,
          o piloto sente na reta (C2D.Render.esteira fica para quem quiser ligar de novo) */
       for(const c of carros){

@@ -11,6 +11,9 @@ function sete(g, t, x, y, h, cor, apag){ const w = h * .52, e = h * .115, p = h 
     const y0 = y + e / 2, y1 = y + h / 2, y2 = y + h - e / 2, xa = x + e / 2, xb = x + w - e / 2; H(y0, 'a'); H(y1, 'g'); H(y2, 'd'); V(xa, y0, y1, 'f'); V(xb, y0, y1, 'b'); V(xa, y1, y2, 'e'); V(xb, y1, y2, 'c'); x += w + p; } return x; }
 const larg7 = (t, h) => { let x = 0; for(const c of String(t)) x += c === '.' ? h * .115 * .4 : c === ':' ? h * .115 * 1.2 : h * .69; return x - h * .17; };
 
+/* os rótulos do painel na língua da página */
+const LINGUA = { en: { VOLTA: 'LAP', COMB: 'FUEL', PNEU: 'TYRE' }, es: { VOLTA: 'VUELTA', PNEU: 'NEUM' } }; LINGUA.ja = LINGUA.en;
+const rotulo = t => (LINGUA[globalThis.VDO_I18N && globalThis.VDO_I18N.language] || {})[t] || t;
 export class PainelVivo {
   constructor(){ const c = this.cv = document.createElement('canvas'); c.width = c.height = 512; this.g = c.getContext('2d'); const t = this.tex = leve(new THREE.CanvasTexture(c), true); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; this.desenha({ tipo: 'hoje', m: 'N', v: 0, p: '', n: '' }); }
   /* o: { tipo, m marcha, v km/h, p posição, n volta, e e er (energia ou combustível), giro 0..1, max giro máximo (rpm), comb 0..1, turbo bar ou null } */
@@ -19,7 +22,7 @@ export class PainelVivo {
   }
   hoje(o){
     const g = this.g; g.save(); g.scale(2, 2); g.fillStyle = '#05070a'; g.fillRect(0, 0, 256, 148); g.fillStyle = '#121a22'; g.fillRect(4, 4, 78, 66); g.fillRect(4, 76, 78, 66); g.fillRect(174, 4, 78, 66); g.fillRect(174, 76, 78, 66); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 112px ' + F; g.fillStyle = '#ffffff'; g.fillText(o.m, 128, 82);
-    const cx = (x, y, r, t, cor) => { g.font = '600 15px ' + F; g.fillStyle = '#7f94a8'; g.fillText(r, x, y - 20); g.font = '800 30px ' + F; g.fillStyle = cor; g.fillText(t, x, y + 8); }; cx(43, 38, 'KM/H', String(o.v), '#7dff9a'); cx(43, 110, 'POS', o.p, '#ffd84a'); cx(213, 38, 'VOLTA', o.n, '#ffffff'); cx(213, 110, o.er || 'BAT', o.e != null ? String(o.e) : '--', '#58c8ff'); g.restore();
+    const cx = (x, y, r, t, cor) => { g.font = '600 15px ' + F; g.fillStyle = '#7f94a8'; g.fillText(r, x, y - 20); g.font = '800 30px ' + F; g.fillStyle = cor; g.fillText(t, x, y + 8); }; cx(43, 38, 'KM/H', String(o.v), '#7dff9a'); cx(43, 110, 'POS', o.p, '#ffd84a'); cx(213, 38, rotulo('VOLTA'), o.n, '#ffffff'); cx(213, 110, rotulo(o.er || 'BAT'), o.e != null ? String(o.e) : '--', '#58c8ff'); g.restore();
   }
   /* cristal líquido: no painel (1987 a 95) ou na telinha do volante (1996 a 2001) */
   lcd(o, volante){

@@ -6,7 +6,7 @@
   const C2D = raiz.C2D;
   const PASTA = 'assets/corrida3d/';
   /* a impressão digital do motor: quem escreve é o ferramentas/corrida3d/construir.mjs */
-  const MOTOR = 'db627f4624';
+  const MOTOR = 'f7d28245c5';
   const CAMERAS = [
     ['tras', 'Atrás do carro'], ['longe', 'Atrás, mais longe'], ['piloto', 'Visão do piloto'], ['camt', 'Câmera T, em cima do carro'],
     ['bico', 'Câmera no bico'], ['lateral', 'Roda dianteira'], ['re', 'Olhando para trás'], ['tv', 'Câmeras de TV'], ['heli', 'Helicóptero'], ['auto', 'Transmissão automática']

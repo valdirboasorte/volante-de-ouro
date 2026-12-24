@@ -30,8 +30,68 @@
     return v;
   }
 
+  const semAsa = P => !!P.fis && P.fis.aero < 5e-5;
+  /* vem aí, nos próximos 2,5 s, uma curva que já pede quase todo o pneu? Por fora dela não se passa ninguém */
+  function curvaRapida(c, P, v){
+    const m = Math.ceil(v * 2.5 / P.ds), cap = C2D.G * (c.sp.mu + c.sp.banco);
+    for(let q = 0; q <= m; q += 2){ const i = (c.i + q) % P.n, u = Math.min(v, P.seco.v[i]); if(u > 34 && u * u * Math.abs(P.k[i]) > cap * .7) return true; }
+    return false;
+  }
+
+  /* o carro logo à frente, na mesma faixa, manda no freio mesmo quando há outro mais perto, passando ao lado */
+  function naMinhaFaixa(out, na, frente, c){
+    if(!na || (frente && frente.o === na.o)) return out;
+    const v = c.v, vO = Math.max(na.o.v * .7, na.o.v + Math.min(0, na.o.ax || 0) * .2), fecha = v - vO;
+    if(fecha <= 0) return out;
+    const g = na.g - (2 + v * .08 + fecha * .3), pede = x => (v * v - x.v * x.v) / (2 * Math.max(.6, x.g));
+    if(!out.segue || out.segue.v >= v || pede({ g, v: vO }) > pede(out.segue)) out.segue = { g, v: vO };
+    return out;
+  }
+
+  /* com que rapidez (m/s) o carro pode trocar de faixa agora: na curva rápida, ou chegando nela, o pneu já está todo
+     em uso; e o movimento começa e acaba aos poucos (mais ainda no carro sem asa, dos anos 50 e 60) */
+  function passoLateral(ia, c, P, off, w){
+    const v = c.v, sem = semAsa(P), cap = C2D.G * (c.sp.mu * (1 - .2 * w) + c.sp.banco), aero = C2D.G * c.sp.aero, m = Math.ceil(v * 1.3 / P.ds);
+    let uso = 0; for(let q = 0; q <= m; q += 2){ const i = (c.i + q) % P.n, u = Math.min(v, P.seco.v[i]); uso = Math.max(uso, u * u * Math.abs(P.linha.k[i]) / (cap + aero * u * u)); }
+    uso = Math.min(1, uso);
+    const falta = Math.abs(off - ia.off), quer = Math.min(4.5 * (1 - (sem ? .9 : .75) * uso * uso), .4 + Math.sqrt(2 * (sem ? 5 : 9) * falta));
+    ia.vOff = Math.min(quer, (ia.vOff || 0) + (sem ? 6 : 12) * C2D.DT);
+    return Math.max(.3, ia.vOff);
+  }
+  /* andando fora do traçado, e o traçado vem para o mesmo lado: junta-se a ele antes que a pista acabe
+     (senão chega de lado na beira, sem pneu para endireitar) */
+  function cabeNaPista(ia, c, P, j, borda){
+    const lado = Math.sign(ia.off), v = Math.max(8, c.v), m = Math.ceil(v * 2.2 / P.ds), vem = semAsa(P) ? 2.5 : 3.5, e = P.linha.e;
+    let teto = Infinity; for(let q = 0; q <= m; q += 2) teto = Math.min(teto, Math.max(0, borda - lado * e[(j + q) % P.n]) + vem * q * P.ds / v);
+    if(Math.abs(ia.off) > teto) ia.off = lado * Math.max(teto, Math.abs(ia.off) - 4.5 * C2D.DT);
+  }
+
+  /* quem não conta no tráfego: o carro fantasma (boxes, abandono). Depois da bandeirada também ninguém mais se toca,
+     mas quem chegou continua vendo os outros que chegaram: a fila da volta de desaceleração não entra um no outro */
+  const naoConta = (c, o) => o.fantasma && !(o.estado === 'chegou' && c.estado === 'chegou');
+
+  /* o lado por onde se quer passar o carro o já tem dono? (alguém ali do lado, ou chegando embalado por trás) */
+  function corredorOcupado(c, o, lado, lista, P){
+    const alvo = o.d + lado * ((o.sp.larg + c.sp.larg) / 2 + .9), L = P.L;
+    for(const x of lista){
+      if(x === c || x === o || naoConta(c, x) || Math.abs(x.d - alvo) > (x.sp.larg + c.sp.larg) / 2 + .5) continue;
+      const dsp = ((x.sTot - c.sTot) % L + L * 1.5) % L - L / 2, comp = (x.sp.comp + c.sp.comp) / 2;
+      if(dsp > -comp - 2 - Math.max(0, x.v - c.v) * 1.5 && dsp < comp + 3 + Math.max(0, c.v - x.v) * 1.5) return true;
+    }
+    return false;
+  }
+
+  /* quanto anda um carro avariado em relação ao inteiro: um raspão na asa custa pouco;
+     sem a asa ou com a suspensão torta, muito. É o que o piloto alivia para não perder o carro */
+  function folego(c){
+    const dm = c.dm; if(!dm) return 1;
+    const a = Math.min(dm.aF, dm.aR, dm.muF, dm.muR, dm.freioF, dm.freioR);
+    return a < .98 ? .988 - (.98 - a) * .6 : 1;
+  }
+
   C2D.IA = {
     perfil: perfilIA,
+    folego,
     /* opc: { ritmo (fração do limite, 0.9..1), erroFreio (m), ruido (m), semente } */
     criar(opc){
       opc = opc || {};
@@ -50,18 +110,22 @@
       const L = P.L, v = c.v, meia = P.meia, wc = c.sp.larg;
       /* o corredor por onde o carro vai passar: de onde está até onde quer ir */
       const dIr = rumo != null ? rumo : c.d, cLo = Math.min(c.d, dIr), cHi = Math.max(c.d, dIr);
-      let frente = null, gF = Infinity;
+      let frente = null, gF = Infinity, naFaixa = null, gN = Infinity;
+      /* quanto o carro anda de lado, em m/s (positivo: para a esquerda) */
+      const lateral = k => { const a = C2D.ang(k.psi - P.hd[k.i]); return k.vx * Math.sin(a) + k.vy * Math.cos(a); }, vLat = lateral(c);
       for(const o of lista){
-        if(o === c || o.fantasma) continue;
+        if(o === c || naoConta(c, o)) continue;
         const ds = o.sTot - c.sTot;
         const dsp = ((ds % L) + L * 1.5) % L - L / 2;           /* distância na pista, de -L/2 a L/2 */
         const voltas = Math.round((ds - dsp) / L);               /* voltas de diferença na corrida */
         const dd = o.d - c.d, folgaLat = (o.sp.larg + wc) / 2;
         const meioComp = (o.sp.comp + c.sp.comp) / 2;
         /* ao lado: não fecha a porta, deixa um carro de espaço */
-        if(Math.abs(dsp) < meioComp + 2.5 && Math.abs(dd) < folgaLat + 2){
-          if(dd > 0) out.max = Math.min(out.max == null ? Infinity : out.max, o.d - folgaLat - .8);
-          else out.min = Math.max(out.min == null ? -Infinity : out.min, o.d + folgaLat + .8);
+        /* (indo de lado na direção dele, para antes: o carro não muda de rumo na hora) */
+        const indo = Math.abs(dsp) < 50 ? lim(vLat * Math.sign(dd), 0, 5) : 0;
+        if(Math.abs(dsp) < meioComp + 2.5 && Math.abs(dd) < folgaLat + 2 + indo * .5){
+          if(dd > 0) out.max = Math.min(out.max == null ? Infinity : out.max, o.d - folgaLat - .8 - indo * .3);
+          else out.min = Math.max(out.min == null ? -Infinity : out.min, o.d + folgaLat + .8 + indo * .3);
         }
         /* à frente, no caminho (no corredor entre onde está e para onde vai) */
         /* (quem está bem mais lento conta com mais margem; e a vista alcança mais longe quanto mais rápido) */
@@ -70,18 +134,21 @@
         if(dsp > 0 && dsp < Math.max(70, v * 2.4) && noCaminho){
           const g = dsp - meioComp;
           if(g < gF){ gF = g; frente = { o, g, voltas }; }
+          if(Math.abs(dd) < folgaLat + .25 && dsp > meioComp * .7 && g < gN){ gN = g; naFaixa = { o, g }; }
         }
         /* atrás e mais rápido: o retrovisor. Não muda de faixa na frente de quem vem embalado
            (só segura onde está; quem vem atrás é que escolhe o lado) */
         if(dsp < -meioComp * .6 && dsp > -50){
           const fecha = o.v - v, tem = (-dsp - meioComp) / Math.max(.5, fecha);
-          if(fecha > .8 && tem < 1.7 && Math.abs(dd) > .5 && Math.abs(dd) < folgaLat + 3.4){
-            if(dd > 0) out.max = Math.min(out.max == null ? Infinity : out.max, Math.max(c.d, o.d - folgaLat - .5));
-            else out.min = Math.max(out.min == null ? -Infinity : out.min, Math.min(c.d, o.d + folgaLat + .5));
+          if(fecha > .8 && tem < 1.7 && Math.abs(dd) > .5 && Math.abs(dd) < folgaLat + 3.4 + indo * .6){
+            if(dd > 0) out.max = Math.min(out.max == null ? Infinity : out.max, Math.max(c.d, o.d - folgaLat - .5) - indo * .3);
+            else out.min = Math.max(out.min == null ? -Infinity : out.min, Math.min(c.d, o.d + folgaLat + .5) + indo * .3);
           }
         }
         /* lento na pista (voltando de uma escapada, avariado) com gente embalada atrás: segura a linha */
         if(dsp < 0 && dsp > -110 && o.v > v + 8 && v < P.seco.v[c.i] * .62) out.segura = true;
+        /* fora da pista e alguém chegando por ela: não entra na frente dele */
+        if(Math.abs(c.d) > meia + .3 && Math.abs(o.d) < meia + 1 && dsp < meioComp + 1.5 && dsp > -160 && -dsp < Math.max(0, o.v - v) * 3 + meioComp + 6) out.espera = true;
         /* bandeira amarela: carro rodado ou quase parado na pista lá na frente; alivia antes de chegar */
         if(dsp > 0 && dsp < 180 && !(c.voltas === 0 && c.sTot < 600) && Math.abs(o.d) < meia + 1.2){
           const relP = Math.abs(C2D.ang(o.psi - P.hd[o.i]));
@@ -113,23 +180,23 @@
           const dO = lim(o.d + (relO < 1.2 ? vLat * tCheg : 0), -meia, meia);
           const espE = meia - (dO + o.sp.larg / 2 + .3), espD = (dO - o.sp.larg / 2 - .3) + meia;
           const lado = espE > espD ? 1 : -1;
-          out.lado = dO + lado * (o.sp.larg / 2 + wc / 2 + .9 + Math.min(2.5, relO * 1.2));
+          out.lado = dO + lado * (o.sp.larg / 2 + wc / 2 + .9 + Math.min(2.5, relO * 1.2)); out.desvia = true;
           ia.lado = lado; ia.ladoAte = ia.t + 1.5;
           out.segue = { g: g - 4, v: Math.max(0, o.v) };
-          return out;
+          return naMinhaFaixa(out, naFaixa, frente, c);
         }
         const quero = (P.seco.v[c.i] * ia.ritmo / (c.k || 1));
         const maisRapido = quero > o.v + .6 || v > o.v + 1.5 || lapeado;
         /* começar a ultrapassagem: com vantagem clara (embalado no vácuo, o outro bem mais lento ou uma volta
            atrás), na reta ou chegando na freada; no meio da curva ninguém se atira por dentro */
-        const reta = Math.abs(P.k[c.i]) < 1 / 260, vantagem = lapeado || v > o.v + 2.2 || o.v < quero * .86;
-        if(maisRapido && vantagem && reta && !amb.semPassar && g < 28 && (ia.lado === 0 || ia.t > ia.ladoAte)){
+        const reta = Math.abs(P.k[c.i]) < 1 / 260, fo = folego(o), vantagem = lapeado || v > o.v + 2.2 || o.v < quero * .86 || (fo < .95 && folego(c) > fo + .03); /* (carro avariado à frente: ninguém fica atrás dele) */
+        if(maisRapido && vantagem && reta && !amb.semPassar && c.estado !== 'chegou' && g < 28 && (ia.lado === 0 || ia.t > ia.ladoAte)){
           let curva = 0; for(let q = 0; q < 30; q++) curva += P.linha.k[(c.i + q * 2) % P.n];
           const espE = meia - (o.d + o.sp.larg / 2), espD = (o.d - o.sp.larg / 2) + meia, preciso = wc + 1.1;
-          const dentro = curva > 0 ? 1 : -1;
+          const dentro = curva > 0 ? 1 : -1, ocupado = l => corredorOcupado(c, o, l, lista, P);
           let lado = 0;
-          if((dentro > 0 ? espE : espD) >= preciso) lado = dentro;
-          else if(Math.max(espE, espD) >= preciso) lado = espE > espD ? 1 : -1;
+          if((dentro > 0 ? espE : espD) >= preciso && !ocupado(dentro)) lado = dentro;
+          else { const l = espE > espD ? 1 : -1; if(Math.max(espE, espD) >= preciso && !ocupado(l) && !(semAsa(P) && curvaRapida(c, P, v))) lado = l; }
           if(lado){ ia.lado = lado; ia.ladoAte = ia.t + 2.5 + ia.rnd() * 1.5; }
         }
         if(ia.lado && ia.t <= ia.ladoAte && (maisRapido || g < 4)) out.lado = o.d + ia.lado * (o.sp.larg / 2 + wc / 2 + .9);
@@ -148,7 +215,7 @@
         out.segue = { g: g - gapMin, v: vO };
         if(g < gapMin) out.vMax = Math.min(out.vMax, Math.max(0, vO - (gapMin - g) * .6));
       } else if(ia.t > ia.ladoAte) ia.lado = 0;
-      return out;
+      return naMinhaFaixa(out, naFaixa, frente, c);
     },
 
     /* os erros: a cada volta, uma chance de errar a freada de uma curva (passar do ponto) */
@@ -190,21 +257,33 @@
         alvoLado = C2D.mix(c.dLargada, alvoLado, f * f);
       }
       if(ia.alvoD != null) alvoLado = ia.alvoD;
-      const tr = C2D.IA.trafego(ia, c, P, amb, alvoLado);
+      const tr = C2D.IA.trafego(ia, c, P, amb, alvoLado), borda = P.meia - sp.larg / 2 - .25;
       if(tr.lado != null) alvoLado = tr.lado;
       /* muda de faixa como gente: no máximo uns 4,5 m/s de lado (um desvio brusco a 250 km/h é batida certa) */
       if(!ia.livre){
-        const off = alvoLado - L.e[j], passo = 4.5 * C2D.DT;
-        if(ia.off == null || c.voltas === 0 && c.sTot < 380) ia.off = off;
+        const off = alvoLado - L.e[j], passo = (!tr.desvia ? passoLateral(ia, c, P, off, w) : 4.5) * C2D.DT;
+        /* (só arrancando, devagar, o alvo pode pular: a 180 km/h um pulo desses fazia rodar os carros dos anos 50 e 60) */
+        if(ia.off == null || c.voltas === 0 && c.sTot < 380 && v < 16) ia.off = off;
         ia.off += lim(off - ia.off, -passo, passo);
+        if(!tr.desvia && v > 20) cabeNaPista(ia, c, P, j, borda);
         alvoLado = L.e[j] + ia.off;
       }
+      /* voltando de uma escapada com gente chegando: corre por fora, ao lado da pista, e só entra quando der */
+      const foraD = Math.abs(c.d) - P.meia, escape = c.d > 0 ? P.escE[ia0] : P.escD[ia0];
+      if(foraD < -.5) ia.espera = 0;
+      const espera = !ia.livre && tr.espera && foraD > .3 && escape > 3.4 && c.piso !== 3 && v > 6 && (ia.espera = (ia.espera || 0) + C2D.DT) < 8;
+      if(espera){ tr.max = tr.min = null; alvoLado = Math.sign(c.d) * (P.meia + Math.min(2.4, escape - 1.6)); ia.off = Math.sign(c.d) * borda - L.e[j]; }
+      const livre0 = alvoLado;
       if(tr.max != null) alvoLado = Math.min(alvoLado, tr.max);
       if(tr.min != null) alvoLado = Math.max(alvoLado, tr.min);
+      /* (sem asa, o desvio acompanha onde o carro ao lado o segurou: quando ele some, volta para a linha aos poucos, sem guinada) */
+      if(!ia.livre && alvoLado !== livre0 && semAsa(P)) ia.off = alvoLado - L.e[j];
       /* fora da trajetória ideal a curva dá menos: um pouco mais de calma */
       const foraLinha = Math.abs(alvoLado - L.e[j]);
+      /* fora do traçado, encosta na beira da pista aos poucos: chegando de lado o carro passa direto para a grama */
+      if(!ia.livre && !espera && v > 25){ const m = Math.min(2.5, foraLinha * .6), a = Math.abs(alvoLado); if(m > .1 && a > borda - m) alvoLado = Math.sign(alvoLado) * (borda - m * Math.exp(-(a - borda + m) / m)); }
       /* (na pit lane o carro vai aonde o box manda, fora da largura da pista) */
-      if(!ia.livre) alvoLado = lim(alvoLado, -(P.meia - sp.larg / 2 - .25), P.meia - sp.larg / 2 - .25);
+      if(!ia.livre && !espera) alvoLado = lim(alvoLado, -borda, borda);
       const tx = P.x[j] + P.nx[j] * alvoLado, ty = P.y[j] + P.ny[j] * alvoLado;
       const dx = tx - c.x, dy = ty - c.y;
       const cs = Math.cos(c.psi), sn = Math.sin(c.psi);
@@ -229,14 +308,17 @@
       const prof = perfilIA(P, w > .3);
       /* carro avariado (asa quebrada, suspensão torta, freio ruim): o piloto alivia e leva o carro até o box */
       const dm = c.dm, avaria = dm ? Math.min(dm.aF, dm.aR, dm.muF, dm.muR, dm.freioF, dm.freioR) : 1;
-      const kk = ia.ritmo / (c.k || 1) * (1 - Math.min(.06, foraLinha * .012)) * (c.potencia != null && c.potencia < 1 ? .5 : 1) * (avaria < .98 ? .5 + .45 * avaria : 1);
+      const kk = ia.ritmo / (c.k || 1) * (1 - Math.min(.06, foraLinha * .012)) * (c.potencia != null && c.potencia < 1 ? .5 : 1) * folego(c);
       const lead = Math.max(1, Math.round(v * .05 / P.ds));
       const vAqui = Math.min(prof[(ia0 + lead) % n] * kk * Math.sqrt(c.aderPneu || 1), tr.vMax, c.teto || Infinity);
       const capFreio = C2D.G * (sp.b0 * (1 - .18 * w) + 1.1 * sp.aero * v * v) * .9 * (1 + (ia.erroFreio || 0)) * (avaria < .98 ? .6 + .4 * avaria : 1);
       let pede = 0;
+      const espremido = !ia.livre && Math.abs(ia.off || 0) > 1, capLat = C2D.G * (sp.mu * (1 - .2 * w) + sp.banco) * .94 * (c.aderPneu || 1), aeroG = C2D.G * sp.aero * .94;
       const alcance = Math.min(n - 1, Math.ceil((v * v / (2 * Math.max(5, capFreio * .6)) + 10) / P.ds));
       for(let q = 1; q <= alcance; q++){
-        const vp = prof[(ia0 + q) % n] * kk * Math.sqrt(c.aderPneu || 1);
+        let vp = prof[(ia0 + q) % n] * kk * Math.sqrt(c.aderPneu || 1);
+        /* espremido na beira, faz a curva da pista, e não a do traçado, que é mais aberta */
+        if(espremido && Math.abs(L.e[(ia0 + q) % n] + ia.off) > borda) vp = Math.min(vp, Math.sqrt(capLat / Math.max(1e-5, Math.abs(P.k[(ia0 + q) % n]) - aeroG)) * ia.ritmo);
         if(vp >= v) continue;
         const a = (v * v - vp * vp) / (2 * Math.max(.5, q * P.ds - v * .03));
         if(a > pede) pede = a;
@@ -255,8 +337,8 @@
       if(freio > 0){
         const latCap = C2D.G * (sp.mu * (1 - .2 * w) + sp.banco + sp.aero * v * v);
         const uso = Math.min(.95, Math.abs(c.ay) / Math.max(1, latCap));
-        /* na curva rápida e aberta, com o carro solto dos anos 60, a freada forte faz a traseira passar: pé mais leve */
-        const aberta = v > 46 && P.tipo !== 'street' && Math.abs(P.linha.k[ia0]) < 1 / 300;
+        /* na curva rápida e aberta, com o carro sem asa dos anos 50 e 60, a freada forte faz a traseira passar: pé mais leve */
+        const aberta = v > 46 && semAsa(P) && P.tipo !== 'street' && Math.abs(P.linha.k[ia0]) < 1 / 300;
         freio = Math.min(freio, aberta ? Math.max(.12, 1 - Math.pow(uso, 1.5) * 1.2) : Math.sqrt(1 - uso * uso));
         /* a traseira começando a escapar na freada: solta o pedal antes que o carro rode */
         if(solta > .75) freio *= lim(1.75 - solta, .2, 1);

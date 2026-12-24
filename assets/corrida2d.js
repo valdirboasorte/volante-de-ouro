@@ -3,7 +3,7 @@
    em 2D. Fica fora dos <script> embutidos: a versão do jogo (o hash do multiplayer) não
    muda. Para testar o protótipo: abra o jogo com ?pista2d=1 (opcional: &trk=br_int&ano=2024&sk=f1). */
 (function(){
-  const V = '20261224-tres2';
+  const V = '20261224-tres4';
   const MODULOS = ['nucleo', 'pista2d', 'carro2d', 'dano2d', 'ia2d', 'regras2d', 'entrada2d', 'arte2d', 'estilos2d', 'pinturas2d', 'temas2d', 'relevo2d', 'asfalto2d', 'ambiente2d', 'vida2d', 'cenario2d', 'camadas2d', 'render2d', 'sessao2d', 'marcas2d', 'boxes2d', 'punicoes2d', 'boost2d', 'assist2d', 'rede2d', 'hud2d', 'vista3d', 'tela2d', 'carreira2d', 'assistir2d', 'chefe2d', 'som2d'];
   let carregando = null;
 
@@ -69,7 +69,10 @@
   /* a corrida interativa tem dois visuais: de cima (2D) e em 3D. É a mesma corrida; esta chave
      diz às telas qual abrir (tela2d.js e chefe2d.js leem) */
   C.em3d = false;
-  let temGL = null;
+  /* aberto direto da pasta (file://), o navegador não deixa ler as texturas do 3D: precisa do atalho Jogar.bat */
+  C.naPasta = typeof location !== 'undefined' && location.protocol === 'file:';
+  C.porque3d = () => C.naPasta ? 'Para jogar em 3D, abra o jogo pelo arquivo Jogar.bat (no Linux e no Mac, jogar.sh), na mesma pasta desta página.' : 'Este aparelho não tem suporte ao 3D (WebGL 2).';
+  let temGL = C.naPasta ? false : null;
   C.tem3d = () => { if(temGL == null) try { const g = document.createElement('canvas').getContext('webgl2'); temGL = !!(g && (g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float'))); const e = g && g.getExtension('WEBGL_lose_context'); if(e) e.loseContext(); } catch(e){ temGL = false; } return temGL; };
   const DIST = [[.1, 'Sprint (10%)'], [.2, 'Curta (20%)'], [.35, 'Média (35%)'], [.5, 'Longa (50%)'], [1, 'Completa (100%)']];
   const NIV = [['facil', 'Fácil'], ['medio', 'Médio'], ['dificil', 'Difícil'], ['lenda', 'Lenda']];
@@ -98,17 +101,17 @@
     .c3d-esc span{ display:grid; gap:4px; align-content:center; padding:11px 14px }
     .c3d-esc b{ font-size:16px; font-weight:750 } .c3d-esc button:first-child b{ font-size:19px }
     .c3d-esc small{ font-size:13px; line-height:1.42; opacity:.78 }
-    .c3d-esc button:disabled{ opacity:.5; cursor:not-allowed }
+    .c3d-esc button:disabled{ cursor:not-allowed } .c3d-esc button:disabled img{ opacity:.4 } .c3d-esc button:disabled b{ opacity:.6 } .c3d-esc button:disabled small{ opacity:1 }
     @media (hover:hover){ .c3d-esc button:not(:disabled):hover{ border-color:#e10600 } }
     .c3d-esc button:not(:disabled):active{ transform:scale(.985) }
     .c3d-esc button:focus-visible{ outline:2px solid #fff; outline-offset:2px }
     @media (max-width:420px){ .c3d-esc button{ grid-template-columns:96px 1fr } }
-  </style><div class="c3d-esc">` + l.map(([k, n, d, nao]) => `<button type="button"${nao ? ' disabled' : ''} onclick="${fn}('${k}')"><img src="assets/corrida3d/capas/${k}.webp" alt="" width="640" height="360" decoding="async"><span><b>${n}</b><small>${nao ? 'Este aparelho não tem suporte ao 3D (WebGL 2).' : d}</small></span></button>`).join('') + '</div>';
+  </style><div class="c3d-esc">` + l.map(([k, n, d, nao]) => `<button type="button"${nao ? ' disabled' : ''} onclick="${fn}('${k}')"><img src="assets/corrida3d/capas/${k}.webp" alt="" width="640" height="360" decoding="async"><span><b>${n}</b><small>${nao ? C.porque3d() : d}</small></span></button>`).join('') + '</div>';
   /* a escolha antes da sessão */
   C.escolher = (sessao, info, classica, em2d) => {
     const m = C.modo();
     if(!C.disponivel(info.trkId, info.ano) || m === 'classica') return classica();
-    if(m === '2d' || m === '3d'){ C.em3d = m === '3d'; return em2d(); }
+    if(m === '2d' || m === '3d'){ C.em3d = m === '3d' && C.tem3d(); if(m === '3d' && !C.em3d && UI.toast) UI.toast(C.porque3d()); return em2d(); }
     const aj = C.ajustes(), corrida = sessao === 'corrida';
     C._escolha = (k) => {
       const lembrar = document.getElementById('c2dLembrar');
