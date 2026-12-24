@@ -25,7 +25,7 @@ export class Cenario {
     const { P, tema } = this, eqs = this.op.equipes || []; this.ids = marcasDaCorrida(eqs, this.sk, this.ano, this.op.nivel); const deEq = eqs.map(e => { try { return window.Marcas && Marcas.equipe ? Marcas.equipe(e, this.sk, this.ano) : null; } catch(x){ return null; } }); await carregarMarcas(this.ids.concat(deEq.filter(Boolean)));
     const A = this.at = new Placas(this.M.q.tex > 600 ? 1 : .5), fundos = ['#ffffff', '#101214'].concat(tema.placas || [], ['#c51f24', '#0b3f8f', '#0a6b3d', '#f2c61f']); this.uvM = this.ids.map(id => A.marca(id, fundos)); this.uvE = eqs.map((e, i) => { const id = deEq[i], c = (this.op.cores || [])[i] || '#444'; if(id) return A.marca(id, [c, '#ffffff', '#101214']); return A.texto(String(e).toUpperCase().slice(0, 22), c); }); this.uvNome = tema.nome ? A.texto(tema.nome, '#14161a', '#f4f2ec', { f: .5 }) : null; this.uvX = A.xadrez();
     if(!this.uvM.length) this.uvM = [A.texto(tema.nome || 'GRAND PRIX', (tema.placas || ['#c51f24'])[0])];
-    this.arquib = this.cortar(this.cen.arquib); this.areas(); this.barreiras(); prog && prog(.2); this.arquibancadas(); prog && prog(.5); if(!P.kart) this.boxes(); this.portico(); this.placasDeFreada(); this.postos(); this.luzes(); prog && prog(.7); this.predios(); this.marcos(); this.horizonte(); this.publicoEmPe(); this.fechar(); prog && prog(1);
+    this.arquib = this.cortar(this.cen.arquib); this.areas(); this.pontes(); this.barreiras(); prog && prog(.2); this.arquibancadas(); prog && prog(.5); if(!P.kart) this.boxes(); this.portico(); this.placasDeFreada(); this.postos(); this.luzes(); prog && prog(.7); this.predios(); this.marcos(); this.horizonte(); this.publicoEmPe(); this.fechar(); prog && prog(1);
   }
   /* ── arquibancada e boxes nunca passam por cima de outro trecho da pista (circuitos de rua apertados) ── */
   /* até que distância, saindo de (x, y) na direção (ux, uy), não há pista por baixo */
@@ -39,6 +39,43 @@ export class Cenario {
   /* ── o que já está ocupado (nenhuma árvore em cima) ── */
   areas(){ const o = this.ocup, cx = (pts, f = 3) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for(const q of pts){ a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } o.push([a - f, b - f, c + f, d + f, pts]); }; for(const a of this.arquib) cx(a.pts, 6); if(this.cen.boxes) cx(this.cen.boxes.pts, 26); const A = this.cen.amb; if(A) for(const m of A.marcos) o.push([m.x - m.r, m.y - m.r, m.x + m.r, m.y + m.r]); if(A) for(const l of A.lagos) o.push([l.x - l.r * 1.3, l.y - l.r * 1.3, l.x + l.r * 1.3, l.y + l.r * 1.3]); }
   ocupado(x, y){ for(const q of this.ocup) if(x > q[0] && x < q[2] && y > q[1] && y < q[3]){ if(!q[4]) return true; const p = q[4]; for(let i = 0; i < p.length; i++){ const a = p[i], b = p[(i + 1) % p.length], ex = b[0] - a[0], ey = b[1] - a[1], t = lim(((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey || 1), 0, 1); if(Math.hypot(a[0] + ex * t - x, a[1] + ey * t - y) < 7) return true; } let d = false; for(let i = 0, j = p.length - 1; i < p.length; j = i++) if((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) d = !d; if(d) return true; } return !!(this.cen.amb && this.cen.amb.tomado && this.cen.amb.bandas.length && this.cen.amb.tomado(x, y)); }
+  /* ── o viaduto, onde a pista passa por cima dela mesma (Suzuka) ── */
+  pontes(){
+    const { P, Te: T, chao } = this, m = P.meia; for(const q of T.pontes){
+      const bt = this.bordaPonte = m + 1.45, fora = bt + .32, meio = (q.larg + .8) / q.sen + fora * q.cos / q.sen, n = Math.ceil(meio / T.ds);
+      /* os muros de arrimo: dos dois lados da pista de baixo, até onde o aterro da pista de cima é mais alto que ela */
+      for(const l of [-1, 1]){
+        const lat = l * q.larg, l2 = []; for(let t = -60; t <= 60; t += 2){
+          const x = q.x + t * q.cb - lat * q.sb, y = q.y + t * q.sb + lat * q.cb, a = T.pertoEm(x, y, q.baixo), b = T.pertoEm(x, y, q.cima), z0 = T.altura(a.i * T.ds, a.d), z1 = T.altura(b.i * T.ds, b.d), f = Math.abs(b.d) - m - Math.max(1.4, chao.borda(b.i, Math.sign(b.d) || 1)), k = lim(f / 11, 0, 1), u = k * k * (3 - 2 * k), H = Math.min(z1, T.chao(x, y));
+          const debaixo = Math.abs(b.d) < fora + .2; l2.push({ t, x, y: z0, z: -y, nx: -q.sb * l, nz: -q.cb * l, u: t + 100, i: a.i, du: Math.abs(b.d), topo: debaixo ? z1 - 1.2 : (f > 0 ? z1 * (1 - u) + H * u : z1) + .42 });
+        }
+        let c = 0; l2.forEach((e, k) => { if(e.du < l2[c].du) c = k; }); let a = c, b = c; while(a > 0 && l2[a - 1].topo > l2[a - 1].y + 1.05) a--; while(b < l2.length - 1 && l2[b + 1].topo > l2[b + 1].y + 1.05) b++;
+        /* as pontas descem até a altura de uma mureta */
+        a = Math.max(0, a - 2); b = Math.min(l2.length - 1, b + 2); const w = l2.slice(a, b + 1); for(const e of w) e.topo = Math.max(e.topo, e.y + 1.02); q.muro[l > 0 ? 1 : 0] = w;
+        const c1 = '#aeaca3', c2 = '#c6c4bc'; for(let k = 0; k < w.length - 1; k++){
+          const e = w[k], f = w[k + 1], B = this.b(e), p = (o, d, h) => [o.x + o.nx * d, h, o.z + o.nz * d], par = l > 0 ? [e, f] : [f, e], [g, h] = par, ug = g.t, uh = h.t;
+          B.quad(p(g, 0, g.y - .5), p(h, 0, h.y - .5), p(h, 0, h.topo), p(g, 0, g.topo), c1, K.CONC, [ug, 0, uh, 0, uh, h.topo - h.y, ug, g.topo - g.y], true);
+          B.quad(p(g, 0, g.topo), p(h, 0, h.topo), p(h, .45, h.topo), p(g, .45, g.topo), c2, K.CONC); B.quad(p(h, .45, h.topo - 3), p(g, .45, g.topo - 3), p(g, .45, g.topo), p(h, .45, h.topo), c1, K.CONC);
+        }
+        for(const e of [w[0], w[w.length - 1]]){ const B = this.b(e), p = (d, h) => [e.x + e.nx * d, h, e.z + e.nz * d], v = (e === w[0]) === (l > 0); B.quad(...(v ? [p(.45, e.y - .5), p(0, e.y - .5), p(0, e.topo), p(.45, e.topo)] : [p(0, e.y - .5), p(.45, e.y - .5), p(.45, e.topo), p(0, e.topo)]), c1, K.CONC); }
+        this.placasEm(w, l, -.03, .14, 1.0, 1, 0, 3);
+      }
+      /* o tabuleiro: laje, vigas e a face de fora com as placas; as muretas saem de barreiras() */
+      const lado = [-1, 1].map(l => Array.from({ length: n * 2 + 1 }, (_, k) => this.est(q.cima + k - n, bt, l))), B = this.b(lado[0][n]);
+      lado.forEach((e, k) => { const l = k ? 1 : -1, vira = l < 0; B.tira(e, [[.32, 1.02], [.32, -1.25]], '#bdbbb3', K.CONC, { vira, som: [.32, -1.25, 1.02] }); this.t(e[n]).tira(e, [[.16, 1.0], [.16, 2.9]], '#8d9196', K.TELA, { vira, liso: 1 }); for(let g = 0; g < e.length; g += 2) B.cano([e[g].x + e[g].nx * .2, e[g].y + 1, e[g].z + e[g].nz * .2], [e[g].x + e[g].nx * .2, e[g].y + 2.9, e[g].z + e[g].nz * .2], .04, '#9aa0a6', K.METAL, 4);
+        this.placasEm(e.map(o => ({ ...o, u: o.u + 7 })), -l, .35, -.98, .82, 1, 0, 5); });
+      for(let k = 0; k < n * 2; k++){ const [a, b] = lado, p = (o, d, h) => [o.x + o.nx * d, o.y + h, o.z + o.nz * d]; B.quad(p(a[k], .32, -1.25), p(b[k], .32, -1.25), p(b[k + 1], .32, -1.25), p(a[k + 1], .32, -1.25), '#8f8d86', K.CONC, null, true); }
+      for(const d of [-.72, -.24, .24, .72]){ const l = Math.sign(d), e = Array.from({ length: n * 2 + 1 }, (_, k) => this.est(q.cima + k - n, Math.abs(d) * m, l)); B.tira(e, [[.3, -1.24], [.3, -1.95], [-.3, -1.95], [-.3, -1.24]], '#9c9a92', K.CONC, { vira: l < 0 }); }
+    }
+  }
+  /* perto do viaduto: em cima, a mureta acompanha o tabuleiro e a beira do corte; embaixo, o muro de arrimo já faz o papel */
+  naPonte(i, l){
+    const T = this.Te, m = this.P.meia, bt = m + 1.45; for(const q of T.pontes){
+      const longe = c => { const e = Math.abs(i - c); return Math.min(e, T.N - e) * T.ds; }, px = T.X[i] - q.x, py = T.Y[i] - q.y;
+      if(longe(q.baixo) < 70){ const w = q.muro[l > 0 ? 1 : 0], t = px * q.cb + py * q.sb; if(w && t > w[0].t - 1.5 && t < w[w.length - 1].t + 1.5){ let e = w[0]; for(const o of w) if(Math.abs(o.t - t) < Math.abs(e.t - t)) e = o; return { d: q.larg, alto: e.topo - e.y }; } }
+      if(longe(q.cima) < 64){ const c = l * (Math.sin(T.hd[i]) * q.sb + Math.cos(T.hd[i]) * q.cb), lat = py * q.cb - px * q.sb + bt * c; if(Math.abs(lat) < q.larg + 1.2) return { d: bt, u: 'concreto' }; if(c * lat < 0){ const d = bt + (Math.abs(lat) - q.larg) / Math.abs(c) - 1; if(d < m + this.chao.borda(i, l) + 1.5) return { d, u: 'concreto' }; } else if(Math.abs(lat) < q.larg + 9) return { d: Math.max(bt, m + this.chao.borda(i, l)), u: 'concreto' }; }
+    } return null;
+  }
   /* ── muros, guard-rails, pneus, telas e placas ao longo da pista ── */
   barreiras(){
     const { P, Te: T, tema, chao } = this, N = T.N, m = P.meia, tipo = tema.barreira || (P.tipo === 'street' ? 'concreto' : P.oval ? (P.terra || this.ano < 2002 ? 'concreto' : 'safer') : 'pneus'); const kk = new Float32Array(N); for(let i = 0; i < N; i++){ let a = 0; for(let j = -3; j <= 3; j++) a += T.k[mod(i + j, N)]; kk[i] = a / 7; }
@@ -48,7 +85,7 @@ export class Cenario {
     for(const l of [-1, 1]){
       const tp = new Array(N), D = new Float32Array(N); let fr = 0; const risco = new Uint8Array(N); for(let i = 0; i < N; i++) if(Math.abs(kk[i]) > 1 / 230 && Math.sign(kk[i]) === -l) for(let j = -46; j <= 14; j++) risco[mod(i + j, N)] = 1;
       for(let i = 0; i < N; i++){
-        const d = D[i] = m + chao.borda(i, l), w = l > 0 ? 1 : 0, p = naBox(i) && Math.sign(chao.dPit[i]) === l, da = arq[i * 2 + w], fo = l === -(P.dentro || 1); this.muro[w][i] = d; tp[i] = null; if(p && dentroPredio(i) || d > chao.dobra(i, l) * .74) continue;
+        const d = D[i] = m + chao.borda(i, l), w = l > 0 ? 1 : 0, p = naBox(i) && Math.sign(chao.dPit[i]) === l, da = arq[i * 2 + w], fo = l === -(P.dentro || 1); this.muro[w][i] = d; tp[i] = null; const vi = T.pontes.length ? this.naPonte(i, l) : null; if(vi){ D[i] = this.muro[w][i] = vi.d; this.mAlt[w][i] = vi.alto || 1.05; if(vi.u) tp[i] = vi.u; continue; } if(p && dentroPredio(i) || d > chao.dobra(i, l) * .74) continue;
         /* o trecho da pista mais perto do pé do muro (e = para trás dele). Por dentro de um grampo, ou com outra reta ao lado, o muro não passa do meio do caminho */
         const h = T.hd[i], em = e => T.perto(T.X[i] - Math.sin(h) * (d + e) * l, T.Y[i] + Math.cos(h) * (d + e) * l, 40), outro = q => { if(!q) return false; const k = Math.abs(q.i - i); return Math.min(k, N - k) > 16; }, dele = q => m + chao.borda(q.i, Math.sign(q.d) || 1), livre = e => { const q = em(e); return !q || Math.abs(q.d) > m + .45; };
         const q = em(0); if(q && (q.dist < d - .35 || outro(q) && Math.abs(q.d) < dele(q) - .3)) continue;

@@ -313,7 +313,28 @@
        Cada carro é um retângulo. Separação pelo eixo de menor sobreposição (SAT), impulso
        no canto que entrou, atrito entre as carrocerias e dano pela velocidade do impacto.
        Devolve os toques fortes deste passo: [{ a, b, v }] */
-    colisoes(lista){
+    /* onde a pista passa por cima dela mesma (Suzuka tem um viaduto): os pares de índices que se cruzam */
+    cruzes(P){
+      if(P._cruzes) return P._cruzes;
+      const out = [], n = P.n, X = P.x, Y = P.y, C = 30, g = new Map(), k = (a, b) => a * 4099 + b;
+      for(let i = 0; i < n; i++){ const q = k(Math.floor(X[i] / C), Math.floor(Y[i] / C)); let l = g.get(q); if(!l) g.set(q, l = []); l.push(i); }
+      for(let i = 0; i < n; i++){
+        const i2 = (i + 1) % n, ax = X[i2] - X[i], ay = Y[i2] - Y[i], a = Math.floor(X[i] / C), b = Math.floor(Y[i] / C);
+        for(let p = -1; p <= 1; p++) for(let q = -1; q <= 1; q++) for(const j of g.get(k(a + p, b + q)) || []){
+          if(j < i + 20 || i + n - j < 20) continue;
+          const j2 = (j + 1) % n, bx = X[j2] - X[j], by = Y[j2] - Y[j], r = ax * by - ay * bx; if(Math.abs(r) < 1e-9) continue;
+          const dx = X[j] - X[i], dy = Y[j] - Y[i], t = (dx * by - dy * bx) / r, u = (dx * ay - dy * ax) / r;
+          if(t >= 0 && t < 1 && u >= 0 && u < 1) out.push([i, j]);
+        }
+      }
+      return P._cruzes = out;
+    },
+    /* no cruzamento, um carro está na ponte e o outro passa por baixo: não se tocam */
+    outroNivel(P, A, B){
+      const perto = (i, a) => { const d = Math.abs(i - a); return Math.min(d, P.n - d) < 16; };
+      return C2D.Carro.cruzes(P).some(([a, b]) => (perto(A.i, a) && perto(B.i, b)) || (perto(A.i, b) && perto(B.i, a)));
+    },
+    colisoes(lista, P){
       const toques = [];
       const nC = lista.length;
       for(let p = 0; p < nC; p++){
@@ -322,6 +343,7 @@
           const B = lista[q]; if(B.fantasma) continue;
           const dx = B.x - A.x, dy = B.y - A.y, lim2 = (A.sp.comp + B.sp.comp) * .55;
           if(dx * dx + dy * dy > lim2 * lim2) continue;
+          if(P && C2D.Carro.outroNivel(P, A, B)) continue;
           const r = C2D.Carro.contato(A, B, dx, dy);
           if(r) toques.push(r);
         }

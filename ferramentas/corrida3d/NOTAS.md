@@ -72,6 +72,44 @@ Kartódromos, AVUS, Modena e o miolo de muitos mistos têm retas a poucos metros
 
 Mexeu nisso, confira as pistas apertadas: kt_int, kt_dou, fe_sao, it_mod, de_avu, us_the.
 
+## O viaduto de Suzuka
+
+É a única pista que passa por cima dela mesma. `C2D.Carro.cruzes(P)` acha o cruzamento; `Terreno.cruzas()` sobe a
+segunda passagem e desce a primeira (6,1 m entre uma e outra); `pontes()` em `cenario/montar.js` ergue o tabuleiro,
+os muros de arrimo e as muretas; o material do chão corta a grama de cima no vão (`PONTE` em `pista.js`). Perto dali,
+"o trecho mais perto" é ambíguo: use `Terreno.pertoEm(x, y, índice)` com o índice do carro.
+
+Na simulação, quem está na ponte não bate em quem passa embaixo (`C2D.Carro.outroNivel`): antes, carros de trechos
+diferentes se acertavam no cruzamento.
+
+## Cidades e matas em volta
+
+- `quarteiroes()` em `cenario/montar.js` ergue uma cidade em volta dos circuitos de rua: quadras de
+  26 × 23 m por lote, ruas de 13 m, um centro mais alto, praças e carros parados, até 340 m da pista. As
+  faixas das ruas são pintadas no chão pelo material do terreno (`uMalha` em `pista.js`); a grade é a
+  mesma nos dois arquivos (91 × 59 m): mudou num, mude no outro.
+- Longe, as árvores dão lugar à copa da mata pintada no terreno (`DOSSEL` em `pista.js`, uma cor por
+  bioma), que entra entre 45 e 300 m da câmera.
+
+## O traçado da pista
+
+A pista em 3D é a mesma do mapa e do 2D (`Pista.de`). Três arquivos guardam as formas:
+
+| Arquivo | Quem gera |
+|---|---|
+| `dados/tracados.js` | `ferramentas/pistas-osm.mjs` e, para os que o mapa não acerta sozinho, `ferramentas/pistas-manuais.py` |
+| `dados/tracados-svg.js` | `ferramentas/pistas-svg.mjs` e `ferramentas/pistas-mapas.py` (mapas da Commons em imagem) |
+| `dados/tracados-aprox.js` | `ferramentas/pistas-aprox.mjs`, só para os 8 que não têm mapa aberto |
+
+`assets/pistas-correcoes.js` ajeita o que sai deles: a linha de chegada e as quinas vivas. O mapa desenha a
+esquina como um ponto só; `semQuina()` faz dela um arco que um carro consegue fazer.
+
+## O multiplayer usa os mesmos arquivos
+
+O servidor (`multiplayer/ferramentas/gerar-motor.mjs`) embute `dados/tracados*.js`,
+`assets/pistas-correcoes.js` e a IA (`assets/corrida2d/ia2d.js`), que mudaram com o 3D. **Ao publicar o
+site, gere e publique o Worker junto**: com um velho e outro novo, a pista do servidor não é a mesma da tela.
+
 ## Desempenho
 
 - A qualidade começa pelo aparelho (`sugerida()` em `vista3d.js`): leve no celular, média em placa
@@ -87,6 +125,10 @@ Mexeu nisso, confira as pistas apertadas: kt_int, kt_dou, fe_sao, it_mod, de_avu
 - `node testar-malha.mjs [estilo…]`: monta os 183 carros e confere furo, face virada, roda fora do
   lugar e câmera dentro da lataria.
 - `node testes/corrida3d.js` (na raiz): a ponte, as listas, os textos, as mídias e os créditos.
+- `node testes/corrida2d.js`: entre outras coisas, a volta limpa da IA nas pistas onde ela errava. A freada
+  dentro da curva vale menos para quem dirige (`perfilIA` em `ia2d.js`); mexeu ali, rode este e o
+  `corrida2d-corrida.js`.
+- `node testes/grid-tracados.js`: comprimento, sentido e proporção dos traçados, e nenhuma quina viva.
 - `bancada.js`: carrega o motor numa página do jogo e filma qualquer pista, ano e câmera. Precisa de
   um navegador com placa de vídeo (Chrome com `--use-angle=d3d11`), senão o 3D não abre.
 - No jogo: `?pista2d=1&3d=1&trk=br_int&ano=2024&sk=f1&rivais=19&voltas=3` abre direto na pista.
@@ -102,5 +144,4 @@ Mexeu nisso, confira as pistas apertadas: kt_int, kt_dou, fe_sao, it_mod, de_avu
 - O multiplayer continua em 2D.
 - Precisa de WebGL 2 com textura de ponto flutuante; sem isso o botão 3D aparece desligado.
 - A altura do terreno é inventada: morros suaves de acordo com o lugar, não a topografia real.
-- Suzuka cruza a própria pista no mesmo nível, sem o viaduto.
 - Targa Florio e Mille Miglia (72 e 1597 km) não abrem na pista, nem em 2D nem em 3D: só no mapa.

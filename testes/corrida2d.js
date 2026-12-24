@@ -92,6 +92,14 @@ for(const [trk, ano, sk, tol] of CASOS){
   ok(r.muro === 0 || trk === 'mc', `${trk} ${ano} ${sk}: a IA bateu no muro ${r.muro} vez(es)`);
 }
 
+/* 3b. Suzuka passa por cima dela mesma: quem está na ponte não bate em quem passa embaixo */
+const suz = J.run(`(() => {
+  const P = C2D.Pista.criar('jp_suz', 2024, { sk: 'f1', nivel: 0 }), cz = C2D.Carro.cruzes(P), [a, b] = cz[0] || [0, 0];
+  const em = (i, v = 0) => { const c = C2D.Carro.criar(P, { sk: 'f1', ano: 2024 }); C2D.Carro.posicionar(c, P, i * P.ds - (v ? 4 : 0), 0); c.vx = c.v = v; return c; };
+  return { n: cz.length, niveis: C2D.Carro.colisoes([em(a), em(b, 40)], P).length, mesmo: C2D.Carro.colisoes([em(a), em(a, 40)], P).length, reta: C2D.Carro.cruzes(C2D.Pista.criar('br_int', 2024, { sk: 'f1', nivel: 0 })).length };
+})()`);
+ok(suz.n === 1 && suz.niveis === 0 && suz.mesmo === 1 && suz.reta === 0, 'o viaduto de Suzuka: ' + JSON.stringify(suz));
+
 /* 4. as ajudas: quem só vira e acelera, sem nunca frear, completa as voltas com o freio
    assistido (e o controle de estabilidade), e sem ele sai da pista */
 for(const [trk, sk, ano, ajuda] of [['br_int', 'f1', 2024, true], ['mc', 'f1', 2024, true], ['us_lbh', 'indy', 2024, true], ['br_int', 'f1', 2024, false]]){

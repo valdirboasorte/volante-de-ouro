@@ -25,6 +25,10 @@ float faixa(float x, float c, float w, float fw){ return 1. - smoothstep(w - fw,
 `;
 const F_COR = /* glsl */`
 {
+  #ifdef PONTE
+  /* debaixo do viaduto não há grama do trecho de cima: ali é o vão, com muro dos dois lados */
+  if(vP2.y < .5 && abs(vT.y) > uMeia + 1.6){ vec2 qv = vec2(vMundo.x, -vMundo.z) - uPonte.xy; float ve2 = abs(mod(vT.x - uPonteS.x + uL * .5, uL) - uL * .5); if(ve2 < 120. && abs(qv.y * uPonte.z - qv.x * uPonte.w) < uPonteS.y && abs(qv.x * uPonte.z + qv.y * uPonte.w) < 62.) discard; }
+  #endif
   float s = vT.x, d = vT.y, ad = abs(d), la = d > 0. ? 1. : 0.; vec2 p = vMundo.xz, gx = dFdx(p), gy = dFdy(p); float fd = max(fwidth(d), 1e-4), fs = max(abs(dFdx(s)) + abs(dFdy(s)), 1e-4); if(fs > 60.) fs = .01;
   float dist = length(vMundo - uCam), longe = smoothstep(9., 55., dist);
   float esc = mix(vU.y, vU.x, la), zeb = mix(vU.w, vU.z, la), brita = mix(vV.y, vV.x, la), easf = mix(vV.w, vV.z, la), solto = vP2.y;
@@ -122,11 +126,12 @@ export function materialChao(P, tema, tex, op){
     uZeb: { value: Z.slice(0, 3) }, uZebN: { value: Math.min(3, (T.zebra || [0, 0]).length) }, uEscCor: { value: EC.slice(0, 3) }, uRua: { value: alvo(T.rua || '#8a8a86', .20, .6) }, uCam4: { value: new THREE.Vector4(...tex.idx.slice(0, 4)) },
     uGrid: { value: new THREE.Vector4(vg.s0, vg.passo, vg.d, vg.n) }, uPit: { value: new THREE.Vector4(P.box.ini, P.box.comp, P.box.d, P.box.larg / 2) }, uEsc2: { value: new THREE.Vector2() }, uPredio: { value: new THREE.Vector2(1e6, -1e6) }, uMalha: { value: new THREE.Vector4() }, uDossel: { value: new THREE.Vector4(...(DOSSEL[T.bioma] || DOSSEL.temperado), areia ? 0 : seco ? .7 : 1) }
   };
-  const M = material({ color: 0xffffff, roughness: .9, metalness: 0 }, { chave: 'chao', uni,
+  const pt = op.ponte; if(pt){ uni.uPonte = { value: new THREE.Vector4(pt.x, pt.y, pt.cb, pt.sb) }; uni.uPonteS = { value: new THREE.Vector2(pt.cima * op.ds, pt.larg) }; }
+  const M = material({ color: 0xffffff, roughness: .9, metalness: 0 }, { chave: pt ? 'chaoP' : 'chao', uni,
     vPars: 'attribute vec4 aT, aU, aV; attribute vec2 aP; varying vec4 vT, vU, vV; varying vec2 vP2;', vFim: 'vT = aT; vU = aU; vV = aV; vP2 = aP;',
     fPars: '', fCor: F_COR, fRug: 'roughnessFactor = cRug;', fNormal: F_NOR, fFim: F_FIM, reflete: 'cMolh' });
   /* as declarações do chão precisam vir antes do main e depois do ruído */
-  const antes = M.onBeforeCompile; M.onBeforeCompile = s => { antes(s); s.fragmentShader = s.fragmentShader.replace('vec3 refletido(', () => F_PARS + '\nvec3 refletido('); }; M.uni3 = uni; return M;
+  const antes = M.onBeforeCompile; M.onBeforeCompile = s => { antes(s); s.fragmentShader = s.fragmentShader.replace('vec3 refletido(', () => (pt ? '#define PONTE\nuniform vec4 uPonte; uniform vec2 uPonteS;\n' : '') + F_PARS + '\nvec3 refletido('); }; M.uni3 = uni; return M;
 }
 const lumDe = h => { const c = new THREE.Color(h); return c.r * .2126 + c.g * .7152 + c.b * .0722; };
 
@@ -182,7 +187,7 @@ export class Chao {
   andar(max){ let f = 0; for(const p of this.pedacos){ if(p.feito) continue; if(max-- > 0) this.fazer(p); else f++; } return f; }
   terreno(op){
     const { P, T, tema } = this, W = T.W, A = T.A, c = T.c, S = 40, rua = P.tipo === 'street', R = rnd(hashTxt(P.id) + 5), f1 = R() * 9, f2 = R() * 9; this.mata = op.mata;
-    const alturaT = (a, b) => { const k = b * W + a, q = T.Q[k], d = T.D[k]; let h = T.H[k]; const x = T.gx + a * c, y = T.gy + b * c; const e = Math.max(this.borda(q, 1), this.borda(q, -1)) + P.meia; if(d < e + 3.5) h -= 2.4; else if(d < e + 6) h -= .3; if(op.agua) h = op.agua.fundo(x, y, h); return h; };
+    const alturaT = (a, b) => { const k = b * W + a, q = T.Q[k], d = T.D[k]; let h = T.H[k]; const x = T.gx + a * c, y = T.gy + b * c; const e = Math.max(this.borda(q, 1), this.borda(q, -1)) + P.meia; if(d < e + 3.5) h -= 2.4; else if(d < e + 6) h -= .3; for(const q of T.pontes){ const u = x - q.x, v = y - q.y, t = u * q.cb + v * q.sb; if(Math.abs(t) < 62 && Math.abs(v * q.cb - u * q.sb) < q.larg + c * 1.05) h = Math.min(h, T.z[mod(q.baixo + Math.round(t / T.ds), T.N)] - 3.2); } if(op.agua) h = op.agua.fundo(x, y, h); return h; };
     this.alturaT = alturaT;
     for(let b0 = 0; b0 < A - 1; b0 += S) for(let a0 = 0; a0 < W - 1; a0 += S){
       const a1 = Math.min(W - 1, a0 + S), b1 = Math.min(A - 1, b0 + S), w = a1 - a0 + 1, h = b1 - b0 + 1, nv = w * h, pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), aT = new Float32Array(nv * 4), aU = new Float32Array(nv * 4), aV = new Float32Array(nv * 4), aP = new Float32Array(nv * 2), cx = T.gx + (a0 + a1) / 2 * c, cy = T.gy + (b0 + b1) / 2 * c; let v = 0;

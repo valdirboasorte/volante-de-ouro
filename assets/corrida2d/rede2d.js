@@ -464,10 +464,10 @@
   /* ── os ajustes nas peças do jogo, só para sessões em rede (S.rede); fora delas, nada muda ── */
   /* toques: cada lado só resolve os toques em que entra um carro que ele simula */
   const colOrig = C2D.Carro.colisoes;
-  C2D.Carro.colisoes = function(lista){
+  C2D.Carro.colisoes = function(lista, P){
     let rede = false;
     for(let k = 0; k < lista.length; k++) if(lista[k].remoto){ rede = true; break; }
-    if(!rede) return colOrig.call(this, lista);
+    if(!rede) return colOrig.call(this, lista, P);
     const toques = [], nC = lista.length;
     for(let p = 0; p < nC; p++){
       const A = lista[p]; if(A.fantasma) continue;
@@ -475,6 +475,7 @@
         const B = lista[q]; if(B.fantasma || (A.remoto && B.remoto)) continue;
         const dx = B.x - A.x, dy = B.y - A.y, l2 = (A.sp.comp + B.sp.comp) * .55;
         if(dx * dx + dy * dy > l2 * l2) continue;
+        if(P && C2D.Carro.outroNivel(P, A, B)) continue;
         const r = C2D.Carro.contato(A, B, dx, dy);
         if(r) toques.push(r);
       }

@@ -28,13 +28,15 @@ export class Terreno {
     { const w = new Float32Array(N), L = P.L; const z0 = Z[0]; for(let i = 0; i < N; i++){ let s = i * ds; if(s > L / 2) s -= L; w[i] = 1 - suave((Math.abs(s + 60) - 230) / 260); } for(let i = 0; i < N; i++) if(!(relevo && relevo.p)) Z[i] = z0 + (Z[i] - z0) * (1 - .94 * w[i]); }
     for(let q = 0; q < 10; q++){ const c = Z.slice(); for(let i = 0; i < N; i++) Z[i] = c[i] * .4 + (c[mod(i - 1, N)] + c[mod(i + 1, N)] + c[mod(i - 3, N)] + c[mod(i + 3, N)]) * .15; }
     if(!(relevo && relevo.p)) this.nivela(Z);
+    this.pontes = this.cruzas(Z);
     const base = this.base = Z.reduce((a, b) => a + b, 0) / N; for(let i = 0; i < N; i++) Z[i] -= base; this.zb = Z.slice();
     /* inclinação: para dentro da curva */
     const bo = P.oval ? (BANCO.find(b => b[0].test(P.id)) || [0, 12])[1] * Math.PI / 180 : 0;
     for(let i = 0; i < N; i++) B[i] = P.oval ? -Math.sign(P.dentro || 1) * Math.tan(bo * lim(Math.abs(K[i]) * 260, .16, 1)) : -Math.sign(K[i]) * Math.min(P.tipo === 'street' ? .02 : .045, Math.abs(K[i]) * 2.6);
     for(let q = 0; q < (P.oval ? 26 : 12); q++){ const c = B.slice(); for(let i = 0; i < N; i++) B[i] = (c[i] + c[mod(i - 1, N)] + c[mod(i + 1, N)] + c[mod(i - 4, N)] + c[mod(i + 4, N)]) / 5; }
     if(P.oval) for(let i = 0; i < N; i++) Z[i] += Math.abs(B[i]) * P.meia;
-    this.junta(); this.malhaAltura(tema, R, relevo);
+    this.junta(); for(const q of this.pontes) for(const c of [q.cima, q.baixo]) for(let e = -45; e <= 45; e++){ const k = mod(c + e, N) * 2; this.perto2[k] = this.perto2[k + 1] = 0; }
+    this.malhaAltura(tema, R, relevo);
   }
   /* as ondulações inventadas seguem a volta, e duas retas vizinhas (AVUS, Modena, Interlagos) podiam cair em alturas bem
      diferentes, com um paredão entre elas. Aqui um ponto a cada 26 m é puxado até a subida entre trechos vizinhos ficar
@@ -51,6 +53,21 @@ export class Terreno {
       if(pior < .06) break; for(let a = 0; a < M; a++) C[a] = W[a] ? C[a] / W[a] : 0; for(let a = 0; a < M; a++) z[a] += C[a] * .6 + (C[(a + M - 1) % M] + C[(a + 1) % M]) * .2;
     }
     for(let i = 0; i < N; i++){ const u = i / e, a = Math.floor(u), t = u - a, d = q => z[mod(a + q, M)] - z0[mod(a + q, M)]; Z[i] += (d(-1) * (1 - t) ** 3 + d(0) * (3 * t ** 3 - 6 * t * t + 4) + d(1) * (-3 * t ** 3 + 3 * t * t + 3 * t + 1) + d(2) * t ** 3) / 6; }
+  }
+  /* onde a pista passa por cima dela mesma (Suzuka): a segunda passagem sobe, a primeira desce, e montar.js faz o viaduto */
+  cruzas(Z){
+    const { P, N, ds, F, X, Y, hd } = this, l = P.oval || P.kart ? [] : C2D.Carro.cruzes(P);
+    return l.map(([i, j]) => {
+      let baixo = i * F, cima = j * F, m = 1e9; for(let a = -5; a <= 5; a++) for(let b = -5; b <= 5; b++){ const p = mod(i * F + a, N), q = mod(j * F + b, N), d = Math.hypot(X[p] - X[q], Y[p] - Y[q]); if(d < m){ m = d; baixo = p; cima = q; } }
+      const hb = hd[baixo], dh = hd[cima] - hb, falta = 6.1 - (Z[cima] - Z[baixo]), sino = (s, p, r) => 1 - suave((s - p) / r);
+      for(let e = -Math.ceil(240 / ds); e <= 240 / ds; e++){ const s = Math.abs(e * ds); Z[mod(cima + e, N)] += falta * .62 * sino(s, 26, 190); Z[mod(baixo + e, N)] -= falta * .38 * sino(s, 16, 130); }
+      return { baixo, cima, x: X[baixo], y: Y[baixo], cb: Math.cos(hb), sb: Math.sin(hb), cos: Math.abs(Math.cos(dh)), sen: Math.abs(Math.sin(dh)), larg: P.meia + 3.2, muro: [null, null] };
+    });
+  }
+  /* o ponto mais perto só entre os índices em volta de c (na ponte, qual das duas pistas é) */
+  pertoEm(x, y, c, raio = 70){
+    const { N, X, Y } = this, r = Math.ceil(raio / this.ds); let m = 1e18, q = 0; for(let e = -r; e <= r; e++){ const i = mod(c + e, N), dx = x - X[i], dy = y - Y[i], d = dx * dx + dy * dy; if(d < m){ m = d; q = i; } }
+    const h = this.hd[q]; return { i: q, d: -(x - X[q]) * Math.sin(h) + (y - Y[q]) * Math.cos(h), dist: Math.sqrt(m) };
   }
   ch(x, y){ return (Math.floor(x / this.cel) + 5000) * 20011 + Math.floor(y / this.cel) + 5000; }
   /* o ponto da pista mais perto: { i, d (lado), dist } ou nulo além de R */

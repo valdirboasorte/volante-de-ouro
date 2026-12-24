@@ -130,7 +130,7 @@
       }
       /* os toques entre carros (a direção de prova olha como cada um vinha antes do toque) */
       if(corrida && S.pun) C2D.Punicoes.antesDosToques(S);
-      const toques = C2D.Carro.colisoes(S.carros);
+      const toques = C2D.Carro.colisoes(S.carros, S.P);
       for(const t of toques){
         const k = t.a < t.b ? t.a + '|' + t.b : t.b + '|' + t.a;
         S.ultToque = S.ultToque || {};

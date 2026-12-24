@@ -130,7 +130,9 @@ function faixa(id, t){
 /* ── 1. o lugar e o comprimento oficial ── */
 const km = s => { const m = String(s).replace(/,/g, '.').match(/[\d.]+/); return m ? parseFloat(m[0]) : null; };
 /* o comprimento oficial quando o artigo dá o de outro traçado (o Bugatti não é a Sarthe) */
-const COMP = { fr_bug: 4185, br_bsb: 5476, us_atl: 4088, kr: 5615, br_car: 3000, br_vlc: 3443, br_mog: 3443 };
+const COMP = { fr_bug: 4185, br_bsb: 5476, us_atl: 4088, kr: 5615, br_car: 3000, br_vlc: 3443, br_mog: 3443,
+  /* o artigo diz 3390 m; o mapa e a Stock Car, 3,04 km */
+  br_tar: 3039 };
 /* folga no comprimento para quem tem variantes de traçado no mapa */
 const TOL = { us_atl: .2, kr: .2, br_bsb: .25, br_car: .3, br_vlc: .2, br_mog: .2 };
 /* o nome que o OSM usa, para achar o lugar quando a Wikipedia e o buscador não acham */
