@@ -87,7 +87,9 @@ ok(pag.indexOf('i18n/corrida3d.js') > 0 && pag.indexOf('i18n/corrida3d.js') < pa
 const cat = ler('assets', 'i18n', 'corrida3d.js'), linhas = vm.runInNewContext(cat.slice(cat.indexOf('const rows = [') + 13, cat.indexOf('];') + 1));
 ok(linhas.length > 40 && linhas.every(l => l.length === 4 && l.every(t => t && t.trim())), linhas.length + ' textos em português, inglês, espanhol e japonês');
 const telas = V.cams.concat(V.quali).map(c => c[1]).concat([...ponte.slice(ponte.indexOf('const PASSOS'), ponte.indexOf('function tracado')).matchAll(/: '([^']+)'/g)].map(m => m[1]));
-const falta = []; for(const t of telas.concat(linhas.map(l => l[0]))) for(const l of ['en', 'es', 'ja']) if(G.ctx.VDO_I18N.audit(t, l).text === t && !/^(Ultra|3D|2D)$/.test(t) && !(l === 'es' && /^(Helicóptero|Automática|Alta)$/.test(t))) falta.push(l + ': ' + t); /* três palavras são iguais em espanhol */
+/* tempo e termos da direção de prova: iguais em inglês e em espanhol, e nunca em japonês */
+const IGUAL = /^\+\{0\} s \((?:drive-through|stop-and-go) convertido\)$|^(?:Drive-through|Stop-and-go)(?:: \{0\} s| de \{0\} s)?$|^\+\d+ s$/;
+const falta = []; for(const t of telas.concat(linhas.map(l => l[0]))) for(const l of ['en', 'es', 'ja']) if(G.ctx.VDO_I18N.audit(t, l).text === t && !(l !== 'ja' && IGUAL.test(t)) && !/^(Ultra|3D|2D)$/.test(t) && !(l === 'es' && /^(Helicóptero|Automática|Alta)$/.test(t))) falta.push(l + ': ' + t); /* três palavras são iguais em espanhol */
 ok(!falta.length, 'nenhum texto do 3D fica em português nas outras línguas', falta);
 
 console.log(falhas ? `\n${falhas} de ${n} falharam` : `\n${n} verificações, tudo certo`);

@@ -61,6 +61,11 @@ carro. Quando nenhuma torre enxerga, o helicóptero cobre.
 `avista()` testa a linha de visão contra o terreno, os prédios, as arquibancadas e os muros; o helicóptero
 também procura um ângulo livre.
 
+- O helicóptero olha um pouco à frente do carro (`adiante`, em `cameras.js`): a distância cresce com a velocidade e encolhe
+  com o zoom. Mexeu nela, confira com zoom 2 numa pista de rua e num oval: o carro inteiro tem de caber no quadro.
+- As câmeras de TV fogem do que tapa a pista. Obra nova e alta perto dela tem de chamar `tampa()` em `montar.js`, como as
+  bancadas do muro dos boxes; sem isso a câmera filma através dela.
+
 ## Onde um trecho passa perto do outro
 
 Kartódromos, AVUS, Modena e o miolo de muitos mistos têm retas a poucos metros uma da outra. Três regras:
@@ -81,6 +86,8 @@ os muros de arrimo e as muretas; o material do chão corta a grama de cima no v�
 
 Na simulação, quem está na ponte não bate em quem passa embaixo (`C2D.Carro.outroNivel`): antes, carros de trechos
 diferentes se acertavam no cruzamento.
+
+No 2D, `C2D.Render.ponte()` pinta o tabuleiro da pista de cima: os carros debaixo são desenhados antes dele.
 
 ## Cidades e matas em volta
 
@@ -103,6 +110,21 @@ A pista em 3D é a mesma do mapa e do 2D (`Pista.de`). Três arquivos guardam as
 
 `assets/pistas-correcoes.js` ajeita o que sai deles: a linha de chegada e as quinas vivas. O mapa desenha a
 esquina como um ponto só; `semQuina()` faz dela um arco que um carro consegue fazer.
+
+## A IA na corrida
+
+- `folego(c)` em `ia2d.js` diz quanto um carro avariado ainda anda. Raspão na asa custa pouco; sem a asa, muito. Antes,
+  qualquer toque tirava 6% do ritmo até o fim da corrida, e um carro assim segurava dez atrás dele.
+- Atrás de um avariado a IA tenta passar em toda reta; e a equipe chama logo o carro com peça quebrada, se a troca
+  compensa (`quebrado` em `boxes2d.js`).
+- Trocar de faixa: `passoLateral` diz a rapidez (na curva no limite, quase nada) e `cabeNaPista` junta o carro ao
+  traçado quando ele vem para o mesmo lado. Antes o alvo podia pular 7 m de uma vez: o carro dos anos 50 e 60 rodava
+  na reta da largada, e o moderno batia no S de Mônaco.
+- Só passa pelo lado que está livre (`corredorOcupado`), freia para quem está na sua faixa mesmo com outro ao lado
+  (`naMinhaFaixa`), e quem saiu da pista corre por fora até haver brecha (`espera`).
+- `semAsa(P)` separa os carros até 1967 mais ou menos (`fis.aero < 5e-5`): por fora de curva rápida eles não passam.
+- Em teste sem tela, `S.eu` é o primeiro carro da lista e fica **sem piloto**: ligue `S.eu.autopiloto = true` e dê uma `ia`
+  a ele, senão ele para na pista e estraga a medida.
 
 ## O multiplayer usa os mesmos arquivos
 

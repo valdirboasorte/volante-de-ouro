@@ -108,7 +108,10 @@
         const sobSC = (S.sc || S.vsc) && S.N - c.voltas > 2 && c.plano.length && c.voltas + 1 >= c.plano[0] - Math.max(2, Math.round(S.N * .25));
         const plano = auto && c.plano.length && (c.voltas + 1 >= c.plano[0] || sobSC);
         const resta = S.N - c.voltas;
-        const precisa = auto && ((c.pneu.gasto > 1.08 && resta > 2) || (c.dano > .38 && resta > 2) || (S.tanque < Infinity && c.comb * S.tanque < 1.15) || (C2D.Boxes.trocaPorChuva(S, c) && resta > 1));
+        /* peça quebrada: se o tempo perdido por volta paga a troca e a passagem pelo box, a equipe da IA chama logo */
+        const fo = c.ia && C2D.IA && C2D.IA.folego ? C2D.IA.folego(c) : 1, rep = fo < .95 && C2D.Dano ? C2D.Dano.tempoReparo(c) : 0;
+        const quebrado = rep > 0 && resta > 2 && (1 / fo - 1) * .8 * P.seco.T * (resta - 1) > rep + 22;
+        const precisa = auto && ((c.pneu.gasto > 1.08 && resta > 2) || (c.dano > .38 && resta > 2) || quebrado || (S.tanque < Infinity && c.comb * S.tanque < 1.15) || (C2D.Boxes.trocaPorChuva(S, c) && resta > 1));
         /* box automático do jogador: a equipe chama (o botão Box mostra o pneu; tocar de novo troca ou cancela) */
         if(!c.ia && c.boxAuto && (plano || precisa) && !c.pedirBox && !c.cancelouChamada){ c.pedirBox = true; c.boxPneu = C2D.Boxes.pneuParaBox(S, c); c.chamado = true; S.eventos.push({ t: S.t, tipo: 'chamadoBox', a: c.id }); }
         /* drive-through ou stop-and-go pendente (punicoes2d.js): a IA vai cumprir; o jogador entra quando quiser */
@@ -188,7 +191,9 @@
         }
       }
       const v = c.v;
-      return { steer: base.steer, acel: v < vMax - .5 ? .8 : 0, freio: v > vMax + .3 ? lim2((v - vMax) * .35) : 0 };
+      /* carro avariado freia de leve na entrada: travando tudo, a traseira passa à frente */
+      const pe = C2D.IA.folego && C2D.IA.folego(c) < .9 ? .55 : 1;
+      return { steer: base.steer, acel: v < vMax - .5 ? .8 : 0, freio: v > vMax + .3 ? Math.min(pe, lim2((v - vMax) * .35)) : 0 };
     },
     tempoParado(S, c){
       const rnd = C2D.rng(C2D.semente('parada:' + c.id + ':' + c.paradas + ':' + S.semente));
