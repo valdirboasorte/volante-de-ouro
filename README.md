@@ -1,8 +1,8 @@
 # 🏁 Volante de Ouro
 
 Um simulador de carreira no automobilismo que roda inteiro em um arquivo HTML.
-Sem servidor, sem build, sem dependência: abra o `index.html` com a pasta
-`assets` ao lado, onde ficam as fotografias.
+Sem build e sem dependência: baixe a pasta e dê dois cliques em `Jogar.bat`
+(Windows) ou `jogar.sh` (Linux e Mac).
 
 O site oficial é **[volantedeouro.com](https://volantedeouro.com/)**, hospedado
 no **Cloudflare Pages**. A implantação da Vercel é alternativa; o domínio antigo
@@ -1042,13 +1042,16 @@ doações ainda não estão disponíveis. A cópia só é confirmada quando func
 
 ## Rodar localmente
 
-Abra o `index.html` no navegador. É só isso.
+Baixe a pasta inteira e dê dois cliques no atalho:
 
-Se preferir servir por HTTP (para testar o comportamento de PWA, por exemplo):
+- **Windows**: `Jogar.bat`. Se o Windows perguntar, escolha "Mais informações" e "Executar assim mesmo".
+- **Linux e Mac**: `jogar.sh` (executar no terminal, ou `sh jogar.sh` dentro da pasta). Usa o Python 3 do sistema.
 
-```bash
-npx serve .
-```
+O atalho abre o jogo em `http://localhost:4338`, com a corrida em 3D e os sons. O endereço só funciona
+no próprio computador; para encerrar, feche a janela do atalho.
+
+Abrir o `index.html` direto também funciona, mas sem 3D e sem os sons dos carros: o navegador não deixa
+uma página aberta da pasta ler esses arquivos. Quem já tem o Node pode usar `npx serve .`.
 
 ## A corrida na pista, em 3D ou vista de cima
 

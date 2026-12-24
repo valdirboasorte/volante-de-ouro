@@ -1,0 +1,3 @@
+# o .bat precisa de fim de linha do Windows, e o .sh, do Linux, também no ZIP do GitHub
+*.bat -text
+*.sh text eol=lf

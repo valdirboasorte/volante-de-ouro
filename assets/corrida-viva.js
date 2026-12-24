@@ -38,9 +38,9 @@
       const ov = dom('aovivo'), ct = ov && ov.querySelector('.av-ctrl'); if(!ct || !CV.pode()) return;
       const g = document.createElement('div');
       g.className = 'av-vista'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Vista da corrida');
-      g.innerHTML = '<button type="button" data-vista="mapa">Mapa</button><button type="button" data-vista="2d" title="A pista vista de cima">2D</button>' + (CV.tem3d() ? '<button type="button" data-vista="3d" title="A pista em 3D, com câmeras de TV">3D</button>' : '');
+      g.innerHTML = '<button type="button" data-vista="mapa">Mapa</button><button type="button" data-vista="2d" title="A pista vista de cima">2D</button>' + (CV.tem3d() || window.Corrida2D.naPasta ? '<button type="button" data-vista="3d" title="A pista em 3D, com câmeras de TV">3D</button>' : '');
       ct.insertBefore(g, ct.firstChild);
-      g.addEventListener('click', e => { const b = e.target.closest('[data-vista]'); if(!b || b.dataset.vista === CV.vista) return; guarda('vdo_vista', b.dataset.vista); b.dataset.vista === 'mapa' ? CV.desligar() : CV.ligar(b.dataset.vista); });
+      g.addEventListener('click', e => { const b = e.target.closest('[data-vista]'); if(!b || b.dataset.vista === CV.vista) return; if(b.dataset.vista === '3d' && !CV.tem3d()){ if(UI.toast) UI.toast(Corrida2D.porque3d()); return; } guarda('vdo_vista', b.dataset.vista); b.dataset.vista === 'mapa' ? CV.desligar() : CV.ligar(b.dataset.vista); });
       const vl = ov.querySelector('.av-vel');
       if(vl) vl.addEventListener('click', () => {
         if(!CV.V) return;

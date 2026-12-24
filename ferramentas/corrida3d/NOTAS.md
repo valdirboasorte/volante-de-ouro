@@ -18,6 +18,11 @@ Aqui só se desenha.
 
 O motor só é baixado quando alguém abre a primeira corrida em 3D.
 
+O 3D e os sons precisam de um endereço `http://`: numa página aberta direto da pasta (`file://`) o
+navegador recusa a leitura das texturas e dos `.mp3`. Quem baixa o jogo usa `Jogar.bat` (Windows) ou
+`jogar.sh` (Linux e Mac), que ligam um servidor só na própria máquina. Aberto da pasta, o cartão do 3D
+fica apagado e diz isso (`Corrida2D.naPasta` e `Corrida2D.porque3d` em `assets/corrida2d.js`).
+
 ## Montar
 
 ```
@@ -53,6 +58,11 @@ three.js: X = x, Z = −y, Y = altura. O carro olha para +X e o lado esquerdo de
 
 Para pilotar (tecla C): atrás do carro, mais longe, visão do piloto, câmera T, bico, roda dianteira e
 TV. V segura a vista para trás. Para assistir entram o helicóptero e a transmissão automática.
+
+O visor do volante (`Corrida.painel()`) é redesenhado nas câmeras do piloto e T: marcha, velocidade, posição,
+volta e um quadrinho de energia (`carga()`: bateria, combustível ou, sem nenhum dos dois, vida do pneu).
+Quem assiste vê a carga da corrida ao vivo (`s.carga`). Depois da bandeirada a transmissão vai ao vencedor
+(`Assistir.dirigir`).
 
 As de TV são torres em volta da pista. `Cameras.torres()` escolhe os pontos de onde se vê mais pista e
 põe mais uma onde sobraria um trecho sem câmera; a cada instante `avista()` confere se nada tapa o
@@ -125,6 +135,10 @@ esquina como um ponto só; `semQuina()` faz dela um arco que um carro consegue f
 - `semAsa(P)` separa os carros até 1967 mais ou menos (`fis.aero < 5e-5`): por fora de curva rápida eles não passam.
 - Em teste sem tela, `S.eu` é o primeiro carro da lista e fica **sem piloto**: ligue `S.eu.autopiloto = true` e dê uma `ia`
   a ele, senão ele para na pista e estraga a medida.
+
+Depois da bandeirada ninguém mais se toca, mas quem chegou continua vendo os outros que chegaram
+(`naoConta` em `ia2d.js`): sem isso, na volta de desaceleração um carro entrava dentro do outro, o que no
+3D salta aos olhos.
 
 ## O multiplayer usa os mesmos arquivos
 

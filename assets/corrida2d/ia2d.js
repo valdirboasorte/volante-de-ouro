@@ -66,11 +66,15 @@
     if(Math.abs(ia.off) > teto) ia.off = lado * Math.max(teto, Math.abs(ia.off) - 4.5 * C2D.DT);
   }
 
+  /* quem não conta no tráfego: o carro fantasma (boxes, abandono). Depois da bandeirada também ninguém mais se toca,
+     mas quem chegou continua vendo os outros que chegaram: a fila da volta de desaceleração não entra um no outro */
+  const naoConta = (c, o) => o.fantasma && !(o.estado === 'chegou' && c.estado === 'chegou');
+
   /* o lado por onde se quer passar o carro o já tem dono? (alguém ali do lado, ou chegando embalado por trás) */
   function corredorOcupado(c, o, lado, lista, P){
     const alvo = o.d + lado * ((o.sp.larg + c.sp.larg) / 2 + .9), L = P.L;
     for(const x of lista){
-      if(x === c || x === o || x.fantasma || Math.abs(x.d - alvo) > (x.sp.larg + c.sp.larg) / 2 + .5) continue;
+      if(x === c || x === o || naoConta(c, x) || Math.abs(x.d - alvo) > (x.sp.larg + c.sp.larg) / 2 + .5) continue;
       const dsp = ((x.sTot - c.sTot) % L + L * 1.5) % L - L / 2, comp = (x.sp.comp + c.sp.comp) / 2;
       if(dsp > -comp - 2 - Math.max(0, x.v - c.v) * 1.5 && dsp < comp + 3 + Math.max(0, c.v - x.v) * 1.5) return true;
     }
@@ -110,7 +114,7 @@
       /* quanto o carro anda de lado, em m/s (positivo: para a esquerda) */
       const lateral = k => { const a = C2D.ang(k.psi - P.hd[k.i]); return k.vx * Math.sin(a) + k.vy * Math.cos(a); }, vLat = lateral(c);
       for(const o of lista){
-        if(o === c || o.fantasma) continue;
+        if(o === c || naoConta(c, o)) continue;
         const ds = o.sTot - c.sTot;
         const dsp = ((ds % L) + L * 1.5) % L - L / 2;           /* distância na pista, de -L/2 a L/2 */
         const voltas = Math.round((ds - dsp) / L);               /* voltas de diferença na corrida */
@@ -186,7 +190,7 @@
         /* começar a ultrapassagem: com vantagem clara (embalado no vácuo, o outro bem mais lento ou uma volta
            atrás), na reta ou chegando na freada; no meio da curva ninguém se atira por dentro */
         const reta = Math.abs(P.k[c.i]) < 1 / 260, fo = folego(o), vantagem = lapeado || v > o.v + 2.2 || o.v < quero * .86 || (fo < .95 && folego(c) > fo + .03); /* (carro avariado à frente: ninguém fica atrás dele) */
-        if(maisRapido && vantagem && reta && !amb.semPassar && g < 28 && (ia.lado === 0 || ia.t > ia.ladoAte)){
+        if(maisRapido && vantagem && reta && !amb.semPassar && c.estado !== 'chegou' && g < 28 && (ia.lado === 0 || ia.t > ia.ladoAte)){
           let curva = 0; for(let q = 0; q < 30; q++) curva += P.linha.k[(c.i + q * 2) % P.n];
           const espE = meia - (o.d + o.sp.larg / 2), espD = (o.d - o.sp.larg / 2) + meia, preciso = wc + 1.1;
           const dentro = curva > 0 ? 1 : -1, ocupado = l => corredorOcupado(c, o, l, lista, P);

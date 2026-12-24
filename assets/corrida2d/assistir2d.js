@@ -109,6 +109,8 @@
         c.estado = s.estado === 3 ? 'fora' : s.estado === 4 ? 'chegou' : 'pista';
         if(c.pneu.c !== s.pneu.c || c.pneu.voltas !== s.pneu.voltas){ c.pneu.c = s.pneu.c; c.pneu.voltas = s.pneu.voltas; }
         c.pneu.gasto = Math.min(1, s.pneu.gasto);
+        /* a energia ou o combustível que resta, para o visor do volante em 3D */
+        c.energia = s.carga != null ? s.carga : null; c.tipoEnergia = R.regras && R.regras.energia ? R.regras.energia.tipo : null;
         c.dano = s.furo ? .3 : Math.min(.5, (s.dano || 0) * 8);
         C2D.Carro.motor(c);
 
