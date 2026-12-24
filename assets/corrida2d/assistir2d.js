@@ -204,6 +204,8 @@
       if(A.sel != null && R.carros[A.sel] && !por[A.sel].recolhido) return R.carros[A.sel];
       if(cam === 'lider') return ord[0];
       if(cam.indexOf('i:') === 0 && R.carros[+cam.slice(2)] && !por[+cam.slice(2)].recolhido) return R.carros[+cam.slice(2)];
+      /* a corrida acabou: a imagem final é a do vencedor, e não a do último carro que abandonou */
+      if(R.fim && ord[0] && !por[ord[0].i].recolhido){ V.tvEv = R.eventos.length; V.tv = ord[0].i; return ord[0]; }
       const atual = V.tv != null ? R.carros[V.tv] : null;
       /* o que acabou de acontecer: a câmera corre para lá */
       for(; V.tvEv < R.eventos.length; V.tvEv++){
