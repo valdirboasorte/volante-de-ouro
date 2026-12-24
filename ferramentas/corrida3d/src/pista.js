@@ -13,7 +13,7 @@ const cor = (h, k = 1) => { const c = new THREE.Color(h); return new THREE.Vecto
 const alvo = (h, lum, sat = 1) => { const c = new THREE.Color(h), y = Math.max(1e-3, c.r * .2126 + c.g * .7152 + c.b * .0722); const f = v => Math.max(.004, (y + (v - y) * sat) / y * lum); return new THREE.Vector3(f(c.r), f(c.g), f(c.b)); };
 
 const F_PARS = /* glsl */`
-uniform mediump sampler2DArray tCor, tNor; uniform vec3 uMed[6]; uniform vec2 uFixo; uniform float uMeia, uL, uZebVelha, uLinhas, uVelho, uDetalhe, uTerra, uCidade, uListras, uTijolo; uniform vec3 uAsf, uEsc, uGra, uGra2, uBri, uSolo, uZeb[3], uEscCor[3], uRua; uniform float uZebN; uniform vec4 uCam4, uGrid, uPit; uniform vec2 uPredio; uniform vec2 uEsc2;
+uniform mediump sampler2DArray tCor, tNor; uniform vec3 uMed[6]; uniform vec2 uFixo; uniform float uMeia, uL, uZebVelha, uLinhas, uVelho, uDetalhe, uTerra, uCidade, uListras, uTijolo; uniform vec3 uAsf, uEsc, uGra, uGra2, uBri, uSolo, uZeb[3], uEscCor[3], uRua; uniform float uZebN; uniform vec4 uCam4, uGrid, uPit; uniform vec2 uPredio; uniform vec2 uEsc2; uniform vec4 uDossel, uMalha;
 varying vec4 vT, vU, vV; varying vec2 vP2;
 vec3 cN; float cRug, cMolh, cZeb, cGrama; vec3 gN;
 vec4 cx(float l, vec2 u, vec2 gx, vec2 gy){ return vec4(textureGrad(tCor, vec3(u, l), gx, gy).rgb / uMed[int(l)], 1.); }
@@ -43,8 +43,17 @@ const F_COR = /* glsl */`
     if(solto < .5) cg *= 1. + .13 * (1. - uVelho * .7) * (smoothstep(-.25, .25, sin(ad * 1.57)) - .5) * smoothstep(0., 2., ve) * (1. - smoothstep(40., 160., dist) * .5);
     cg *= .86 + .3 * r3; out_ = cg; cN = na * vec3(.8, .8, 1.); cGrama = 1.; cRug = .93;
     vec3 cb, nb; float wm = max(mata, uTerra * smoothstep(.35, .6, r3 + r1 * .2));
-    if(wm > .01){ cam(uCam4.z, p, 3.1, gx, gy, longe, cb, nb); float w = clamp(wm * 1.5 - .25 + (nb.z - .5) * .6, 0., 1.); out_ = mix(out_, uSolo * mix(vec3(1.), cb, .9) * (.75 + .4 * r2), w); cN = mix(cN, nb, w); cGrama *= 1. - w; }
-    if(cid > .01){ cam(uFixo.y, p, 5.2, gx, gy, longe, cb, nb); vec2 lj = abs(fract(p / 1.6) - .5); float ju = smoothstep(.485, .5, max(lj.x, lj.y)) * (1. - longe); out_ = mix(out_, uRua * mix(vec3(1.), cb, .8) * (1. - .45 * ju) * (.8 + .35 * r3), cid); cN = mix(cN, nb * .6, cid); cGrama *= 1. - cid; cRug = mix(cRug, .8, cid); }
+    if(wm > .01){ cam(uCam4.z, p, 3.1, gx, gy, longe, cb, nb); float w = clamp(wm * 1.5 - .25 + (nb.z - .5) * .6, 0., 1.); vec3 cs = uSolo * mix(vec3(1.), cb, .9) * (.75 + .4 * r2);
+      /* de longe não se vê o chão da mata, e sim as copas: mais escuro entre uma e outra, em manchas, e sumindo quando a copa fica menor que um pixel */
+      float dl = smoothstep(45., 300., dist) * uDossel.a * mata / wm;
+      if(dl > .01){ float px = max(length(gx), length(gy)), q1 = ruido(p * .17), q2 = ruido(p * .052 + 7.), k1 = 1. - smoothstep(1.5, 7., px), k2 = 1. - smoothstep(6., 26., px); vec3 cd = uDossel.rgb * (.92 + (smoothstep(.15, .85, q1) - .55) * 1.05 * k1 + (q2 - .5) * .7 * k2 + (r3 - .5) * .7); cd *= mix(vec3(1.), vec3(1.22, 1.06, .8), smoothstep(.45, .8, q2)); cs = mix(cs, cd, dl); nb = mix(nb, vec3((q1 - ruido(p * .17 + vec2(.3, 0.))) * 2.2 * k1, (q1 - ruido(p * .17 + vec2(0., .3))) * 2.2 * k1, 1.), dl); }
+      out_ = mix(out_, cs, w); cN = mix(cN, nb, w); cGrama *= 1. - w; }
+    if(cid > .01){ cam(uFixo.y, p, 5.2, gx, gy, longe, cb, nb); vec2 lj = abs(fract(p / 1.6) - .5); float ju = smoothstep(.485, .5, max(lj.x, lj.y)) * (1. - longe); vec3 ck = uRua * mix(vec3(1.), cb, .8) * (1. - .45 * ju) * (.8 + .35 * r3);
+      /* as ruas da cidade: a mesma malha dos quarteirões (cenario/montar.js), asfalto com faixa no meio e meio-fio */
+      if(solto > .5 && uMalha.z * uMalha.z + uMalha.w * uMalha.w > .5){ vec2 q = vec2(p.x, -p.y) - uMalha.xy, k = vec2(q.x * uMalha.z + q.y * uMalha.w, q.y * uMalha.z - q.x * uMalha.w), b = vec2(91., 59.), e = abs(mod(k - vec2(71.5, 41.5) + b * .5, b) - b * .5); float fk = max(length(gx), length(gy)), ru = min(e.x, e.y), rr = 1. - smoothstep(4.6 - fk, 4.6 + fk, ru);
+        vec3 ca2 = vec3(.052, .051, .049) * (.8 + .4 * r2); float eixo = e.x < e.y ? k.y : k.x, ou = max(e.x, e.y), ce = (1. - smoothstep(.09, .09 + fk, ru)) * step(.45, fract(eixo / 6.)) * step(8., ou), gu = (1. - smoothstep(.12, .12 + fk, abs(ru - 4.75))) * step(4.7, ou);
+        ck = mix(ck, ca2, rr); ck = mix(ck, vec3(.42, .41, .38), max(ce, gu * .55) / (1. + fk * 2.5)); }
+      out_ = mix(out_, ck, cid); cN = mix(cN, nb * .6, cid); cGrama *= 1. - cid; cRug = mix(cRug, .8, cid); }
     if(solto < .5){
       float bE = dentroEsc * brita * smoothstep(.5, 1.1, ve + bz), aE = dentroEsc * easf;
       if(bE > .01){ cam(uCam4.w, p, 1.9, gx, gy, longe, cb, nb); float sul = sin((ad + r2 * .5) * 10.5) * (1. - longe); out_ = mix(out_, uBri * mix(vec3(1.), cb, .9) * (.86 + .24 * r3) * (1. + .07 * sul), bE); cN = mix(cN, nb * 1.15 + vec3(0., 0., 0.), bE); cGrama *= 1. - bE; cRug = mix(cRug, .95, bE); }
@@ -97,6 +106,8 @@ export function camadasDoChao(P, T){
   const { velho, terra, areia, seco } = lugar(P, T), l = [terra ? CAM.terra : T.concreto ? CAM.concreto : velho ? CAM.velho : CAM.asfalto, areia ? CAM.areia : seco ? CAM.gramaseca : CAM.grama, areia ? CAM.duna : seco ? CAM.seco : CAM.mata, areia ? CAM.areia : CAM.brita, terra ? CAM.terra : CAM.escape, terra ? CAM.terra : CAM.concreto];
   const lista = [...new Set(l)]; return { lista, idx: l.map(q => lista.indexOf(q)) };
 }
+/* a mata vista de longe, por lugar */
+export const DOSSEL = { alpino: [.030, .046, .020], montanha: [.037, .054, .021], nordico: [.029, .045, .020], temperado: [.045, .063, .022], continental: [.045, .061, .022], tropical: [.037, .060, .019], cerrado: [.060, .066, .028], mediterraneo: [.052, .058, .026], semiarido: [.072, .071, .034], pradaria: [.055, .064, .026] };
 export function materialChao(P, tema, tex, op){
   const T = tema, { velho, terra, rua, areia, seco } = lugar(P, T); while(tex.media.length < 6) tex.media.push(tex.media[0]);
   const REAL = areia ? [.30, .235, .15] : seco ? [.150, .126, .064] : T.bioma === 'tropical' ? [.054, .072, .026] : T.bioma === 'nordico' || T.bioma === 'alpino' ? [.044, .064, .025] : T.bioma === 'mediterraneo' ? [.084, .088, .038] : [.050, .068, .026]; const REAL2 = areia ? [.26, .20, .125] : seco ? [.19, .152, .085] : [.098, .092, .046];
@@ -109,7 +120,7 @@ export function materialChao(P, tema, tex, op){
     uAsf: { value: terra ? alvo(T.terra || '#8a5a3a', .13, 1) : T.concreto ? new THREE.Vector3(.25, .245, .23) : alvo(T.asfalto, [.088, .080, .070][velho > .8 ? 0 : velho ? 1 : 2], .12).multiply(new THREE.Vector3(1.03, 1, .955)) }, uEsc: { value: terra ? alvo(T.terra || '#8a5a3a', .165, .82) : new THREE.Vector3(.135, .132, .125) },
     uGra: { value: grama(T.grama[0], REAL, .10) }, uGra2: { value: grama(T.grama[2] || T.grama[1] || T.grama[0], REAL2, .10) }, uBri: { value: alvo(T.brita || '#c9b58c', .30, .8) }, uSolo: { value: areia ? alvo(T.grama[0], .24, .8) : seco ? new THREE.Vector3(.17, .105, .06) : new THREE.Vector3(.085, .062, .036) },
     uZeb: { value: Z.slice(0, 3) }, uZebN: { value: Math.min(3, (T.zebra || [0, 0]).length) }, uEscCor: { value: EC.slice(0, 3) }, uRua: { value: alvo(T.rua || '#8a8a86', .20, .6) }, uCam4: { value: new THREE.Vector4(...tex.idx.slice(0, 4)) },
-    uGrid: { value: new THREE.Vector4(vg.s0, vg.passo, vg.d, vg.n) }, uPit: { value: new THREE.Vector4(P.box.ini, P.box.comp, P.box.d, P.box.larg / 2) }, uEsc2: { value: new THREE.Vector2() }, uPredio: { value: new THREE.Vector2(1e6, -1e6) }
+    uGrid: { value: new THREE.Vector4(vg.s0, vg.passo, vg.d, vg.n) }, uPit: { value: new THREE.Vector4(P.box.ini, P.box.comp, P.box.d, P.box.larg / 2) }, uEsc2: { value: new THREE.Vector2() }, uPredio: { value: new THREE.Vector2(1e6, -1e6) }, uMalha: { value: new THREE.Vector4() }, uDossel: { value: new THREE.Vector4(...(DOSSEL[T.bioma] || DOSSEL.temperado), areia ? 0 : seco ? .7 : 1) }
   };
   const M = material({ color: 0xffffff, roughness: .9, metalness: 0 }, { chave: 'chao', uni,
     vPars: 'attribute vec4 aT, aU, aV; attribute vec2 aP; varying vec4 vT, vU, vV; varying vec2 vP2;', vFim: 'vT = aT; vU = aU; vV = aV; vP2 = aP;',

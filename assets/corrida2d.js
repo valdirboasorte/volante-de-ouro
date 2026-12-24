@@ -3,7 +3,7 @@
    em 2D. Fica fora dos <script> embutidos: a versão do jogo (o hash do multiplayer) não
    muda. Para testar o protótipo: abra o jogo com ?pista2d=1 (opcional: &trk=br_int&ano=2024&sk=f1). */
 (function(){
-  const V = '20261223-tres1';
+  const V = '20261224-tres2';
   const MODULOS = ['nucleo', 'pista2d', 'carro2d', 'dano2d', 'ia2d', 'regras2d', 'entrada2d', 'arte2d', 'estilos2d', 'pinturas2d', 'temas2d', 'relevo2d', 'asfalto2d', 'ambiente2d', 'vida2d', 'cenario2d', 'camadas2d', 'render2d', 'sessao2d', 'marcas2d', 'boxes2d', 'punicoes2d', 'boost2d', 'assist2d', 'rede2d', 'hud2d', 'vista3d', 'tela2d', 'carreira2d', 'assistir2d', 'chefe2d', 'som2d'];
   let carregando = null;
 

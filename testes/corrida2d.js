@@ -68,7 +68,9 @@ ok(r2[0] === r2[1], 'a mesma corrida deu estados diferentes: ' + r2.join(' / '))
 /* 3. a volta da IA no limite, perto do tempo de referência */
 const CASOS = [['br_int', 2024, 'f1', .04], ['mc', 2024, 'f1', .07], ['gb_sil', 2024, 'f1', .04], ['jp_suz', 2024, 'f1', .04],
                ['indy', 2024, 'indy', .04], ['us_lbh', 2024, 'indy', .04], ['us_day', 2024, 'nascar', .04], ['us_wat', 2024, 'nascar', .04],
-               ['br_int', 1990, 'f1', .05], ['it_imo', 1965, 'f1', .06]];
+               ['br_int', 1990, 'f1', .05], ['it_imo', 1965, 'f1', .06],
+               /* curvas que vão fechando, onde a IA passava reto, e esquinas que eram um ponto só no mapa */
+               ['br_vlc', 2016, 'stock', .05], ['dt_lau', 2012, 'dtm', .05], ['de_lau', 1955, 'f1', .06], ['za_eas', 1965, 'f1', .05], ['fe_sao', 2022, 'fe', .06]];
 for(const [trk, ano, sk, tol] of CASOS){
   const r = J.run(`(() => {
     const P = C2D.Pista.criar('${trk}', ${ano}, { sk: '${sk}', nivel: 0 });

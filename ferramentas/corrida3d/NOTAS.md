@@ -58,6 +58,20 @@ As de TV são torres em volta da pista. `Cameras.torres()` escolhe os pontos de 
 põe mais uma onde sobraria um trecho sem câmera; a cada instante `avista()` confere se nada tapa o
 carro. Quando nenhuma torre enxerga, o helicóptero cobre.
 
+`avista()` testa a linha de visão contra o terreno, os prédios, as arquibancadas e os muros; o helicóptero
+também procura um ângulo livre.
+
+## Onde um trecho passa perto do outro
+
+Kartódromos, AVUS, Modena e o miolo de muitos mistos têm retas a poucos metros uma da outra. Três regras:
+
+- `Terreno.nivela()` aproxima a altura de trechos vizinhos, para não nascer um paredão entre eles.
+- `barreiras()` em `cenario/montar.js` não ergue muro cujo pé fique mais perto de outro trecho; onde cabem
+  as duas pistas e quase mais nada, usa uma barreira fina só (`fino`), dividida pelos dois lados.
+- `naPista(p, folga)` recusa placa, posto, poste ou prédio em cima do asfalto.
+
+Mexeu nisso, confira as pistas apertadas: kt_int, kt_dou, fe_sao, it_mod, de_avu, us_the.
+
 ## Desempenho
 
 - A qualidade começa pelo aparelho (`sugerida()` em `vista3d.js`): leve no celular, média em placa
@@ -87,4 +101,6 @@ carro. Quando nenhuma torre enxerga, o helicóptero cobre.
 
 - O multiplayer continua em 2D.
 - Precisa de WebGL 2 com textura de ponto flutuante; sem isso o botão 3D aparece desligado.
-- Pistas sem relevo cadastrado têm morros suaves inventados em volta, não a topografia real.
+- A altura do terreno é inventada: morros suaves de acordo com o lugar, não a topografia real.
+- Suzuka cruza a própria pista no mesmo nível, sem o viaduto.
+- Targa Florio e Mille Miglia (72 e 1597 km) não abrem na pista, nem em 2D nem em 3D: só no mapa.

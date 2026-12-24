@@ -54,6 +54,22 @@ const pistas = js(`(() => { const r = { n: 0, ruim: [], amb: {} }, conta = {};
 ok(pistas.n > 18 && !pistas.ruim.length, pistas.n + ' pistas da amostra ganham relevo, céu e hora do dia, sem rampa impossível', pistas.ruim.slice(0, 8));
 ok(Object.keys(pistas.amb).length >= 4, 'os lugares não são todos iguais: ' + Object.entries(pistas.amb).map(([k, v]) => k + ' ' + v).join(', '));
 
+/* retas vizinhas (ida e volta lado a lado) ficam na mesma altura: já houve paredão de 14 m entre elas em Modena */
+const viz = js(`(() => { const r = []; for(const [id, ano] of [['it_mod', 1955], ['de_avu', 1959], ['es_mon', 1975], ['br_int', 2024], ['us_ont', 1975], ['mc', 2024]]){ const P = C2D.Pista.criar(id, ano, {}), T = new C3D.Terreno(P, C2D.Temas.de(P)); let pior = 0;
+  for(let i = 0; i < T.N; i += 2) for(let q = i + 1; q < T.N; q += 2){ const s = Math.min(q - i, T.N - q + i) * T.ds; if(s < 90) continue; const dx = T.X[i] - T.X[q], dy = T.Y[i] - T.Y[q], d = Math.hypot(dx, dy); if(d < 60) pior = Math.max(pior, Math.abs(T.z[i] - T.z[q]) / Math.max(3, d - 2 * P.meia)); }
+  r.push([id, +pior.toFixed(2)]); } return r; })()`);
+ok(viz.every(v => v[1] < .25), 'retas vizinhas ficam na mesma altura, sem paredão no meio: ' + viz.map(v => v.join(' ')).join(', '), viz);
+
+console.log('\nOs ovais');
+/* o importador já pegou o autódromo misto no lugar do oval (Iowa, Fontana, Michigan…): nenhum oval tem curva para o lado contrário nem curva de kart */
+const ovais = js(`(() => { const r = { n: 0, ruim: [], L: {} }; for(const id of Object.keys(TRACKS)){ if(TRACKS[id].type !== 'oval' || !C2D.Pista.suporta(id, 2010)) continue; const P = C2D.Pista.criar(id, 2010, { sk: 'indy' }), n = P.n; if(P.kart) continue; r.n++; r.L[id] = Math.round(P.L);
+  let menor = 1e9, contra = 0; for(let i = 0; i < n; i++){ let k = 0; for(let j = -2; j <= 2; j++) k += P.k[(i + j + n) % n] / 5; const raio = 1 / Math.abs(k || 1e-9); menor = Math.min(menor, raio); if(Math.sign(k) !== Math.sign(P.dentro) && raio < 150) contra += P.ds; }
+  if(menor < 40 || contra > 20) r.ruim.push([id, 'raio ' + Math.round(menor) + ' m, ' + Math.round(contra) + ' m ao contrário']); } return r; })()`);
+ok(ovais.n > 40 && !ovais.ruim.length, ovais.n + ' ovais com curvas de oval, todas para o mesmo lado', ovais.ruim);
+const mede = { us_ont: 4023, us_irp: 1104, jp_mot: 2493, us_iow: 1408, us_fon: 3219, ns_atl: 2478, us_tre: 2414 }, fora = Object.keys(mede).filter(id => Math.abs((ovais.L[id] || 0) - mede[id]) > 12).map(id => [id, ovais.L[id], mede[id]]);
+ok(!fora.length, 'os ovais refeitos têm o comprimento de verdade (Ontario, IRP, Motegi, Iowa, Fontana, Atlanta, Trenton)', fora);
+ok(Math.abs(js("C2D.Pista.criar('bh_out', 2020, {}).L") - 3543) < 12, 'o anel externo do Bahrein é o de 3,5 km, não o circuito inteiro');
+
 console.log('\nA escolha de como correr');
 const G = require('./base').carregar({ seed: 3, silencioso: true }); vm.runInContext(ler('assets', 'corrida2d.js'), G.ctx, { filename: 'corrida2d.js' });
 const E = JSON.parse(G.run(`JSON.stringify((() => { const C = Corrida2D, r = {}; let html = ''; const m = UI.modal, f = UI.close; UI.modal = h => { html = h; }; UI.close = () => {}; S = { opts: {} }; Game.save = () => {}; document.getElementById = () => null;

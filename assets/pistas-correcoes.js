@@ -28,6 +28,14 @@
    - oval: o clássico, o tri-oval, o em D, o clipe de papel ou o retangular;
    - kart: compacto e sinuoso.
    O jogo continua avisando que é esquemático.
+
+   As quinas vivas (2026-12-24). O mapa desenha a esquina de rua como um ponto só, e o
+   kartódromo modelo encolhido dobra o grampo sobre si mesmo: a pista virava 70 graus em
+   4 metros, a curvatura (que é uma média) não via, e a IA batia no muro ou saía da pista em
+   toda volta (Long Beach, Santiago, São Paulo da Fórmula E, Pescara...). Onde a pista vira
+   mais do que um carro consegue, a quina vira um arco. O resto do desenho não muda.
+
+   O tipo de dois circuitos (2026-12-23): Sakhir externo e Lausitz não são ovais.
    ═════════════════════════════════════════════════════════════════ */
 const PistasCorrecoes = (function(){
   function pontos(reg){
@@ -66,6 +74,41 @@ const PistasCorrecoes = (function(){
     if(Array.isArray(g.aprox) && reg.mesmoDesde) g.aprox = g.aprox.map(t => /^traçado atual do circuito/.test(t) ? 'o mesmo traçado desde ' + reg.mesmoDesde : t);
     g.chegadaReal = true;
     return g;
+  }
+  /* ── as quinas vivas viram arcos ── */
+  function semQuina(g, kart){
+    if(!g || !g.n || typeof angDif !== 'function') return g;
+    /* os pontos se juntam na curva enquanto ela amolece; espaçados de novo, às vezes sobra um canto: outra passada */
+    for(let vez = 0; vez < 8; vez++) if(!alisa(g, kart)) break;
+    return g;
+  }
+  function alisa(g, kart){
+    const n = g.n, x = Float64Array.from(g.x), y = Float64Array.from(g.y), rad = Math.PI / 180, quina = (kart ? 42 : 28) * rad, arco = (kart ? 33 : 20) * rad;
+    /* quanto vira a cada 4 metros em volta do ponto i (os pontos se juntam enquanto a quina amolece) */
+    const vira = i => { const a = (i - 1 + n) % n, b = (i + 1) % n, ux = x[i] - x[a], uy = y[i] - y[a], vx = x[b] - x[i], vy = y[b] - y[i]; return Math.abs(angDif(Math.atan2(vy, vx), Math.atan2(uy, ux))) * 2 * g.ds / Math.max(.05, Math.hypot(ux, uy) + Math.hypot(vx, vy)); };
+    /* só trabalha em volta das quinas (uns 60 m para cada lado, na kart 40) */
+    const perto = new Uint8Array(n), raio = kart ? 10 : 15; let tem = false;
+    for(let i = 0; i < n; i++) if(vira(i) > quina){ tem = true; for(let q = -raio; q <= raio; q++) perto[(i + q + n) % n] = 1; }
+    if(!tem) return false;
+    for(let v = 0; v < 900; v++){
+      const mexe = new Uint8Array(n); let falta = false;
+      for(let i = 0; i < n; i++) if(perto[i] && vira(i) > arco){ falta = true; for(let q = -2; q <= 2; q++) mexe[(i + q + n) % n] = 1; }
+      if(!falta) break;
+      const X = x.slice(), Y = y.slice();
+      for(let i = 0; i < n; i++) if(mexe[i]){ const a = (i - 1 + n) % n, b = (i + 1) % n; x[i] = X[i] * .5 + (X[a] + X[b]) * .25; y[i] = Y[i] * .5 + (Y[a] + Y[b]) * .25; }
+      /* grampo com as duas pernas coladas: amolecer só encolhe a ponta. Ela abre num bulbo, como nos grampos de verdade */
+      if(v > 60 && v % 30 === 0) for(let i = 0; i < n; i++){
+        if(!perto[i] || vira(i) <= arco || vira(i) < vira((i + 1) % n) || vira(i) < vira((i - 1 + n) % n)) continue;
+        const R = 2 * g.ds / 2 / arco * 1.12, a = (i - 4 + n) % n, b = (i + 4) % n; let mx = (x[a] + x[b]) / 2 - x[i], my = (y[a] + y[b]) / 2 - y[i]; const m = Math.hypot(mx, my); if(m < .05) continue;
+        const cx = x[i] + mx / m * R, cy = y[i] + my / m * R;
+        for(let q = -9; q <= 9; q++){ const j = (i + q + n) % n; if(!perto[j]) continue; const dx = x[j] - cx, dy = y[j] - cy, e = Math.hypot(dx, dy); if(e < R && e > .01){ x[j] = cx + dx / e * R; y[j] = cy + dy / e * R; } }
+      }
+    }
+    /* de novo pontos iguais, no mesmo comprimento oficial */
+    const cum = [0]; for(let i = 1; i <= n; i++) cum.push(cum[i - 1] + Math.hypot(x[i % n] - x[i - 1], y[i % n] - y[i - 1]));
+    const esc = g.L / cum[n], nx = new Float32Array(n), ny = new Float32Array(n);
+    for(let i = 0, j = 0; i < n; i++){ const al = cum[n] * i / n; while(j < n - 1 && cum[j + 1] < al) j++; const b = (j + 1) % n, f = (al - cum[j]) / Math.max(1e-6, cum[j + 1] - cum[j]); nx[i] = (x[j] + (x[b] - x[j]) * f) * esc; ny[i] = (y[j] + (y[b] - y[j]) * f) * esc; }
+    g.x = nx; g.y = ny; Pista.derivar(g); return true;
   }
   /* ── o traçado genérico ── */
   const denso = (cantos, passo) => {
@@ -238,12 +281,15 @@ const PistasCorrecoes = (function(){
       const antigo = Pista.esquema;
       Pista.esquema = function(trk, motivo){ let g = null; try { g = generico(trk, motivo); } catch(e){ g = null; } return g || antigo.apply(this, arguments); };
     }
-    for(const k of ['osm', 'mapa', 'aproximado']){
+    for(const k of ['real', 'osm', 'mapa', 'aproximado']){
       const orig = Pista[k]; if(typeof orig !== 'function') continue;
-      Pista[k] = function(trk, reg){ return aChegada(orig.apply(this, arguments), reg); };
+      Pista[k] = function(trk, reg){ return aChegada(semQuina(orig.apply(this, arguments), /^(kr_|kt_|kb_)/.test((trk && trk.id) || '')), reg); };
     }
+    /* dois circuitos mistos que estavam na lista como ovais: o traçado externo de Sakhir (2020) e Lausitz, onde a
+       DTM corre no miolo. Como oval, ganhavam muro colado por fora, curva inclinada e os números de oval na simulação */
+    if(typeof TRACKS !== 'undefined') for(const [id, tipo] of [['bh_out', 'fast'], ['dt_lau', 'mixed']]) if(TRACKS[id]) TRACKS[id].type = tipo;
     if(Array.isArray(Pista._cache)) Pista._cache.length = 0;
   }
   instalar();
-  return { instalar, aChegada, generico };
+  return { instalar, aChegada, generico, semQuina };
 })();

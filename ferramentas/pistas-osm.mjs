@@ -347,7 +347,7 @@ const anterior = existsSync(saidaArq) ? (() => { const ctx = {}; try { new Funct
 const qual = process.argv[2] || 'todos';
 const ids = Object.keys(TRACKS).filter(id => !PISTAS_REAIS[id] && (qual === 'todos' || qual.split(',').includes(id)));
 const saida = Object.assign({}, anterior), log = [];
-const SEM_OSM = new Set(['us_det']);
+const SEM_OSM = new Set(['us_det', 'us_tre', 'jp_mot', 'us_ont', 'fe_san', 'dt_lau', 'fr_cle', 'kb_cas']);   /* vêm de pistas-mapas.py, de pistas-aprox.mjs ou de um kartódromo modelo */
 /* circuitos repetidos com outro id que já tem traçado real: apontam para ele */
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const ALIAS = { dt_bra: 'gb_bra', dt_nur: 'de_nur', it_mon: 'it', gb_sil: 'gb', br_int2: 'br_int', jp_fuj: 'jp', fe_mco: 'mc', fe_mex: 'mx', fe_sha: 'cn',

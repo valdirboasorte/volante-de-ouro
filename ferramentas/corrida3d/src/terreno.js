@@ -18,6 +18,8 @@ export class Terreno {
       X[i] = c(P.x, f); Y[i] = c(P.y, f); K[i] = P.k[a] * (1 - f) + P.k[p(1)] * f;
     }
     for(let i = 0; i < N; i++){ const a = mod(i - 1, N), b = mod(i + 1, N); H[i] = Math.atan2(Y[b] - Y[a], X[b] - X[a]); }
+    /* busca rápida por posição */
+    const C = this.cel = 24, g = this.grade = new Map(); for(let i = 0; i < N; i += 1){ const k = this.ch(X[i], Y[i]); let l = g.get(k); if(!l) g.set(k, l = []); l.push(i); }
     /* perfil de altura: o real (relevo-dados) ou suaves ondulações do lugar */
     const amp = P.oval || P.kart ? .4 : tema.bioma === 'alpino' || tema.bioma === 'montanha' ? 14 : P.tipo === 'street' ? 1.6 : tema.solo === 'areia' || tema.bioma === 'deserto' ? 3 : tema.costa ? 4 : 7;
     if(relevo && relevo.p){ const p = relevo.p, m = p.length; for(let i = 0; i < N; i++){ const u = i / N * m, a = Math.floor(u), f = u - a, c = q => p[mod(a + q, m)]; Z[i] = .5 * ((2 * c(0)) + (c(1) - c(-1)) * f + (2 * c(-1) - 5 * c(0) + 4 * c(1) - c(2)) * f * f + (3 * c(0) - c(-1) - 3 * c(1) + c(2)) * f * f * f) * (relevo.e || .1); } }
@@ -25,15 +27,30 @@ export class Terreno {
     /* a reta de largada é quase plana, sem degrau nas pontas */
     { const w = new Float32Array(N), L = P.L; const z0 = Z[0]; for(let i = 0; i < N; i++){ let s = i * ds; if(s > L / 2) s -= L; w[i] = 1 - suave((Math.abs(s + 60) - 230) / 260); } for(let i = 0; i < N; i++) if(!(relevo && relevo.p)) Z[i] = z0 + (Z[i] - z0) * (1 - .94 * w[i]); }
     for(let q = 0; q < 10; q++){ const c = Z.slice(); for(let i = 0; i < N; i++) Z[i] = c[i] * .4 + (c[mod(i - 1, N)] + c[mod(i + 1, N)] + c[mod(i - 3, N)] + c[mod(i + 3, N)]) * .15; }
+    if(!(relevo && relevo.p)) this.nivela(Z);
     const base = this.base = Z.reduce((a, b) => a + b, 0) / N; for(let i = 0; i < N; i++) Z[i] -= base; this.zb = Z.slice();
     /* inclinação: para dentro da curva */
     const bo = P.oval ? (BANCO.find(b => b[0].test(P.id)) || [0, 12])[1] * Math.PI / 180 : 0;
     for(let i = 0; i < N; i++) B[i] = P.oval ? -Math.sign(P.dentro || 1) * Math.tan(bo * lim(Math.abs(K[i]) * 260, .16, 1)) : -Math.sign(K[i]) * Math.min(P.tipo === 'street' ? .02 : .045, Math.abs(K[i]) * 2.6);
     for(let q = 0; q < (P.oval ? 26 : 12); q++){ const c = B.slice(); for(let i = 0; i < N; i++) B[i] = (c[i] + c[mod(i - 1, N)] + c[mod(i + 1, N)] + c[mod(i - 4, N)] + c[mod(i + 4, N)]) / 5; }
     if(P.oval) for(let i = 0; i < N; i++) Z[i] += Math.abs(B[i]) * P.meia;
-    /* busca rápida por posição */
-    const C = this.cel = 24, g = this.grade = new Map(); for(let i = 0; i < N; i += 1){ const k = this.ch(X[i], Y[i]); let l = g.get(k); if(!l) g.set(k, l = []); l.push(i); }
     this.junta(); this.malhaAltura(tema, R, relevo);
+  }
+  /* as ondulações inventadas seguem a volta, e duas retas vizinhas (AVUS, Modena, Interlagos) podiam cair em alturas bem
+     diferentes, com um paredão entre elas. Aqui um ponto a cada 26 m é puxado até a subida entre trechos vizinhos ficar
+     suave (e a da própria volta não passar de 7%); a diferença volta para a pista por uma curva lisa */
+  nivela(Z){
+    const N = this.N, L = N * this.ds, M = Math.max(24, Math.round(L / 26)), e = N / M, pa = [], z0 = new Float64Array(M), X = [], Y = []; for(let a = 0; a < M; a++){ const i = Math.round(a * e) % N; z0[a] = Z[i]; X.push(this.X[i]); Y.push(this.Y[i]); }
+    for(let a = 0; a < M; a++) for(let b = a + 1; b < M; b++){ const s = Math.min(b - a, M - b + a) * L / M; if(s < 60) continue; const d = Math.hypot(X[a] - X[b], Y[a] - Y[b]); if(d < 78) pa.push([a, b, Math.max(0, d - 2 * this.P.meia - 3) * .045]); }
+    if(!pa.length) return; for(const q of [1, 3]) for(let a = 0; a < M; a++) pa.push([a, (a + q) % M, q * L / M * .07]);
+    const z = z0.slice(), C = new Float64Array(M), W = new Float64Array(M), dob = L / M * .04;
+    for(let v = 0; v < 400; v++){
+      let pior = 0; C.fill(0); W.fill(0); const poe = (a, k, w) => { C[a] += k * w; W[a] += w; };
+      for(const [a, b, m] of pa){ const g = z[a] - z[b], x = Math.abs(g) - m; if(x > 0){ pior = Math.max(pior, x); const k = Math.sign(g) * x * .5; poe(a, -k, x); poe(b, k, x); } }
+      for(let a = 0; a < M; a++){ const p = (a + M - 1) % M, q = (a + 1) % M, g = z[p] - 2 * z[a] + z[q], x = Math.abs(g) - dob; if(x > 0){ pior = Math.max(pior, x); const k = Math.sign(g) * x * .25; poe(a, k, x); poe(p, -k, x); poe(q, -k, x); } }
+      if(pior < .06) break; for(let a = 0; a < M; a++) C[a] = W[a] ? C[a] / W[a] : 0; for(let a = 0; a < M; a++) z[a] += C[a] * .6 + (C[(a + M - 1) % M] + C[(a + 1) % M]) * .2;
+    }
+    for(let i = 0; i < N; i++){ const u = i / e, a = Math.floor(u), t = u - a, d = q => z[mod(a + q, M)] - z0[mod(a + q, M)]; Z[i] += (d(-1) * (1 - t) ** 3 + d(0) * (3 * t ** 3 - 6 * t * t + 4) + d(1) * (-3 * t ** 3 + 3 * t * t + 3 * t + 1) + d(2) * t ** 3) / 6; }
   }
   ch(x, y){ return (Math.floor(x / this.cel) + 5000) * 20011 + Math.floor(y / this.cel) + 5000; }
   /* o ponto da pista mais perto: { i, d (lado), dist } ou nulo além de R */

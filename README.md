@@ -1277,25 +1277,29 @@ licença ODbL** ([openstreetmap.org/copyright](https://www.openstreetmap.org/cop
 
 O mapa do jogo mostra a fonte e o que é aproximado: linha de chegada, boxes e o sentido quando a via não indica mão única.
 
-Dezoito circuitos que o mapa não tem como pista ganham um **traçado aproximado** (`dados/tracados-aprox.js`, gerado por `ferramentas/pistas-aprox.mjs`), sempre no comprimento oficial:
-- estradas fechadas, passando pelas coordenadas dos lugares da volta: Reims, Pescara, Targa Florio, Mille Miglia, AVUS;
-- aeródromos, na forma de pista de pouso com retorno pela pista de táxi;
-- ovais que já não existem: as milhas de terra, Langhorne, Texas World, o oval de Jacarepaguá, o Coliseum.
+Onde o robô escolhia errado (o circuito misto no lugar do oval, o contorno da cidade no lugar da pista), as vias foram
+escolhidas à mão em `ferramentas/pistas-manuais.py`: quinze ovais americanos, Road America, Long Beach, o traçado externo
+de Sakhir e outros.
+
+Oito circuitos que ninguém mapeou ganham um **traçado aproximado** (`dados/tracados-aprox.js`, gerado por `ferramentas/pistas-aprox.mjs`), sempre no comprimento oficial:
+- provas de estrada, passando pelas coordenadas dos lugares da volta: Targa Florio e Mille Miglia;
+- ovais que já não existem: as milhas de terra, Langhorne, Ontario e o Coliseum.
 
 O jogo mostra esses traçados como aproximados.
 
 Os kartódromos municipais que o jogo inventa usam a forma de um kartódromo real como modelo, com o tamanho de um kartódromo local, e o mapa diz qual.
 
-Vinte e três circuitos de rua e de estrada que o mapa não tem como pista são **copiados dos mapas publicados na Wikimedia Commons**: Caesars Palace, Adelaide, Phoenix, Dallas, Valência, Aintree, Bremgarten, Rouen, Pau, Porto, Riverside, Ain-Diab, Yeongam, Meadowlands e os da Fórmula E (Tempelhof, EUR, Brooklyn, ExCeL, Marraquexe, Buenos Aires, Diriyah, São Paulo, Moscou). O resultado fica em `dados/tracados-svg.js`, e o relatório com o arquivo e a licença de cada um, em `ferramentas/pistas-svg/RELATORIO.md`. Cada mapa tem o seu autor e a sua licença, guardados no registro e mostrados na tela da corrida. A maioria é CC BY-SA, que vale também para esse arquivo de dados.
+Os circuitos de rua, de estrada, de aeródromo e os ovais demolidos que o mapa não tem como pista são **copiados dos mapas publicados na Wikimedia Commons**: Caesars Palace, Adelaide, Phoenix, Dallas, Valência, Aintree, Bremgarten, Rouen, Reims, Pescara, AVUS, Charade (os 8 km da Fórmula 1), Zeltweg, Pau, Porto, Riverside, Cleveland, Edmonton, Texas World, Trenton, Motegi, o oval de Jacarepaguá, os da Fórmula E e outros. O resultado fica em `dados/tracados-svg.js`, e o relatório com o arquivo e a licença de cada um, em `ferramentas/pistas-svg/RELATORIO.md`. Cada mapa tem o seu autor e a sua licença, guardados no registro e mostrados na tela da corrida. A maioria é CC BY-SA, que vale também para esse arquivo de dados.
 
 `ferramentas/pistas-svg.mjs`:
 - acha o mapa no artigo do circuito na Wikipedia, ou procura o SVG na própria Commons;
 - lê o desenho e fica com o caminho fechado da pista;
 - escala para o comprimento oficial.
 
-Cinco mapas foram conferidos e recusados porque o caminho escolhido não era a pista (Toronto, Surfers Paradise, Belle Isle, Punta del Este, Modena). Eles continuam esquemáticos, em vez de mostrar um traçado errado.
+Onde o programa não consegue ler sozinho (o traço da pista não é o caminho mais longo, o mapa é uma imagem, falta o sentido ou
+a linha de largada), `ferramentas/pistas-mapas.py` diz qual é o traço, onde se larga e para que lado se corre, conferido no olho.
 
-Os 23 circuitos que ainda correm num traçado esquemático não têm mapa vetorial publicado (só imagem) nem pista no OpenStreetMap: Nivelles, Chimay, Caen, Bari, Posillipo, Pedralbes, Monsanto, Vancouver, Nashville, Kristianstad, Salvador, Pampulha, Hong Kong, Paris, Tóquio, Miami, Jacarta, além dos cinco recusados e de dois kartódromos que o mapa não desenha bem. O jogo diz por quê.
+Nenhum circuito do jogo corre mais num traçado esquemático.
 
 **Fotos e filme** (`assets/credits.json` tem título, autor, licença e página
 de cada um; `assets/eras` e `assets/cartoes` guardam versões reduzidas):

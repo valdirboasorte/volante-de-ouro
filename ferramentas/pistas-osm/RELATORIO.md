@@ -2,6 +2,25 @@
 
 154 traçados novos, 35 circuitos apontando para outro já existente.
 
+## Conferidos à mão depois (dezembro de 2026)
+
+O robô marcava como "ok" quem batia só no comprimento. Olhando desenho por desenho, 34 estavam errados
+e foram refeitos. O jogo não usa mais nenhum traçado esquemático.
+
+- **Ovais** (`ferramentas/pistas-manuais.py`): o robô escolhia o "roval" ou um pedaço do misto do miolo.
+  Refeitos com as vias do oval: us_ppk, us_iow, us_mis (e ns_mic), ns_lvs, ns_cha, us_tex, us_ken, ns_atl,
+  ns_wil, us_irp, us_fon. Doze tinham a largada na reta oposta.
+- **O contorno da cidade no lugar da pista** (idem): us_roa era o lago Elkhart, kb_lon era Londrina, us_lbh,
+  us_the e kt_she também. bh_out passou a ser o traçado externo de 2020, com 3543 m. kb_cas não tem pista
+  no mapa e usa um kartódromo real como modelo.
+- **Mapas do Wikimedia Commons** (`ferramentas/pistas-mapas.py`, com autor e licença na tela): us_cle, ca_edm,
+  at, dt_die, dt_wun, fe_san, dt_lau (e de_lau), fr_cle (o de 8 km, da F1), fr_rei, it_pes (corria ao contrário),
+  de_avu (e dt_ave), au_ade, us_txw, jp_mot, us_tre, br_rio.
+- **Continuam aproximados** (`ferramentas/pistas-aprox.mjs`, avisado na tela): it_tar, it_mil, us_lan, us_spr,
+  us_syr, us_sac, us_ont, ns_col.
+
+A tabela abaixo é a da primeira passagem do robô; nos circuitos citados acima, vale o que está aqui.
+
 | id | circuito | resultado |
 |---|---|---|
 | ar_tdh | Termas de Río Hondo | ok: comprimento oficial confere (4820 m contra 4805 m) |

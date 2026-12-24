@@ -1,11 +1,10 @@
 /* ═════════════════════════════════════════════════════════════════
    TRAÇADOS APROXIMADOS (circuitos que o OpenStreetMap não tem como pista)
-   Circuitos de estrada fechada, aeródromos e ovais que já não existem ou nunca
-   foram mapeados como pista de corrida. Em vez do desenho genérico do jogo:
+   Provas de estrada e ovais que já não existem, sem mapa livre para copiar (os que têm
+   mapa no Wikimedia Commons estão em pistas-mapas.py). Em vez do desenho genérico do jogo:
    - estrada: a linha passa pelas coordenadas reais dos lugares por onde a prova
      passava (cidades, vilas, curvas famosas), na ordem da volta;
-   - oval: a forma do oval (círculo, oval de milha, oval em D) no comprimento oficial;
-   - aeródromo: a reta da pista de pouso e a volta pela pista de táxi.
+   - oval: a forma do oval (círculo, oval de milha, retangular) no comprimento oficial.
    Tudo é escalado para o comprimento oficial pelo jogo (Pista.construir).
    O jogo mostra esses traçados como "aproximados".
    Uso: node ferramentas/pistas-aprox.mjs   (grava dados/tracados-aprox.js) */
@@ -34,35 +33,23 @@ function oval(L, reta, n = 48){
   }
   return pts;
 }
-/* oval em D (Michigan, Texas World): a reta dos boxes levemente curva */
-function ovalD(L){
-  return oval(L, .36, 56).map(([x, y]) => [x, y < 0 ? y * .72 - Math.abs(x) * .05 : y]);
+function arco(cx, cy, r, a0, a1, n){
+  return Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
 }
-/* aeródromo: reta da pista de pouso, retorno pela pista de táxi com duas chicanes */
-function aerodromo(L){
-  const c = L * .42, d = L * .06;
-  return [[0, 0], [c * .5, 0], [c, 0], [c + d * .4, d * .3], [c, d], [c * .7, d], [c * .62, d * 1.6], [c * .55, d],
-          [c * .3, d], [c * .22, d * .4], [c * .15, d], [0, d], [-d * .4, d * .5]];
+/* pontos a cada ~18 m, também nas retas, e os cantos amaciados */
+function liga(P, vezes){
+  let o = [];
+  P.forEach((a, i) => { const b = P[(i + 1) % P.length], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 18)); for(let k = 0; k < n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); });
+  for(let v = 0; v < vezes; v++) o = o.map((q, i) => { const a = o[(i - 1 + o.length) % o.length], b = o[(i + 1) % o.length]; return [(a[0] + 2 * q[0] + b[0]) / 4, (a[1] + 2 * q[1] + b[1]) / 4]; });
+  return o;
 }
-/* um longo grampo de autoestrada: duas pistas paralelas, a curva inclinada e o grampo */
-function grampo(a, b, sep){
-  const [la1, lo1] = a, [la2, lo2] = b, out = [];
-  const m = geo([a, b]), dx = m[1][0] - m[0][0], dy = m[1][1] - m[0][1], Lh = Math.hypot(dx, dy), nx = -dy / Lh * sep, ny = dx / Lh * sep;
-  for(let i = 0; i <= 10; i++){ const t = i / 10; out.push([m[0][0] + dx * t + nx, m[0][1] + dy * t + ny]); }
-  out.push([m[1][0] + dx / Lh * sep * 1.2, m[1][1] + dy / Lh * sep * 1.2]);
-  for(let i = 10; i >= 0; i--){ const t = i / 10; out.push([m[0][0] + dx * t - nx, m[0][1] + dy * t - ny]); }
-  out.push([m[0][0] - dx / Lh * sep * 2.5, m[0][1] - dy / Lh * sep * 2.5]);
-  return out;
+/* o retângulo de Indianápolis: retas de 5/8 de milha, retas curtas de 1/8 e quatro curvas de 1/4 */
+function retangulo(L){
+  const r = L * .1 / (Math.PI / 2), a = L * .125, b = L * .025;
+  return liga([...arco(a, -b, r, -90, 0, 14), ...arco(a, b, r, 0, 90, 14), ...arco(-a, b, r, 90, 180, 14), ...arco(-a, -b, r, 180, 270, 14)], 3);
 }
-
 const PISTAS = {
   /* ── estradas fechadas, pelos lugares por onde a volta passava ── */
-  fr_rei: { nome: 'Reims-Gueux', comp: 8302, tipo: 'estrada', sentido: 'hor',
-    nota: 'triângulo Thillois – Gueux – Muizon, pelas estradas D27, D26 e N31',
-    pts: geo([[49.2560, 3.9600], [49.2546, 3.9306], [49.2528, 3.9150], [49.2560, 3.9020], [49.2700, 3.8905], [49.2668, 3.9110], [49.2600, 3.9420]]) },
-  it_pes: { nome: 'Circuito di Pescara', comp: 25579, tipo: 'estrada', sentido: 'anti',
-    nota: 'Pescara – Spoltore – Cappelle sul Tavo – Montesilvano, e a reta da costa de volta a Pescara',
-    pts: geo([[42.4680, 14.2150], [42.4450, 14.1900], [42.4440, 14.1600], [42.4560, 14.1380], [42.4660, 14.1060], [42.4900, 14.1250], [42.5130, 14.1480], [42.4900, 14.1830]]) },
   it_tar: { nome: 'Piccolo Circuito delle Madonie', comp: 72000, tipo: 'estrada', sentido: 'anti',
     nota: 'Cerda – Caltavuturo – Scillato – Collesano – Campofelice – a reta de Buonfornello',
     pts: geo([[37.9045, 13.8155], [37.8600, 13.8500], [37.8196, 13.8913], [37.8569, 13.9078], [37.8900, 13.9600], [37.9180, 13.9890], [37.9700, 13.9300], [38.0050, 13.8790], [37.9960, 13.8300], [37.9500, 13.8100]]) },
@@ -71,22 +58,12 @@ const PISTAS = {
     pts: geo([[45.54, 10.22], [45.44, 10.99], [45.55, 11.55], [45.41, 11.88], [44.84, 11.62], [44.42, 12.20], [43.91, 12.91], [43.62, 13.52],
               [42.46, 14.21], [42.35, 13.40], [42.40, 12.86], [41.90, 12.50], [42.42, 12.10], [43.32, 11.33], [43.77, 11.25], [44.49, 11.34],
               [44.65, 10.92], [44.80, 10.33], [45.05, 9.70], [45.13, 10.02], [45.16, 10.79]]) },
-  de_avu: { nome: 'AVUS', comp: 8300, tipo: 'estrada', sentido: 'anti',
-    nota: 'as duas pistas da autoestrada A115 entre o Funkturm e Nikolassee, com a curva inclinada ao norte',
-    pts: grampo([52.5030, 13.2780], [52.4340, 13.2050], 22) },
-  /* ── aeródromos ── */
-  at: { nome: 'Zeltweg (aeródromo)', comp: 3200, tipo: 'aerodromo', sentido: 'hor', nota: 'a pista de pouso e a volta pela pista de táxi', pts: aerodromo(3200) },
-  dt_die: { nome: 'Flugplatz Diepholz', comp: 2580, tipo: 'aerodromo', sentido: 'hor', nota: 'a pista de pouso e a volta pela pista de táxi', pts: aerodromo(2580) },
-  dt_wun: { nome: 'Fliegerhorst Wunstorf', comp: 3100, tipo: 'aerodromo', sentido: 'hor', nota: 'a pista de pouso e a volta pela pista de táxi', pts: aerodromo(3100) },
-  us_cle: { nome: 'Burke Lakefront Airport', comp: 3390, tipo: 'aerodromo', sentido: 'hor', nota: 'a pista de pouso e a volta pela pista de táxi', pts: aerodromo(3390) },
-  ca_edm: { nome: 'Edmonton City Centre Airport', comp: 3138, tipo: 'aerodromo', sentido: 'hor', nota: 'a pista de pouso e a volta pela pista de táxi', pts: aerodromo(3138) },
   /* ── ovais ── */
   us_lan: { nome: 'Langhorne Speedway', comp: 1609, tipo: 'oval', sentido: 'anti', nota: 'a milha quase circular ("Big Left Turn")', pts: oval(1609, .04, 40) },
   us_spr: { nome: 'Springfield Mile', comp: 1609, tipo: 'oval', sentido: 'anti', nota: 'oval de terra de uma milha', pts: oval(1609, .32) },
   us_syr: { nome: 'Syracuse Mile', comp: 1609, tipo: 'oval', sentido: 'anti', nota: 'oval de terra de uma milha', pts: oval(1609, .32) },
   us_sac: { nome: 'Sacramento Mile', comp: 1609, tipo: 'oval', sentido: 'anti', nota: 'oval de terra de uma milha', pts: oval(1609, .32) },
-  us_txw: { nome: 'Texas World Speedway', comp: 3219, tipo: 'oval', sentido: 'anti', nota: 'oval em D de duas milhas', pts: ovalD(3219) },
-  br_rio: { nome: 'Autódromo de Jacarepaguá (oval)', comp: 3000, tipo: 'oval', sentido: 'anti', nota: 'o oval Emerson Fittipaldi', pts: ovalD(3000) },
+  us_ont: { nome: 'Ontario Motor Speedway', comp: 4023, tipo: 'oval', sentido: 'anti', nota: 'a planta de Indianápolis, copiada na Califórnia (demolido em 1981)', pts: retangulo(4023) },
   ns_col: { nome: 'Los Angeles Memorial Coliseum', comp: 402, tipo: 'oval', sentido: 'anti', nota: 'o oval de um quarto de milha dentro do estádio', pts: oval(402, .3, 32) }
 };
 
@@ -102,7 +79,7 @@ function densa(pts){
   });
   return out;
 }
-Object.keys(PISTAS).forEach(id => { if(PISTAS[id].tipo === 'estrada' && id !== 'de_avu') PISTAS[id].pts = densa(PISTAS[id].pts); });
+Object.keys(PISTAS).forEach(id => { if(PISTAS[id].tipo === 'estrada') PISTAS[id].pts = densa(PISTAS[id].pts); });
 
 /* pontos em decímetros, diferenças (o formato dos outros traçados) */
 const out = {};
@@ -116,7 +93,7 @@ for(const id of Object.keys(PISTAS)){
 /* o mesmo circuito com outro id no jogo */
 out.dt_ave = { alias: 'de_avu' };
 writeFileSync(join(RAIZ, 'dados', 'tracados-aprox.js'), `/* Traçados aproximados de circuitos que o OpenStreetMap não tem como pista de corrida
-   (estradas fechadas, aeródromos e ovais que já não existem), gerados por
+   nem têm mapa livre (provas de estrada e ovais que já não existem), gerados por
    ferramentas/pistas-aprox.mjs. Pontos em decímetros (diferenças, x leste, y norte);
    o jogo escala para o comprimento oficial e mostra como traçado aproximado.
    As coordenadas dos lugares vêm do OpenStreetMap (© colaboradores, ODbL). */

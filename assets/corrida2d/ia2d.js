@@ -8,7 +8,30 @@
   const C2D = raiz.C2D;
   const { lim } = C2D;
 
+  /* A velocidade de cada ponto, para quem dirige: o perfil da pista conta com frear e virar ao
+     mesmo tempo até o limite do pneu, e na curva que vai fechando a traseira escapa antes disso
+     (a IA soltava o freio e passava reto em Lausitz, East London, Velo Città). Aqui a freada no
+     meio da curva vale menos; a freada em reta e a velocidade de curva são as mesmas. */
+  const NA_CURVA = .85;
+  function perfilIA(P, molhado){
+    const ref = molhado ? P.molhado : P.seco, nome = molhado ? '_iaMolhado' : '_iaSeco';
+    if(P[nome] && P[nome].ref === ref) return P[nome].v;
+    const n = P.n, v = Float32Array.from(ref.v), k = P.linha.k, ds = P.linha.ds, fis = P.fis;
+    if(fis){
+      const G = C2D.G, f = P.f || 1, mu = fis.mu * f * (molhado ? .8 : 1) + (P.oval ? .35 : 0), aero = fis.aero * f * (molhado ? .85 : 1), b0 = fis.b0 * f * (molhado ? .82 : 1);
+      for(let p = 0; p < 2; p++) for(let i = n - 1; i >= 0; i--){
+        const j = (i + 1) % n, w = v[j], u = Math.min(1, w * w * Math.abs(k[j]) / (G * (mu + aero * w * w)));
+        const freia = Math.max(1.5, G * (b0 + aero * 1.1 * w * w) * .97 * (1 - Math.pow(u, 1.5) * NA_CURVA));
+        const l = Math.sqrt(w * w + 2 * freia * ds[i]);
+        if(v[i] > l) v[i] = l;
+      }
+    }
+    P[nome] = { ref, v };
+    return v;
+  }
+
   C2D.IA = {
+    perfil: perfilIA,
     /* opc: { ritmo (fração do limite, 0.9..1), erroFreio (m), ruido (m), semente } */
     criar(opc){
       opc = opc || {};
@@ -203,7 +226,7 @@
          Acelera até a velocidade possível aqui; freia quando a desaceleração necessária
          para chegar à velocidade possível mais adiante encosta na que o carro tem.
          O erro no ponto de freada (dificuldade) é um engano nessa conta. */
-      const prof = w > .3 ? P.molhado.v : P.seco.v;
+      const prof = perfilIA(P, w > .3);
       /* carro avariado (asa quebrada, suspensão torta, freio ruim): o piloto alivia e leva o carro até o box */
       const dm = c.dm, avaria = dm ? Math.min(dm.aF, dm.aR, dm.muF, dm.muR, dm.freioF, dm.freioR) : 1;
       const kk = ia.ritmo / (c.k || 1) * (1 - Math.min(.06, foraLinha * .012)) * (c.potencia != null && c.potencia < 1 ? .5 : 1) * (avaria < .98 ? .5 + .45 * avaria : 1);
@@ -232,7 +255,9 @@
       if(freio > 0){
         const latCap = C2D.G * (sp.mu * (1 - .2 * w) + sp.banco + sp.aero * v * v);
         const uso = Math.min(.95, Math.abs(c.ay) / Math.max(1, latCap));
-        freio = Math.min(freio, Math.sqrt(1 - uso * uso));
+        /* na curva rápida e aberta, com o carro solto dos anos 60, a freada forte faz a traseira passar: pé mais leve */
+        const aberta = v > 46 && P.tipo !== 'street' && Math.abs(P.linha.k[ia0]) < 1 / 300;
+        freio = Math.min(freio, aberta ? Math.max(.12, 1 - Math.pow(uso, 1.5) * 1.2) : Math.sqrt(1 - uso * uso));
         /* a traseira começando a escapar na freada: solta o pedal antes que o carro rode */
         if(solta > .75) freio *= lim(1.75 - solta, .2, 1);
       }
