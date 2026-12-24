@@ -8,4 +8,5 @@ import { Oficina, Carro, assento } from './carros/carro.js';
 import { Guarda } from './carros/vestir.js';
 import { Corrida3D } from './corrida.js';
 import { CAMERAS, Cameras } from './cameras.js';
-window.C3D = { THREE, Motor, QUALI, AMBIENTES, ambienteDe, Terreno, G, Oficina, Carro, assento, Guarda, Corrida3D, CAMERAS, Cameras };
+import { temLugar } from './lugar.js';
+window.C3D = { temLugar, THREE, Motor, QUALI, AMBIENTES, ambienteDe, Terreno, G, Oficina, Carro, assento, Guarda, Corrida3D, CAMERAS, Cameras };

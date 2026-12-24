@@ -11,7 +11,7 @@ export class Espelho {
   }
   /* pos: centro do reflexo; esconde: objetos que não podem aparecer (o próprio carro) */
   passo(motor, pos, esconde, tudo){
-    if(this.cada > 1 && this.cheio > 0 && !tudo && motor.n % this.cada) return;
+    const cada = Math.max(this.cada || 1, motor.q.cadaCubo || 1); if(cada > 1 && this.cheio > 0 && !tudo && motor.n % cada) return;
     const r = motor.r, c = this.cam, n = tudo || this.cheio < 1 ? 6 : 1, uc = G.uCam.value, inv = motor.ceu.uni.uInvVP.value; this.guarda.copy(uc); const vivo = this.tex.value, lodV = this.lod.value; this.tex.value = G.uAmb.value; this.lod.value = G.uAmbLod.value; const vis = esconde ? esconde.map(o => o.visible) : null; if(esconde) esconde.forEach(o => { o.visible = false; });
     const antes = r.getRenderTarget(), ig = this.vp.copy(inv), sv = motor.ceu.uni.uSolV.value; motor.ceu.uni.uSolV.value = 0;
     for(let i = 0; i < n; i++){ const f = FACES[this.face]; c.position.copy(pos); c.up.set(f[3], f[4], f[5]); c.lookAt(this.alvo.set(pos.x + f[0], pos.y + f[1], pos.z + f[2])); c.updateMatrixWorld(true); c.updateProjectionMatrix(); c.matrixWorldInverse.copy(c.matrixWorld).invert(); uc.copy(pos); inv.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse).invert();

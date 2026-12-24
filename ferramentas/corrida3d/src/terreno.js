@@ -33,11 +33,16 @@ export class Terreno {
     /* inclinação: para dentro da curva */
     const bo = P.oval ? (BANCO.find(b => b[0].test(P.id)) || [0, 12])[1] * Math.PI / 180 : 0;
     for(let i = 0; i < N; i++) B[i] = P.oval ? -Math.sign(P.dentro || 1) * Math.tan(bo * lim(Math.abs(K[i]) * 260, .16, 1)) : -Math.sign(K[i]) * Math.min(P.tipo === 'street' ? .02 : .045, Math.abs(K[i]) * 2.6);
+    /* curva de verdade com inclinação de oval (Zandvoort, Madri): [de, até, graus] */ const inc = !P.oval && relevo && relevo.inc || []; for(const [a, b, g] of inc) for(let i = Math.round(a / ds); i <= Math.round(b / ds); i++){ const k = mod(i, N); let v = 0; for(let e = -20; e <= 20; e++) v += K[mod(k + e, N)]; B[k] = -Math.sign(v) * Math.tan(g * Math.PI / 180); }
     for(let q = 0; q < (P.oval ? 26 : 12); q++){ const c = B.slice(); for(let i = 0; i < N; i++) B[i] = (c[i] + c[mod(i - 1, N)] + c[mod(i + 1, N)] + c[mod(i - 4, N)] + c[mod(i + 4, N)]) / 5; }
-    if(P.oval) for(let i = 0; i < N; i++) Z[i] += Math.abs(B[i]) * P.meia;
+    if(P.oval) for(let i = 0; i < N; i++) Z[i] += Math.abs(B[i]) * P.meia; else for(const [a, b] of inc) for(let i = Math.round(a / ds) - 60; i <= Math.round(b / ds) + 60; i++){ const k = mod(i, N); Z[k] += Math.max(0, Math.abs(B[k]) - .045) * P.meia; }
     this.junta(); for(const q of this.pontes) for(const c of [q.cima, q.baixo]) for(let e = -45; e <= 45; e++){ const k = mod(c + e, N) * 2; this.perto2[k] = this.perto2[k + 1] = 0; }
-    this.malhaAltura(tema, R, relevo);
+    this.tun = (relevo && relevo.tun || []).map(t => ({ a: t[0], b: t[1], alt: t[2] || 6.2, ab: t[3] || [] })); this.malhaAltura(tema, R, relevo);
   }
+  /* túneis do lugar real: em qual o ponto i da volta está, a quantos metros da entrada (x) e da boca mais perto (f) */
+  tunel(i){ const L = this.P.L; for(const t of this.tun){ const x = mod(i * this.ds - t.a, L), C = t.b - t.a; if(x <= C) return { t, x, f: Math.min(x, C - x) }; } return null; }
+  /* a varanda do túnel: onde a parede dá lugar a colunas, quantos metros de piso há além do muro */
+  varanda(i, l){ if(!this.tun.length) return 0; const q = this.tunel(i); if(q) for(const [ld, a, b, r] of q.t.ab) if(ld === l && q.t.a + q.x >= a && q.t.a + q.x <= b) return r; return 0; }
   /* as ondulações inventadas seguem a volta, e duas retas vizinhas (AVUS, Modena, Interlagos) podiam cair em alturas bem
      diferentes, com um paredão entre elas. Aqui um ponto a cada 26 m é puxado até a subida entre trechos vizinhos ficar
      suave (e a da própria volta não passar de 7%); a diferença volta para a pista por uma curva lisa */
@@ -98,6 +103,8 @@ export class Terreno {
     const u = mod(s, this.P.L) / this.ds, i = Math.floor(u) % this.N, j = (i + 1) % this.N, f = u - Math.floor(u); let dh = this.hd[j] - this.hd[i]; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); const h = this.hd[i] + dh * f, x = this.X[i] + (this.X[j] - this.X[i]) * f - Math.sin(h) * d, y = this.Y[i] + (this.Y[j] - this.Y[i]) * f + Math.cos(h) * d;
     v.set(x, this.altura(s, d) + alto, -y); v.rumo = h; return v;
   }
+  /* do eixo até o fim do piso plano, no lado mais largo (com a pit lane): a mesma conta de Chao.borda */
+  larguraLivre(){ const { P, N, F } = this, o = new Float32Array(N), B = P.box; for(let i = 0; i < N; i++){ const a = Math.floor(i / F) % P.n; let e = Math.max(P.escE[a], P.escD[a]); if(!P.kart && B && B.comp > 260){ const d = B.dEm(i * this.ds); if(d != null) e = Math.max(e, Math.abs(d) - P.meia + B.larg / 2 + 3.4); } o[i] = P.meia + e; } return o; }
   malhaAltura(tema, R, relevo){
     const { X, Y, N } = this, P = this.P; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for(let i = 0; i < N; i++){ x0 = Math.min(x0, X[i]); x1 = Math.max(x1, X[i]); y0 = Math.min(y0, Y[i]); y1 = Math.max(y1, Y[i]); }
     const m = P.kart ? 320 : 950; x0 -= m; y0 -= m; x1 += m; y1 += m; const c = this.c = Math.max(P.kart ? 5 : 8, Math.sqrt((x1 - x0) * (y1 - y0) / 230000)), W = this.W = Math.ceil((x1 - x0) / c) + 1, A = this.A = Math.ceil((y1 - y0) / c) + 1; this.gx = x0; this.gy = y0;
@@ -115,6 +122,8 @@ export class Terreno {
     const ond = (x, y) => (Math.sin(x * .0031 + fases[0]) * Math.cos(y * .0027 + fases[1]) + .5 * Math.sin(x * .0071 + y * .0042 + fases[2]) + .28 * Math.sin(y * .0131 - x * .0093 + fases[3]));
     for(let k = 0; k < W * A; k++){ const q = Q[k]; let z = 0; for(let j = -6; j <= 6; j += 3) z += zb[mod(q + j, N)]; H[k] = z / 5; fixo[k] = D[k] < P.meia + 30 ? 1 : 0; }
     for(let p = 0; p < 34; p++) for(let b = 1; b < A - 1; b++) for(let a = 1; a < W - 1; a++){ const k = b * W + a; if(!fixo[k]) H[k] = (H[k] + H[k - 1] + H[k + 1] + H[k - W] + H[k + W]) * .2; else if(D[k] > P.meia + 14 && p < 6) H[k] = H[k] * .7 + (H[k - 1] + H[k + 1] + H[k - W] + H[k + W]) * .075; }
+    /* o relevo medido: perto da pista vale a altura dela; dali para fora, o chão de verdade */
+    if(relevo && relevo.H){ const lv = this.larguraLivre(), tn = this.tun.length ? Array.from({ length: N }, (_, i) => this.tunel(i)) : null; for(let b = 0; b < A; b++) for(let a = 0; a < W; a++){ const k = b * W + a, q = Q[k], x = x0 + a * c, y = y0 + b * c, alvo = relevo.H(x, y) - this.base; let z = 0; for(let j = -4; j <= 4; j += 2) z += zb[mod(q + j, N)]; z /= 5; if(tn && tn[q]){ /* em cima do túnel: o chão de verdade, nunca mais baixo que o teto */ const l = -(x - X[q]) * Math.sin(this.hd[q]) + (y - Y[q]) * Math.cos(this.hd[q]) > 0 ? 1 : -1; H[k] = D[k] < lv[q] + 8 + this.varanda(q, l) ? Math.max(alvo, z + tn[q].t.alt + 2) : alvo; continue; } const w = suave((D[k] - lv[q] - 6) / 15); H[k] = z * (1 - w) + alvo * w; } return; }
     const rua = P.tipo === 'street' || P.kart ? .25 : 1;
     if(!(P.oval)) for(let b = 0; b < A; b++) for(let a = 0; a < W; a++){ const k = b * W + a, f = suave((D[k] - 60) / 700); if(f > 0) H[k] += (Math.abs(ond(x0 + a * c, y0 + b * c)) * .9 + .15) * morro * f * f * rua + ond(x0 * 3 + a * c * 4, b * c * 4) * 1.4 * Math.min(1, f * 5); }
   }

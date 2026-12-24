@@ -1,6 +1,6 @@
 /* Corrida 2D: o dano por peça e os destroços.
-   Cada carro tem as peças do tipo dele: o fórmula tem asa dianteira (ou o bico, nos antigos),
-   asa traseira, a carenagem e as quatro rodas com a suspensão; o carro fechado tem para-choque
+   Cada carro tem as peças do tipo dele: o fórmula tem asa dianteira, bico, asa traseira, a carenagem
+   do motor, as duas laterais (nos que têm) e as quatro rodas com a suspensão; o carro fechado tem para-choque
    dianteiro (com o splitter), traseiro (com o difusor), as laterais, a asa (quando tem) e as
    rodas; o kart tem a carenagem do bico, o para-choque de trás e as rodas.
    A batida acerta as peças do canto que bateu, com força pela velocidade do impacto e pela
@@ -40,7 +40,7 @@
     let base = null;
     if(E && E.f === 'formula') base = Object.assign({}, FORM && FORM[E.base] || {}, E.over || {});
     else if(!E && FORM && FORM[est]) base = FORM[est];
-    if(base) return { fam: 'aberto', asaD: !!base.asaD, asaT: !!base.asaT };
+    if(base) return { fam: 'aberto', asaD: !!base.asaD, asaT: !!base.asaT, lat: !!base.pods && !base.semPods };
     if(E && E.f === 'frente') return { fam: 'aberto', asaD: false, asaT: false };
     if(E && E.f === 'sprint') return { fam: 'aberto', asaD: !!E.p.asa, asaT: !!E.p.asa };
     const p = E && E.p || {};
@@ -60,7 +60,7 @@
     /* as peças do carro (no Carro.criar) */
     preparar(c){
       const t = tipoDe(c.sp.estilo);
-      const lista = t.fam === 'aberto' ? [t.asaD ? 'asaD' : 'bico', 'carenagem'].concat(t.asaT ? ['asaT'] : [])
+      const lista = t.fam === 'aberto' ? (t.asaD ? ['asaD', 'bico'] : ['bico']).concat(['carenagem'], t.lat ? ['latE', 'latD'] : [], t.asaT ? ['asaT'] : [])
         : t.fam === 'kart' ? ['bico', 'paraT'] : ['paraF', 'paraT', 'latE', 'latD'].concat(t.asaT ? ['asaT'] : []);
       c.partes = {}; lista.concat(RODAS).forEach(k => c.partes[k] = nova());
       c.fam = t.fam; c.impactos = []; c.marcasDano = []; c.mascara = ''; c.furo = null; c.destruido = false;
@@ -93,7 +93,9 @@
       const zF = suave(.3, .9, u), zT = suave(.3, .9, -u);
       /* carro fechado: rodas por dentro da carroceria, para-choque feito para encostar */
       const fech = c.fam === 'fechado', kart = c.fam === 'kart';
-      const mult = (c.danoMult || 1);
+      /* com "danos reduzidos" as rodas e a suspensão ficam bem protegidas; a carroceria quebra um pouco menos
+         (a peça que sai, sai), e a falta dela pesa menos no carro (recalcular) */
+      const mult = (c.danoMult || 1), multC = Math.sqrt(mult);
       const rnd = C2D.rng(C2D.semente('dano:' + c.id + ':' + Math.round(S.t * 120) + ':' + Math.round(imp * 10)));
       let total = 0, ultimo = null;
       for(const k in P){
@@ -109,16 +111,17 @@
         else if(d.lado) peso = (Math.sign(w) === d.lado ? suave(.4, .95, Math.abs(w)) : 0) * (1 - Math.max(zF, zT) * .6) * (.4 + .6 * fy);
         else peso = (1 - Math.max(zF, zT)) * .6 * (.3 + .7 * fy);
         if(peso <= .02) continue;
-        const lim = d.lim + (fech ? (d.roda ? 3 : 1.6) : 0) + (kart ? 1.5 : 0);
+        /* no fórmula com asa, ela absorve a pancada antes do bico; a lateral de carbono racha, a de lata amassa */
+        const lim = d.lim + (fech ? (d.roda ? 3 : 1.6) : 0) + (kart ? 1.5 : 0) + (k === 'bico' && P.asaD ? 4.5 : 0), carbono = d.lado && !d.roda && !fech;
         if(imp <= lim) continue;
-        const dn = peso * d.k * Math.pow(imp - lim, 1.3) * mult;
+        const dn = peso * d.k * (carbono ? 1.4 : 1) * Math.pow(imp - lim, 1.3) * (d.roda ? mult : multC);
         if(dn < .004) continue;
         pe.h = Math.max(0, pe.h - dn); total += dn; ultimo = k;
         /* pancada na roda pode furar o pneu */
         if(d.roda && dn > .25 && !c.furo && rnd() < .2){ c.furo = k; C2D.Dano.avisar(S, c, 'furo', k); }
         /* chapa de carroceria (e a carenagem) amassa: só arranca numa pancada forte */
         const chapa = (fech && !d.roda && k !== 'asaT') || k === 'carenagem';
-        if(pe.h <= 0 && chapa && imp < 11) pe.h = .04;
+        if(pe.h <= 0 && (chapa && imp < 11 || carbono && imp < 8)) pe.h = .04;
         else if(pe.h <= 0) C2D.Dano.soltar(S, c, k, lx, ly, nlx, nly, imp, rnd);
       }
       if(total > 0){
@@ -137,6 +140,18 @@
     soltar(S, c, k, lx, ly, nlx, nly, imp, rnd){
       const pe = c.partes[k]; if(!pe || pe.solta) return;
       pe.solta = true; pe.h = 0;
+      const d = PECA[k], pc = C2D.Dano.destroco(c, k, lx, ly, nlx, nly, imp, rnd);
+      C2D.Dano.novoDetrito(S, pc);
+      /* o bico leva junto a asa que está presa nele */
+      if(k === 'bico' && c.partes.asaD && !c.partes.asaD.solta){ c.partes.asaD.solta = true; c.partes.asaD.h = 0; pc.leva = 'asaD'; }
+      else if(k === 'bico' && !c.partes.asaD) pc.leva = 'asaD'; /* nos anos 70 bico e asa são uma peça só */
+      c.mascara = Object.keys(c.partes).filter(q => c.partes[q].solta).sort().join(',');
+      if(d.roda){ c.destruido = true; C2D.Dano.avisar(S, c, 'roda', k); }
+      else C2D.Dano.avisar(S, c, 'solta', k);
+      S.eventos.push({ t: S.t, tipo: 'peca', a: c.id, parte: k });
+    },
+    /* a peça k do carro c como destroço: de onde ela sai, com a velocidade do carro mais o empurrão da batida */
+    destroco(c, k, lx, ly, nlx, nly, imp, rnd){
       const sp = c.sp, d = PECA[k];
       /* onde a peça fica no carro */
       let px = lx, py = ly, L = .5, W = .3, tipo = 'painel';
@@ -155,7 +170,7 @@
       const fxw = nlx * cs - nly * sn, fyw = nlx * sn + nly * cs;
       const kick = 1.5 + imp * (.25 + rnd() * .3);
       const fr = tipo === 'roda' ? .9 : .55 + rnd() * .3;
-      const pc = {
+      return {
         x: c.x + px * cs - py * sn, y: c.y + px * sn + py * cs,
         vx: vxw * fr + fxw * kick + (rnd() - .5) * 3, vy: vyw * fr + fyw * kick + (rnd() - .5) * 3,
         a: c.psi + (rnd() - .5) * .4, w: (rnd() - .5) * (tipo === 'roda' ? 14 : 18),
@@ -164,11 +179,15 @@
         /* a asa e o para-choque ficam atravessados (a envergadura no lado do carro) */
         ao: k === 'asaD' || k === 'asaT' || k === 'paraF' || k === 'paraT' ? 'y' : 'x'
       };
-      C2D.Dano.novoDetrito(S, pc);
-      c.mascara = Object.keys(c.partes).filter(q => c.partes[q].solta).sort().join(',');
-      if(d.roda){ c.destruido = true; C2D.Dano.avisar(S, c, 'roda', k); }
-      else C2D.Dano.avisar(S, c, 'solta', k);
-      S.eventos.push({ t: S.t, tipo: 'peca', a: c.id, parte: k });
+    },
+    /* no multiplayer a rede só conta que a peça do carro de outra pessoa saiu: ela voa aqui também, só para se ver
+       (ninguém bate nela: a batida de verdade é a do servidor) */
+    voar(S, c, k, novas){
+      if(!PECA[k] || !c.sp || k === 'asaD' && novas.indexOf('bico') >= 0) return;
+      const d = PECA[k], lado = d.lado || 0, rnd = C2D.rng(C2D.semente('voa:' + c.id + ':' + k));
+      const pc = C2D.Dano.destroco(c, k, 0, lado * c.sp.larg / 2, d.zona === 'F' ? -1 : d.zona === 'T' ? .4 : 0, -lado, 8, rnd);
+      if(k === 'bico' && (novas.indexOf('asaD') >= 0 || !c.partes.asaD)) pc.leva = 'asaD';
+      pc.vista = true; C2D.Dano.novoDetrito(S, pc);
     },
 
     lascar(S, c, lx, ly, nlx, nly, imp, rnd){
@@ -242,7 +261,7 @@
         if(c.fantasma || c.v < 3) continue;
         const cs = Math.cos(c.psi), sn = Math.sin(c.psi), hl = c.sp.comp / 2, hw = c.sp.larg / 2;
         for(const p of l){
-          if(p.z > .45) continue;
+          if(p.z > .45 || p.vista) continue;
           const dx = p.x - c.x, dy = p.y - c.y;
           if(dx * dx + dy * dy > (hl + 1.2) * (hl + 1.2)) continue;
           const lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs, r = Math.max(p.L, p.W) / 2;
@@ -291,6 +310,7 @@
       if(P.paraT) aR *= solta('paraT') ? .82 : .88 + .12 * h('paraT');
       for(const k of ['latE', 'latD', 'paraF', 'paraT', 'carenagem', 'bico']) if(P[k]) drag *= 1 + .05 * (1 - h(k));
       if(P.carenagem) pot *= solta('carenagem') ? .82 : .85 + .15 * h('carenagem');
+      if((c.danoMult || 1) < 1){ const m = q => 1 - (1 - q) * .5; aF = m(aF); aR = m(aR); drag = m(drag); pot = m(pot); }
       /* rodas e suspensão: aderência do eixo, freio, puxada para um lado */
       const eixo = (a, b) => {
         let f = 1 - .32 * (2 - h(a) - h(b)) / 2;
@@ -328,6 +348,9 @@
     },
     reparar(c, tudo){
       const P = c.partes; if(!P){ if(c.dano > .2) c.dano = Math.min(c.dano, .1); return; }
+      /* peça nova vem sem amassado: sai a marca de quem estava na parte trocada */
+      const troca = k => P[k] && (P[k].solta || P[k].h < .7), hl = c.sp.comp / 2, F = troca('asaD') || troca('bico') || troca('paraF'), T = troca('asaT') || troca('paraT');
+      if(c.marcasDano) c.marcasDano = c.marcasDano.filter(m => !(m.lx > hl * .3 ? F : m.lx < -hl * .3 ? T : troca(m.ly > 0 ? 'latE' : 'latD')));
       for(const k in P){
         if(PECA[k].roda){ if(tudo){ P[k] = nova(); } continue; }
         if(P[k].solta || P[k].h < .7 || tudo) P[k] = nova();

@@ -4,6 +4,10 @@
    (para o antisserrilhado temporal e o borrão de movimento). */
 import * as THREE from 'three';
 
+/* o que tapa o céu: túneis e passagens cobertas. Um desenho visto de cima (vermelho: quanto do céu está tapado; verde: a
+   altura do teto; azul: a luz das lâmpadas), feito em cenario/tuneis.js; sem nada coberto é um ponto só */
+const semTeto = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); semTeto.needsUpdate = true;
+export function cobrir(t, cx, y0, amp){ G.tCob.value = t || semTeto; if(t) G.uCob.value.set(cx[0], cx[1], 1 / (cx[2] - cx[0]), 1 / (cx[3] - cx[1])); else G.uCob.value.set(0, 0, 0, 0); G.uCobY.value.set(y0 || 0, amp || 1); }
 export const G = {
   uSolDir: { value: new THREE.Vector3(.4, .7, .3).normalize() },
   uSolCor: { value: new THREE.Color(12, 11, 9.5) },
@@ -19,7 +23,9 @@ export const G = {
   uQuadro: { value: 0 }, uTempo: { value: 0 },
   uMolhado: { value: 0 }, uChuva: { value: 0 }, uNoite: { value: 0 },
   uLamp: { value: Array.from({ length: 10 }, () => new THREE.Vector4()) }, uLampN: { value: 0 }, uLampCor: { value: new THREE.Color(1, .96, .88) }, uTela: { value: 0 },
-  uVento: { value: new THREE.Vector3(1, 0, .3) }
+  uVento: { value: new THREE.Vector3(1, 0, .3) },
+  tCob: { value: semTeto }, uCob: { value: new THREE.Vector4(0, 0, 0, 0) }, uCobY: { value: new THREE.Vector2(0, 1) }, uLuzT: { value: new THREE.Color(1.55, 1.42, 1.2) },
+  /* uma fonte de luz enorme (a Esfera): centro, raio e cor */ uFonte: { value: new THREE.Vector4(0, 0, 0, 0) }, uFonteCor: { value: new THREE.Color(0, 0, 0) }
 };
 /* o movimento de cada peça entre dois quadros, já em relação à câmera e em precisão dupla: a quilômetros da
    origem do mapa, o número de 32 bits da placa treme meio ponto e borraria o volante e o painel */
@@ -37,7 +43,9 @@ export const COMUM = /* glsl */`
 uniform vec3 uSolDir, uSolCor, uSH[9], uCam, uNevoaSol, uLampCor, uVento;
 uniform samplerCube uAmb; uniform float uAmbLod, uQuadro, uTempo, uMolhado, uChuva, uNoite, uTela;
 uniform mat4 uCasM[4]; uniform vec4 uCasE[4]; uniform highp sampler2DShadow uCasT;
-uniform vec4 uNevoa; uniform vec4 uLamp[10]; uniform int uLampN;
+uniform vec4 uNevoa; uniform vec4 uLamp[10]; uniform int uLampN; uniform sampler2D tCob; uniform vec4 uCob; uniform vec2 uCobY; uniform vec3 uLuzT, uFonteCor; uniform vec4 uFonte;
+/* x: quanto do céu está tapado neste ponto; y: a luz das lâmpadas do túnel */
+vec2 cobre(vec3 p){ if(uCob.z <= 0.) return vec2(0.); vec2 u = (p.xz - uCob.xy) * uCob.zw; if(u.x < 0. || u.y < 0. || u.x > 1. || u.y > 1.) return vec2(0.); vec4 c = textureLod(tCob, u, 0.); return c.rb * (1. - smoothstep(-.3, 0., p.y - uCobY.x - c.g * uCobY.y)); }
 float hash12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 hash22(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
 float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash12(i), hash12(i + vec2(1, 0)), f.x), mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), f.x), f.y); }
@@ -80,7 +88,7 @@ float fatorNevoa(vec3 p){
   float h = uNevoa.x * exp(-(uCam.y - uNevoa.z) * uNevoa.y) * d * (abs(y) < 1e-3 ? 1. : (1. - exp(-y)) / y);
   return (1. - exp(-h)) * uNevoa.w;
 }
-vec3 porNevoa(vec3 cor, vec3 p){ float f = fatorNevoa(p); return f < .002 ? cor : mix(cor, corNevoa(normalize(p - uCam)), f); }
+vec3 porNevoa(vec3 cor, vec3 p){ float f = fatorNevoa(p); if(f < .002) return cor; f *= 1. - .92 * cobre(p).x; return mix(cor, corNevoa(normalize(p - uCam)), f); }
 `;
 
 const V_PARS = `
@@ -113,18 +121,20 @@ uniform samplerCube uCubo; uniform float uCuboLod;
 uniform float uAoCarro;
 vec2 velocidade(){ return (vCA.xy / vCA.w - vCB.xy / vCB.w) * .5; }
 ` + COMUM + `
+float satRefl = 1.; /* peças pretas refletem o céu e a grama quase sem cor, como nas fotos; as pintadas, com a cor inteira */
+vec3 semCor(vec3 c, float s){ return mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, s); }
 vec3 refletido(vec3 r, float rug){
 #ifdef CUBO_VIVO
-  return textureLod(uCubo, r, uCuboLod * clamp(rug * (1.9 - .9 * rug), 0., 1.)).rgb;
+  return semCor(textureLod(uCubo, r, uCuboLod * clamp(rug * (1.9 - .9 * rug), 0., 1.)).rgb, satRefl);
 #else
-  return ambEsp(r, rug);
+  vec2 cb = cobre(vMundo); return semCor(cb.x > 0. ? ambEsp(r, rug) * (1. - cb.x) + uLuzT * (cb.y * (.10 + .16 * max(0., r.y))) : ambEsp(r, rug), satRefl);
 #endif
 }
 `;
 const F_LUZ = `
 {
   vec3 nM = inverseTransformDirection(geometryNormal, viewMatrix), nG = inverseTransformDirection(nonPerturbedNormal, viewMatrix);
-  float so = sombraSol(vMundo, nG, 1.) * SOMBRA_EXTRA;
+  vec2 cb = cobre(vMundo + nG * .12); float so = cb.x > .97 ? 0. : sombraSol(vMundo, nG, 1.) * SOMBRA_EXTRA; if(cb.x < .5) so += (1. - so) * uNoite * .45; /* à noite são muitos refletores: a sombra não fica preta */
   IncidentLight sol; sol.direction = normalize((viewMatrix * vec4(uSolDir, 0.)).xyz); sol.color = uSolCor * so; sol.visible = true;
   RE_Direct(sol, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
   for(int i = 0; i < uLampN; i++){
@@ -134,10 +144,15 @@ const F_LUZ = `
     RE_Direct(la, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
   }
   float oc = AO_EXTRA;
-  irradiance += irrSH(nM) * oc;
+  irradiance += semCor(irrSH(nM), .45 + .55 * satRefl) * oc * (1. - cb.x) + uLuzT * (cb.y * oc * (.66 + .34 * nM.y));
   vec3 rr = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
   float oe = clamp(oc * oc + oc * .35, 0., 1.);
   radiance += refletido(rr, material.roughness) * oe;
+  if(uFonte.w > 0.){ vec3 fl = uFonte.xyz - vMundo; float fd = length(fl), fs = min(.98, uFonte.w * uFonte.w / (fd * fd)), fc = sqrt(1. - fs); fl /= fd; irradiance += uFonteCor * (3.14159 * fs * clamp(dot(nM, fl) * .7 + .3, 0., 1.) * oc * (1. - cb.x)); float ru = .03 + material.roughness * .7; radiance += uFonteCor * (smoothstep(fc - ru, min(1., fc + ru), dot(rr, fl)) * (1. - .75 * material.roughness) * oe);
+  #ifdef USE_CLEARCOAT
+  vec3 rf = inverseTransformDirection(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix); clearcoatRadiance += uFonteCor * (smoothstep(fc - .04, min(1., fc + .02), dot(rf, fl)) * oe);
+  #endif
+  }
   #ifdef USE_CLEARCOAT
   vec3 rc = inverseTransformDirection(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix);
   float raso = 1. - clamp(dot(geometryClearcoatNormal, geometryViewDir), 0., 1.);

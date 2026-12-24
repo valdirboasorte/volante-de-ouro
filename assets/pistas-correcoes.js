@@ -36,6 +36,12 @@
    mais do que um carro consegue, a quina vira um arco. O resto do desenho não muda.
 
    O tipo de dois circuitos (2026-12-23): Sakhir externo e Lausitz não são ovais.
+
+   A chegada de Mônaco (2026-12-24), na tabela CHEGADAS: os traçados que vêm do f1-circuits começam no primeiro ponto do
+   desenho, que ali é a praça do Cassino.
+
+   O sentido e a largada (2026-12-24): seis circuitos de rua da F1 rodavam ao contrário (ANTI) e trinta e tantos largavam na reta errada
+   ou com os boxes do outro lado (LARGADAS e LARGADAS_MAPA). O desenho e o comprimento não mudam.
    ═════════════════════════════════════════════════════════════════ */
 const PistasCorrecoes = (function(){
   function pontos(reg){
@@ -273,9 +279,63 @@ const PistasCorrecoes = (function(){
     });
   }
 
+  /* a chegada dos traçados de F1 em que o desenho original começa noutro ponto da volta (metros, no referencial do registro).
+     Mônaco começava no alto da subida, na praça do Cassino: agora é no Boulevard Albert 1er, uns 190 m antes da Sainte-Dévote */
+  const CHEGADAS = { 'mc-1929': [-331, -209] };
+  /* Silverstone larga na reta Hamilton, diante do prédio novo dos boxes, desde 2011; antes era entre Woodcote e Copse */
+  const CHEGADAS_ANO = { 'gb-1948': [2011, [-400.5, -282.5]] };
+  /* o lado dos boxes que não é o de dentro da volta, conferido no mapa: Montreal fica entre a reta e a raia de remo;
+     Yas Marina, Miami e Imola têm o paddock por fora */
+  const BOXES = { 'fr-1960': 'esq', 'ca-1978': 'esq', 'ae-2009': 'dir', 'us-2022': 'dir', 'it-1953': 'dir' };
+  /* circuitos de rua que rodavam ao contrário: o jogo supõe o sentido horário quando o mapa não diz a mão. Conferidos no mapa de cada um
+     (a seta e a numeração das curvas) e na lista de circuitos da F1 */
+  const ANTI = ['kr', 'us_phx', 'us_lv', 'pt_por', 'us_dal', 'es_mon'];
+  /* o comprimento oficial da época: a Boavista de 1958 e 1960 tinha 7.406 m (os 4.800 m são os da volta curta de 2005 a 2013) */
+  const COMPRIMENTO = { pt_por: 7406 };
+  const HORARIOS = ['fr_rei', 'es_val', 'es_ped', 'ma', 'fr_cle', 'pt_lis', 'ch', 'fr_rou', 'gb_ain', 'at', 'be_niv', 'us_riv', 'au_ade'];
+  /* a largada e os boxes. O jogo larga na reta mais longa, que muitas vezes é a de trás (em Zolder, em Jerez, em Brands Hatch, em Sebring,
+     na Índia...), e põe os boxes por dentro. id: [x, y, lado], em metros no referencial do registro; lado 1 = à esquerda de quem anda, -1 = à
+     direita. Medidos na pista dos boxes que está no OpenStreetMap (ferramentas/corrida3d/lugares/largadas.mjs) */
+  const LARGADAS = {
+    gb_sne: [-77, -164, -1], br_goi: [117, -374, -1], gb_bra: [-158, 287, -1], gb_don: [-305, -52, 1], be_zol: [-207, -240, -1],
+    fr_alb: [285, 269, -1], de: [-918, -2839, -1], se: [-269, -342, 1], es_jer: [46, 77, 1], us_seb: [-100, -294, -1], ca_mos: [55, 580, -1],
+    ca_mtt: [-50, 430, 1], us_son: [435, -263, 1], au_san: [-275, -9, -1], br_lon: [-234, -40, -1], dt_osc: [303, -159, 1],
+    it_val: [-68, -270, -1], it_cre: [213, 103, -1], it_fra: [64, 113, 1], gb_oul: [244, 318, -1], gb_cro: [82, -3, 1], gb_thr: [-603, -249, -1],
+    gb_kno: [-137, 188, 1], es_ara: [651, -131, 1], fr_nog: [-76, 140, 1], us_mdo: [-20, -47, 1], us_bar: [-72, -28, 1], us_atl: [235, 645, -1],
+    in: [57, 402, -1], es_mon: [-40, -275, -1]
+  };
+  /* os circuitos antigos copiados do mapa: a fração da caixa do traçado (x para leste, y para o norte) onde o mapa mostra a bandeira */
+  const LARGADAS_MAPA = {
+    ch: [.74, .01, -1], es_val: [.42, .38, -1], kr: [.67, .13, -1], pt_por: [.954, .349, -1], us_lv: [.1, .53, -1], us_riv: [.163, .264, -1],
+    gb_ain: [.692, .007, -1], us_dal: [.77, .573, 1], us_phx: [.0973, .494, 1]
+  };
+  /* o mapa copiado tem um ponto por esquina, e a curva suave que passa por eles entorta a reta entre duas esquinas (a Jefferson Street, em
+     Phoenix, saía 30 m do lugar). Um ponto a mais na reta, perto de cada esquina, segura a curva na esquina */
+  function esquinas(reg){
+    const P = pontos(reg), n = P.length; if(n < 8 || n > 260) return reg; const o = [], gira = i => { const a = P[(i - 1 + n) % n], b = P[i], c = P[(i + 1) % n]; return Math.abs(angDif(Math.atan2(c[1] - b[1], c[0] - b[0]), Math.atan2(b[1] - a[1], b[0] - a[0]))); };
+    for(let i = 0; i < n; i++){ const a = P[i], b = P[(i + 1) % n], c = Math.hypot(b[0] - a[0], b[1] - a[1]), r = Math.min(26, c * .34), em = t => [a[0] + (b[0] - a[0]) * t / c, a[1] + (b[1] - a[1]) * t / c]; o.push(a); if(c < 34) continue; if(gira(i) > .6) o.push(em(r)); if(gira((i + 1) % n) > .6) o.push(em(c - r)); }
+    let x = 0, y = 0; const v = []; for(const q of o){ const X = Math.round(q[0] * 10), Y = Math.round(q[1] * 10); v.push(X - x, Y - y); x = X; y = Y; } return Object.assign({}, reg, { pts: v.join(',') });
+  }
+  function corrigido(id, reg){
+    const a = ANTI.includes(id), l = LARGADAS[id], m = LARGADAS_MAPA[id]; if(!reg || !(a || l || m || HORARIOS.includes(id))) return reg;
+    const r = Object.assign({}, reg); if(COMPRIMENTO[id]) r.comp = COMPRIMENTO[id]; if(a) r.sentido = 'anti'; if(a || HORARIOS.includes(id)) r.sentidoConferido = 1;
+    if(l || m){ delete r.chegada; delete r.chegadaFrac; r[l ? 'chegada' : 'chegadaFrac'] = (l || m).slice(0, 2); r.pit = (l || m)[2] > 0 ? 'esq' : 'dir'; }
+    return r;
+  }
+  /* escapes de asfalto que mudam a corrida naquele lugar: [de, até, lado (1 esquerda), do ano, ao ano]. A brita voltou ao Raidillon em 2022 */
+  const LISAS = { be: [[935, 1300, 1, 2007, 2021], [935, 1300, -1, 2007, 2021], [2270, 2440, 1, 2007, 2100], [2360, 2470, -1, 2007, 2100]] };
   function instalar(){
     if(typeof Pista === 'undefined' || Pista.__chegadaReal) return;
     Pista.__chegadaReal = true;
+    if(typeof PISTAS_REAIS !== 'undefined'){
+      for(const k in CHEGADAS) if(PISTAS_REAIS['#' + k]) PISTAS_REAIS['#' + k].chegada = CHEGADAS[k];
+      for(const k in BOXES) if(PISTAS_REAIS['#' + k]) PISTAS_REAIS['#' + k].pit = BOXES[k];
+      const de = Pista.de;
+      if(typeof de === 'function') Pista.de = function(trkId, ano){
+        for(const k in CHEGADAS_ANO){ const r = PISTAS_REAIS['#' + k], [a, p] = CHEGADAS_ANO[k]; if(!r) continue; if(ano >= a) r.chegada = p; else delete r.chegada; }
+        return de.apply(this, arguments);
+      };
+    }
     /* o genérico novo; se ele não achar forma, fica o antigo */
     if(typeof Pista.esquema === 'function' && typeof rngDe === 'function' && typeof seedOf === 'function'){
       const antigo = Pista.esquema;
@@ -283,7 +343,12 @@ const PistasCorrecoes = (function(){
     }
     for(const k of ['real', 'osm', 'mapa', 'aproximado']){
       const orig = Pista[k]; if(typeof orig !== 'function') continue;
-      Pista[k] = function(trk, reg){ return aChegada(semQuina(orig.apply(this, arguments), /^(kr_|kt_|kb_)/.test((trk && trk.id) || '')), reg); };
+      Pista[k] = function(trk, reg, ano){
+        const id = (trk && trk.id) || '', c = k === 'real' ? reg : corrigido(id, reg), r = k === 'mapa' ? esquinas(c) : c, g = aChegada(semQuina(orig.call(this, trk, r, ano), /^(kr_|kt_|kb_)/.test(id)), r);
+        if(g && r && r.pit) g.ladoBox = r.pit === 'esq' ? 1 : -1;
+        if(g && LISAS[id]) g.lisas = LISAS[id];
+        return g;
+      };
     }
     /* dois circuitos mistos que estavam na lista como ovais: o traçado externo de Sakhir (2020) e Lausitz, onde a
        DTM corre no miolo. Como oval, ganhavam muro colado por fora, curva inclinada e os números de oval na simulação */

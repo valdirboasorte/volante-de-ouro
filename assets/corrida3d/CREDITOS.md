@@ -53,6 +53,48 @@ Cada modelo foi fotografado no Blender de oito lados e três alturas (`midia/arv
 CC0 é domínio público ([texto da licença](https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br)):
 não pede crédito, mas o crédito fica aqui.
 
+## Mãos do piloto
+
+| Arquivo em `mao/` | Origem |
+|---|---|
+| `f1`, `aro`, `couro` | luvas esculpidas para o jogo (`midia/mao/luva.py`) sobre a malha `generic-hand` do pacote [@webxr-input-profiles/assets](https://github.com/immersive-web/webxr-input-profiles), licença MIT, Copyright (c) 2019 Amazon |
+| `manga` | feita pelo jogo (`midia/mao/manga.py`) |
+
+O texto da licença MIT é o mesmo que está abaixo, em Programa, com o aviso acima.
+
+## O lugar de cada circuito
+
+Prédios, ruas, água, matas, píeres e pontes em volta das pistas (`lugares/`) foram feitos pelo jogo
+(`ferramentas/corrida3d/lugares/`) com dados do [OpenStreetMap](https://www.openstreetmap.org/copyright),
+© colaboradores do OpenStreetMap, sob a [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+Os arquivos de `lugares/` são um banco de dados derivado e ficam sob a mesma licença. O relevo veio de:
+
+<!-- lugares -->
+| Relevo | Arquivos em `lugares/` |
+|---|---|
+| [IGN France](https://geoservices.ign.fr), RGE ALTI e LiDAR HD, Licence Ouverte Etalab 2.0 | `fr_bug`, `fr_cle`, `fr_dij`, `fr_lem`, `fr_mag`, `fr_rei`, `fr_ric`, `fr_rou`, `mc` |
+| U.S. Geological Survey, [3D Elevation Program](https://www.usgs.gov/3d-elevation-program), domínio público | `us_cot`, `us_dal`, `us_det`, `us_ind`, `us_lag`, `us_lbh`, `us_lv`, `us_lvs`, `us_mia`, `us_phx`, `us_riv`, `us_seb`, `us_wat` |
+| [AHN](https://www.ahn.nl), Rijkswaterstaat, CC0 1.0 | `nl` |
+| Obra derivada de MDT05, CC-BY 4.0 [scne.es](https://www.scne.es) (IGN/CNIG, Espanha) | `es_cat`, `es_jar`, `es_jer`, `es_mad`, `es_mon`, `es_ped`, `es_val` |
+| Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV). https://doi.org/10.13127/tinitaly/1.1 (CC BY 4.0) | `it`, `it_imo`, `it_mug` |
+| Service public de Wallonie (SPW), [Relief de la Wallonie, MNT 2021-2022](https://geoportail.wallonie.be/catalogue/a004e570-99d6-4fe5-b83d-49b774409278.html), CC BY 4.0, modificado | `be` |
+| [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) (Mapzen), com os avisos logo abaixo | `ae`, `ar`, `at`, `at_ost`, `au_ade`, `au_mel`, `az`, `be`, `be_niv`, `be_zol`, `bh`, `bh_out`, `br_int`, `br_jac`, `ca_mos`, `ca_mtt`, `ca_ste`, `ch`, `cn`, `de`, `de_avu`, `de_hoc`, `de_nur`, `gb`, `gb_ain`, `gb_bra`, `gb_don`, `hu`, `in`, `indy`, `jp`, `jp_aid`, `jp_suz`, `kr`, `ma`, `mx`, `my`, `pt_alg`, `pt_est`, `pt_lis`, `pt_por`, `qa`, `ru`, `sa`, `se`, `sg`, `tr`, `za`, `za_eas` |
+<!-- /lugares -->
+
+Avisos das Terrain Tiles:
+
+- Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017
+- Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich
+- Canada terrain data contains information licensed under the Open Government Licence – Canada
+- Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers
+- Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration
+- Mexico terrain data source: INEGI, Continental relief, 2016
+- United Kingdom terrain data © Environment Agency copyright and/or database right 2015. All rights reserved
+- United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey
+
+Os marcos de cada pista (`marcos3d.js`: o túnel de Mônaco, a esfera de Las Vegas, a roda-gigante de Singapura e os
+outros) foram modelados para o jogo, em `ferramentas/corrida3d/src/marcos/`, sem modelo de terceiros.
+
 ## Programa
 
 O motor usa a biblioteca [three.js](https://threejs.org), licença MIT:

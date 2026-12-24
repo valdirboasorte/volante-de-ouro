@@ -108,6 +108,8 @@
         const lim = Math.max(.8, R * .85 - meia);
         if(k[i] > 0) escE[i] = Math.min(escE[i], lim); else escD[i] = Math.min(escD[i], lim);
       }
+      /* trechos em que a escape é de asfalto, e não de grama ou brita (o Raidillon de 2007 a 2021): [de, até, lado, do ano, ao ano], em metros */
+      for(const [a, b, l, a0, a1] of g.lisas || []) if((ano || 2024) >= a0 && (ano || 2024) <= a1) for(let i = Math.floor(a / ds); i <= b / ds; i++) (l > 0 ? pisoE : pisoD)[((i % n) + n) % n] = PISO.ESC;
       /* dois trechos da pista que passam perto: o muro fica no meio deles */
       const CEL = 25, grade = new Map(), cel = (a, b) => (Math.floor(a / CEL) * 73856093) ^ (Math.floor(b / CEL) * 19349663);
       for(let i = 0; i < n; i++){ const c = cel(x[i], y[i]); let l = grade.get(c); if(!l) grade.set(c, l = []); l.push(i); }

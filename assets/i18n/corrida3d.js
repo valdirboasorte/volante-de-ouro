@@ -60,6 +60,7 @@
     ['Alinhando os carros', 'Lining up the cars', 'Alineando los coches', '車をグリッドに整列中'],
     ['Tudo pronto', 'All set', 'Todo listo', '準備完了'],
     ['A primeira vez demora um pouco mais: o jogo baixa a pista e monta os carros.', 'The first time takes a little longer: the game downloads the track and builds the cars.', 'La primera vez tarda un poco más: el juego descarga la pista y monta los coches.', '初回は少し時間がかかる。コースを読み込み、車を組み立てるため。'],
+    ['Mapa do lugar: © colaboradores do OpenStreetMap', 'Map of the area: © OpenStreetMap contributors', 'Mapa del lugar: © colaboradores de OpenStreetMap', '周辺の地図：© OpenStreetMap contributors'],
     /* avisos */
     ['A placa de vídeo parou de desenhar o 3D: a corrida continua em 2D.', 'The graphics card stopped drawing the 3D: the race goes on in 2D.', 'La tarjeta gráfica dejó de dibujar el 3D: la carrera sigue en 2D.', 'グラフィックカードが3Dの描画を停止した。レースは2Dで続く。'],
     ['Este aparelho não abre o 3D: a corrida segue em 2D.', 'This device cannot open the 3D: the race goes on in 2D.', 'Este dispositivo no abre el 3D: la carrera sigue en 2D.', 'この端末では3Dを開けない。レースは2Dで続く。'],

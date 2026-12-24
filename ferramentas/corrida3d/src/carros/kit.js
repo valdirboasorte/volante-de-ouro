@@ -2,7 +2,7 @@
    (x para a frente, y para a esquerda, z para cima, em metros) e só no fim vira malha, com as
    normais suavizadas por ângulo e o mapa da pintura montado sozinho. */
 
-export const M = { PINT: 0, CARB: 1, PRETO: 2, ALU: 3, ACO: 4, BORR: 5, DISCO: 6, ESP: 7, LUZR: 8, FAROL: 9, C1: 10, C2: 11, C3: 12, CAP: 13, VIS: 14, MAC: 15, LUVA: 16, ESPUMA: 17, CROMO: 18, COURO: 19, MADEIRA: 20, TELA: 21, RAD: 22, ESCAPE: 23, TCAM: 24, VIDROE: 25, ARO: 26, LAT: 27, BANDA: 28, LED: 29, CAP2: 30, BRANCO: 31, ARO2: 32, RAIO: 33, BORRAO: 34, OURO: 35, PELE: 36, LUZB: 37, GRELHA: 38, LONA: 39, GIRO: 41 };
+export const M = { PINT: 0, CARB: 1, PRETO: 2, ALU: 3, ACO: 4, BORR: 5, DISCO: 6, ESP: 7, LUZR: 8, FAROL: 9, C1: 10, C2: 11, C3: 12, CAP: 13, VIS: 14, MAC: 15, LUVA: 16, ESPUMA: 17, CROMO: 18, COURO: 19, MADEIRA: 20, TELA: 21, RAD: 22, ESCAPE: 23, TCAM: 24, VIDROE: 25, ARO: 26, LAT: 27, BANDA: 28, LED: 29, CAP2: 30, BRANCO: 31, ARO2: 32, RAIO: 33, BORRAO: 34, OURO: 35, PELE: 36, LUZB: 37, GRELHA: 38, LONA: 39, GIRO: 41, PISO: 42, MAGN: 43, MOSTR: 44, CAMUR: 45, COUROP: 46, FIO: 47, CA1: 48, CA2: 49, CA3: 50, CA4: 51, CA5: 52 };
 export const lim = (x, a, b) => Math.max(a, Math.min(b, x)), mist = (a, b, t) => a + (b - a) * t, suave = (a, b, x) => { x = lim((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, gauss = x => Math.exp(-x * x);
 const PI = Math.PI;
 
@@ -130,13 +130,29 @@ export function asa(E, q, op = {}){
   const s = grade(P, true, true); if(op.ponta !== false) tampa(s, P[P.length - 1], true); return op.so ? s : dois(s);
 }
 
+/* as peças que uma batida pode arrancar (o número vai em cada vértice; ver Carro.soltas) */
+export const PARTE = { corpo: 0, asaD: 1, bico: 2, carenagem: 3, asaT: 4, latE: 5, latD: 6, espE: 7, espD: 8, paraF: 9, paraT: 10, capo: 11, portaE: 12, portaD: 13, cabeca: 14, vidro: 15 };
+
 /* ── a obra: junta tudo, separa as normais por ângulo e monta o mapa da pintura ── */
 let conta = 1;
 export class Obra {
-  constructor(q = 1){ this.q = q; this.p = []; this.m = []; this.c = []; this.k = []; this.r = []; this.uv = []; this.dens = {}; }
-  /* op: liso (graus), reg (região da pintura), peca (mesma peça = suaviza junto), uv (6 por triângulo) */
-  add(s, mat, op = {}){ if(!s.length) return this; const pc = op.peca || ++conta, cs = Math.cos((op.liso != null ? op.liso : 38) * PI / 180), n = s.length / 9; for(let i = 0; i < s.length; i++) this.p.push(s[i]); for(let i = 0; i < n; i++){ this.m.push(mat); this.c.push(cs); this.k.push(pc); this.r.push(op.reg || null); } if(op.uv){ this.uv[this.m.length - n] = op.uv; } return this; }
+  constructor(q = 1){ this.q = q; this.p = []; this.m = []; this.c = []; this.k = []; this.r = []; this.pt = []; this.uv = []; this.dens = {}; this.parte = 0; this.regs = null; }
+  /* op: liso (graus), reg (região da pintura), peca (mesma peça = suaviza junto), uv (6 por triângulo),
+     mapa: (x, y, z, região) -> [a, b] em metros, quando a pintura acompanha a forma em vez de ser projetada (aí reg pode ser função da normal),
+     parte: número da peça que pode se soltar do carro (PARTE); [esquerda, direita] escolhe pelo lado de cada triângulo */
+  add(s, mat, op = {}){ if(!s.length) return this; const pc = op.peca || ++conta, cs = Math.cos((op.liso != null ? op.liso : 38) * PI / 180), n = s.length / 9, pt = op.parte != null ? op.parte : this.parte, r = op.mapa ? { reg: op.reg, mapa: op.mapa } : op.reg || null; for(let i = 0; i < s.length; i++) this.p.push(s[i]); for(let i = 0; i < n; i++){ this.m.push(mat); this.c.push(cs); this.k.push(pc); this.r.push(r); this.pt.push(typeof pt === 'number' ? pt : s[i * 9 + 1] + s[i * 9 + 4] + s[i * 9 + 7] > 0 ? pt[0] : pt[1]); } if(op.uv){ this.uv[this.m.length - n] = op.uv; } return this; }
   nova(){ return ++conta; }
+  /* corta a obra pronta: o que cai em f(x, y, z) < 0 vira a peça dada. Só mexe no que ainda é do corpo (parte 0), do
+     índice "de" em diante; "so" escolhe os materiais. Triângulo no meio do corte é dividido (os que têm mapa próprio, não) */
+  partir(parte, f, op = {}){
+    const N = this.m.length, fixo = new Uint8Array(N), at = (a, b, fa) => { let lo = 0, hi = 1; for(let k = 0; k < 14; k++){ const m = (lo + hi) / 2; (f(mist(a[0], b[0], m), mist(a[1], b[1], m), mist(a[2], b[2], m)) < 0) === (fa < 0) ? lo = m : hi = m; } const m = (lo + hi) / 2; return [mist(a[0], b[0], m), mist(a[1], b[1], m), mist(a[2], b[2], m)]; };
+    for(const k in this.uv) fixo.fill(1, +k, Math.min(N, +k + this.uv[k].length / 6)); const p = this.p, qual = y => typeof parte === 'number' ? parte : y > 0 ? parte[0] : parte[1];
+    for(let i = op.de || 0; i < N; i++){ if(this.pt[i] !== 0 || (op.so && !op.so.includes(this.m[i]))) continue; const a = i * 9, P = [[p[a], p[a + 1], p[a + 2]], [p[a + 3], p[a + 4], p[a + 5]], [p[a + 6], p[a + 7], p[a + 8]]], F = P.map(q => f(q[0], q[1], q[2])), n = (F[0] < 0) + (F[1] < 0) + (F[2] < 0); if(!n) continue; const my = P[0][1] + P[1][1] + P[2][1];
+      if(n === 3){ this.pt[i] = qual(my); continue; } if(fixo[i] || op.inteiro){ if(f((P[0][0] + P[1][0] + P[2][0]) / 3, my / 3, (P[0][2] + P[1][2] + P[2][2]) / 3) < 0) this.pt[i] = qual(my); continue; }
+      let u = 0; for(let k = 0; k < 3; k++) if((F[k] < 0) === (n === 1)) u = k; const A = P[u], B = P[(u + 1) % 3], C = P[(u + 2) % 3], ab = at(A, B, F[u]), ac = at(A, C, F[u]), pa = n === 1 ? qual(my) : 0, pb = n === 1 ? 0 : qual(my), poe = (j, t, pt) => { for(let k = 0; k < 9; k++) p[j * 9 + k] = t[k]; this.pt[j] = pt; if(j !== i){ this.m[j] = this.m[i]; this.c[j] = this.c[i]; this.k[j] = this.k[i]; this.r[j] = this.r[i]; } };
+      poe(i, [...A, ...ab, ...ac], pa); poe(this.m.length, [...ab, ...B, ...C], pb); poe(this.m.length, [...ab, ...C, ...ac], pb); }
+    return this;
+  }
   fecha(op = {}){
     const p = this.p, F = this.m.length, fn = new Float32Array(F * 3), an = new Float32Array(F * 3), id = new Int32Array(F * 3); let tam = 1; while(tam < F * 6) tam *= 2; const tab = new Int32Array(tam).fill(-1), qx = [], qy = [], qz = [];
     for(let f = 0; f < F; f++){ const a = f * 9, ux = p[a + 3] - p[a], uy = p[a + 4] - p[a + 1], uz = p[a + 5] - p[a + 2], vx = p[a + 6] - p[a], vy = p[a + 7] - p[a + 1], vz = p[a + 8] - p[a + 2]; let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = Math.hypot(x, y, z) || 1e-12; fn[f * 3] = x / l; fn[f * 3 + 1] = y / l; fn[f * 3 + 2] = z / l; const wx = vx - ux, wy = vy - uy, wz = vz - uz, lu = Math.hypot(ux, uy, uz) || 1e-9, lv = Math.hypot(vx, vy, vz) || 1e-9, lw = Math.hypot(wx, wy, wz) || 1e-9; const ac = v => Math.acos(lim(v, -1, 1)); const A = ac((ux * vx + uy * vy + uz * vz) / lu / lv), B = ac(-(ux * wx + uy * wy + uz * wz) / lu / lw); an[f * 3] = l < 1e-11 ? 0 : A; an[f * 3 + 1] = l < 1e-11 ? 0 : B; an[f * 3 + 2] = l < 1e-11 ? 0 : Math.max(0, PI - A - B); }
@@ -144,18 +160,21 @@ export class Obra {
     const N = qx.length, ini = new Int32Array(N + 1); for(let v = 0; v < F * 3; v++) ini[id[v] + 1]++; for(let i = 0; i < N; i++) ini[i + 1] += ini[i]; const pos = ini.slice(), lst = new Int32Array(F * 3); for(let v = 0; v < F * 3; v++) lst[pos[id[v]]++] = v;
     /* região da pintura de cada face */
     const REG = [], ri = {}, fr = new Int16Array(F).fill(-1), cx = {}; const reg = n => ri[n] != null ? ri[n] : (REG.push({ n, a0: 1e9, a1: -1e9, b0: 1e9, b1: -1e9 }), ri[n] = REG.length - 1);
-    for(let f = 0; f < F; f++){ if(this.m[f] !== M.PINT) continue; const x = fn[f * 3], y = fn[f * 3 + 1], z = fn[f * 3 + 2]; let r = this.r[f]; const l = Math.abs(y) > Math.abs(z) * .95 ? (y > 0 ? 'L' : 'R') : 'T'; if(!r) r = Math.abs(x) > .8 && !op.semFrente ? (x > 0 ? 'F' : 'B') : l; else if(r === 'lado') r = l === 'T' ? (p[f * 9 + 1] > 0 ? 'L' : 'R') : l; fr[f] = reg(r); }
+    if(this.regs) for(const n in this.regs) reg(n); /* mapa fixo: as mesmas regiões, na mesma ordem, em todos os níveis de detalhe */
+    for(let f = 0; f < F; f++){ if(this.m[f] !== M.PINT) continue; const x = fn[f * 3], y = fn[f * 3 + 1], z = fn[f * 3 + 2]; let r = this.r[f]; if(r && r.mapa){ fr[f] = reg(typeof r.reg === 'function' ? r.reg(x, y, z) : r.reg); continue; } const l = Math.abs(y) > Math.abs(z) * .95 ? (y > 0 ? 'L' : 'R') : 'T'; if(!r) r = Math.abs(x) > .8 && !op.semFrente ? (x > 0 ? 'F' : 'B') : l; else if(r === 'lado') r = l === 'T' ? (p[f * 9 + 1] > 0 ? 'L' : 'R') : l; fr[f] = reg(r); }
     const fu = (n, x, y, z) => { const c = n.charAt(n.length - 1); return c === 'L' ? [-x, -z] : c === 'R' ? [x, -z] : c === 'B' ? [-y, -z] : c === 'F' ? [y, -z] : [x, -y]; }; /* a última letra diz a projeção */
-    for(let f = 0; f < F; f++){ if(fr[f] < 0) continue; const R = REG[fr[f]]; for(let k = 0; k < 3; k++){ const a = f * 9 + k * 3, u = fu(R.n, p[a], p[a + 1], p[a + 2]); R.a0 = Math.min(R.a0, u[0]); R.a1 = Math.max(R.a1, u[0]); R.b0 = Math.min(R.b0, u[1]); R.b1 = Math.max(R.b1, u[1]); } }
+    const uvDe = (f, a) => { const r = this.r[f], n = REG[fr[f]].n; return r && r.mapa ? r.mapa(p[a], p[a + 1], p[a + 2], n) : fu(n, p[a], p[a + 1], p[a + 2]); };
+    for(let f = 0; f < F; f++){ if(fr[f] < 0) continue; const R = REG[fr[f]]; for(let k = 0; k < 3; k++){ const a = f * 9 + k * 3, u = uvDe(f, a); R.a0 = Math.min(R.a0, u[0]); R.a1 = Math.max(R.a1, u[0]); R.b0 = Math.min(R.b0, u[1]); R.b1 = Math.max(R.b1, u[1]); } }
+    if(this.regs) for(const R of REG){ const e = this.regs[R.n]; if(e){ R.a0 = e[0]; R.a1 = e[1]; R.b0 = e[2]; R.b1 = e[3]; } }
     const atlas = monta(REG, this.dens);
     /* vértices finais */
-    const P = [], Nn = [], U = [], Mt = [], I = new Uint32Array(F * 3), feito = []; let uvF = null, uvI = 0;
+    const P = [], Nn = [], U = [], Mt = [], Pt = [], I = new Uint32Array(F * 3), feito = []; let uvF = null, uvI = 0;
     const fonteUV = new Array(F); for(const k in this.uv){ const arr = this.uv[k]; for(let i = 0; i < arr.length / 6; i++) fonteUV[+k + i] = [arr, i * 6]; }
     for(let q = 0; q < N; q++){ feito.length = 0; for(let i = ini[q]; i < ini[q + 1]; i++){ const v = lst[i], f = (v / 3) | 0, k = v % 3; let nx = 0, ny = 0, nz = 0; const ax = fn[f * 3], ay = fn[f * 3 + 1], az = fn[f * 3 + 2]; for(let j = ini[q]; j < ini[q + 1]; j++){ const w = lst[j], g = (w / 3) | 0; if(this.k[g] !== this.k[f]) continue; const d = fn[g * 3] * ax + fn[g * 3 + 1] * ay + fn[g * 3 + 2] * az; if(d < this.c[f]) continue; const e = an[w]; nx += fn[g * 3] * e; ny += fn[g * 3 + 1] * e; nz += fn[g * 3 + 2] * e; }
-        const l = Math.hypot(nx, ny, nz); if(l < 1e-9){ nx = ax; ny = ay; nz = az; } else { nx /= l; ny /= l; nz /= l; } const a = v * 3, m = this.m[f]; let u = 0, w = 0; if(fr[f] >= 0){ const R = REG[fr[f]], c = fu(R.n, p[a], p[a + 1], p[a + 2]); u = (R.px + (c[0] - R.a0) * R.e) ; w = (R.py + (c[1] - R.b0) * R.e); } else if(fonteUV[f]){ const [ar, o] = fonteUV[f]; u = ar[o + k * 2]; w = ar[o + k * 2 + 1]; }
-        let achou = -1; for(const e of feito){ if(Nn[e * 3] * nx + Nn[e * 3 + 1] * nz - Nn[e * 3 + 2] * ny > .9995 && Mt[e] === m && Math.abs(U[e * 2] - u) < 1e-5 && Math.abs(U[e * 2 + 1] - w) < 1e-5){ achou = e; break; } }
-        if(achou < 0){ achou = P.length / 3; P.push(p[a], p[a + 2], -p[a + 1]); Nn.push(nx, nz, -ny); U.push(u, w); Mt.push(m); feito.push(achou); } I[v] = achou; } }
-    return { pos: new Float32Array(P), nor: new Float32Array(Nn), uv: new Float32Array(U), mat: new Float32Array(Mt), ind: I, atlas, tri: F, vert: P.length / 3 };
+        const l = Math.hypot(nx, ny, nz); if(l < 1e-9){ nx = ax; ny = ay; nz = az; } else { nx /= l; ny /= l; nz /= l; } const a = v * 3, m = this.m[f]; let u = 0, w = 0; if(fr[f] >= 0){ const R = REG[fr[f]], c = uvDe(f, a); u = (R.px + (c[0] - R.a0) * R.e) ; w = (R.py + (c[1] - R.b0) * R.e); } else if(fonteUV[f]){ const [ar, o] = fonteUV[f]; u = ar[o + k * 2]; w = ar[o + k * 2 + 1]; }
+        let achou = -1; for(const e of feito){ if(Nn[e * 3] * nx + Nn[e * 3 + 1] * nz - Nn[e * 3 + 2] * ny > .9995 && Mt[e] === m && Pt[e] === this.pt[f] && Math.abs(U[e * 2] - u) < 1e-5 && Math.abs(U[e * 2 + 1] - w) < 1e-5){ achou = e; break; } }
+        if(achou < 0){ achou = P.length / 3; P.push(p[a], p[a + 2], -p[a + 1]); Nn.push(nx, nz, -ny); U.push(u, w); Mt.push(m); Pt.push(this.pt[f]); feito.push(achou); } I[v] = achou; } }
+    return { pos: new Float32Array(P), nor: new Float32Array(Nn), uv: new Float32Array(U), mat: new Float32Array(Mt), parte: new Float32Array(Pt), ind: I, atlas, tri: F, vert: P.length / 3 };
   }
 }
 /* encaixa as regiões num quadrado, todas na mesma escala (px por metro) vezes a densidade pedida */

@@ -1,12 +1,13 @@
 /* Corrida 3D: as placas. Um mapa só com as marcas da corrida naquele ano, os nomes das equipes, o do circuito e as distâncias. */
 import * as THREE from 'three';
 import { leve } from '../ceu.js';
-const COL = 4, LIN = 16, LARG = 512, ALT = 128, FONTE = '"Archivo","Arial Narrow",Arial,sans-serif';
+const COL = 4, LARG = 512, ALT = 128, FONTE = '"Archivo","Arial Narrow",Arial,sans-serif';
 const lum = h => { const c = new THREE.Color(h); return c.r * .2126 + c.g * .7152 + c.b * .0722; };
 export class Placas {
-  constructor(q){ this.k = q; this.cv = document.createElement('canvas'); this.cv.width = COL * LARG * q; this.cv.height = LIN * ALT * q; this.g = this.cv.getContext('2d'); this.g.scale(q, q); this.g.fillStyle = '#d8d8d4'; this.g.fillRect(0, 0, COL * LARG, LIN * ALT); this.n = 0; this.nomes = {}; this.tx = leve(new THREE.CanvasTexture(this.cv), true); this.tx.colorSpace = THREE.SRGBColorSpace; this.tx.flipY = false; this.tx.anisotropy = 8; this.tx.generateMipmaps = true; this.tx.minFilter = THREE.LinearMipmapLinearFilter; this.fila = []; }
+  /* lin: quantas fileiras de placas cabem; a pista com marcos próprios precisa de mais */
+  constructor(q, lin = 16){ const LIN = this.lin = lin; this.k = q; this.cv = document.createElement('canvas'); this.cv.width = COL * LARG * q; this.cv.height = LIN * ALT * q; this.g = this.cv.getContext('2d'); this.g.scale(q, q); this.g.fillStyle = '#d8d8d4'; this.g.fillRect(0, 0, COL * LARG, LIN * ALT); this.n = 0; this.nomes = {}; this.tx = leve(new THREE.CanvasTexture(this.cv), true); this.tx.colorSpace = THREE.SRGBColorSpace; this.tx.flipY = false; this.tx.anisotropy = 8; this.tx.generateMipmaps = true; this.tx.minFilter = THREE.LinearMipmapLinearFilter; this.fila = []; }
   /* uma casa do mapa: devolve o uv [u0, v0, u1, v1] */
-  casa(k, f){ if(k && this.nomes[k]) return this.nomes[k]; if(this.n >= COL * LIN) return this.nomes[Object.keys(this.nomes)[0]]; const c = this.n % COL, l = Math.floor(this.n / COL), x = c * LARG, y = l * ALT, g = this.g; this.n++; g.save(); g.beginPath(); g.rect(x, y, LARG, ALT); g.clip(); g.translate(x, y); f(g, LARG, ALT); g.restore(); const e = 3; const uv = [(x + e) / (COL * LARG), (y + e) / (LIN * ALT), (x + LARG - e) / (COL * LARG), (y + ALT - e) / (LIN * ALT)]; if(k) this.nomes[k] = uv; this.tx.needsUpdate = true; return uv; }
+  casa(k, f){ if(k && this.nomes[k]) return this.nomes[k]; const LIN = this.lin; if(this.n >= COL * LIN){ this.falta = (this.falta || 0) + 1; return this.nomes[Object.keys(this.nomes)[0]]; } const c = this.n % COL, l = Math.floor(this.n / COL), x = c * LARG, y = l * ALT, g = this.g; this.n++; g.save(); g.beginPath(); g.rect(x, y, LARG, ALT); g.clip(); g.translate(x, y); f(g, LARG, ALT); g.restore(); const e = 3; const uv = [(x + e) / (COL * LARG), (y + e) / (LIN * ALT), (x + LARG - e) / (COL * LARG), (y + ALT - e) / (LIN * ALT)]; if(k) this.nomes[k] = uv; this.tx.needsUpdate = true; return uv; }
   marca(id, fundos){
     const MM = window.Marcas, IN = window.MARCAS_INDICE || {}; return this.casa('m:' + id, (g, L, H) => {
       /* o fundo em que a marca aparece com as próprias cores */

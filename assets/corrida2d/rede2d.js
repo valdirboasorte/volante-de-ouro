@@ -266,9 +266,11 @@
     if(tem('cb')) c.comb = m.cb / 100;
     if(tem('bx')) c.box = m.bx ? Object.assign(c.box || {}, { fase: m.bx }) : null;
     if(tem('ms') && m.ms !== (c.mascara || '')){
+      const soltas = m.ms ? m.ms.split(',') : [], antes = c.mascara ? c.mascara.split(',') : [], novas = soltas.filter(k => antes.indexOf(k) < 0);
       c.mascara = m.ms;
-      const soltas = m.ms ? m.ms.split(',') : [];
       if(c.partes) for(const k in c.partes) c.partes[k].solta = soltas.indexOf(k) >= 0;
+      /* na tela de quem assiste ou corre junto, a peça que acabou de sair voa */
+      if(quem === 'fantoche' && S.rede && S.rede.espelho && c !== S.eu && c.v > 1 && C2D.Dano && novas.length < 5) for(const k of novas) C2D.Dano.voar(S, c, k, novas);
     }
     if(tem('pr')) c.paradas = m.pr;
     if(tem('pn') && m.pn) c.pneus = m.pn.split(',');

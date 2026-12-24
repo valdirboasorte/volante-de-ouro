@@ -69,6 +69,7 @@ const testes = [
   ['corrida ao vivo e fim de semana', 'gp.js'],
   ['corrida interativa 2D: pista e física', 'corrida2d.js'],
   ['corrida interativa 2D: IA e campeonato', 'corrida2d-corrida.js'],
+  ['corrida interativa 2D: dano por peça', 'dano2d.js'],
   ['corrida interativa 2D: direção de prova e punições', 'punicoes2d.js'],
   ['chefe de equipe na pista 2D', 'corrida-viva.js'],
   ['corrida em 3D: motor, mídias, escolha e textos', 'corrida3d.js'],

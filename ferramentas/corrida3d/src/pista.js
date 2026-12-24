@@ -36,12 +36,19 @@ const F_COR = /* glsl */`
   vec3 out_ = vec3(0.);
   /* o chão natural do lugar, em volta de tudo */
   float ve = ad - uMeia; bool pistaPerto = ve < 1.6 && solto < .5;
+  #ifdef LUGAR
+  /* o mapa de verdade: asfalto das ruas, planta, areia e água (ali o chão some e aparece o mar) */
+  vec2 lv = vec2((vMundo.x - uLug.x) * uLug.z, (-vMundo.z - uLug.y) * uLug.w), lb = smoothstep(vec2(0.), vec2(.02), lv) * smoothstep(vec2(0.), vec2(.02), 1. - lv); float lk = lb.x * lb.y * (solto > .5 ? 1. : smoothstep(esc + .5, esc + 1.6, ve)); vec4 lg = texture2D(tLug, lv); /* (a água vai até a beira do terreno, mesmo onde o mapa pintado já acabou) */ if(lg.a > .5 && (solto > .5 || smoothstep(esc + .5, esc + 1.6, ve) > .5)) discard;
+  #endif
   float wAsf = solto > .5 ? 0. : 1. - smoothstep(-fd, fd, ve + bz * (uVelho * .9 + .02));
   float dp = d - vP2.x, pit = (solto > .5 || abs(vP2.x) > 900.) ? 0. : 1. - smoothstep(uPit.w - fd, uPit.w + fd, abs(dp));
   float wZeb = solto > .5 ? 0. : zeb * (1. - smoothstep(1.2 - fd, 1.2 + fd, ve)) * smoothstep(-fd, fd, ve);
   float dentroEsc = solto > .5 ? 0. : 1. - smoothstep(esc - .3, esc + .3, ve + bz);
   if(wAsf < .995 || pit > 0.){
     float mata = solto > .5 ? vV.x : 0., cid = solto > .5 ? vV.y : uCidade;
+    #ifdef LUGAR
+    cid = mix(cid, clamp(1. - lg.g - lg.b, 0., 1.), lk);
+    #endif
     /* grama: duas espécies misturadas, faixas de corte perto da pista, falhas secas longe */
     vec3 ca, na; cam(uCam4.y, p, 2.3, gx, gy, longe, ca, na); float falha = smoothstep(.42, .72, r3 + (r2 - .5) * .35 + (solto > .5 ? .06 : -.1)); vec3 cg = mix(uGra, uGra2, falha) * mix(vec3(1.), ca, .85);
     if(solto < .5) cg *= 1. + .13 * (1. - uVelho * .7) * (smoothstep(-.25, .25, sin(ad * 1.57)) - .5) * smoothstep(0., 2., ve) * (1. - smoothstep(40., 160., dist) * .5);
@@ -53,11 +60,22 @@ const F_COR = /* glsl */`
       if(dl > .01){ float px = max(length(gx), length(gy)), q1 = ruido(p * .17), q2 = ruido(p * .052 + 7.), k1 = 1. - smoothstep(1.5, 7., px), k2 = 1. - smoothstep(6., 26., px); vec3 cd = uDossel.rgb * (.92 + (smoothstep(.15, .85, q1) - .55) * 1.05 * k1 + (q2 - .5) * .7 * k2 + (r3 - .5) * .7); cd *= mix(vec3(1.), vec3(1.22, 1.06, .8), smoothstep(.45, .8, q2)); cs = mix(cs, cd, dl); nb = mix(nb, vec3((q1 - ruido(p * .17 + vec2(.3, 0.))) * 2.2 * k1, (q1 - ruido(p * .17 + vec2(0., .3))) * 2.2 * k1, 1.), dl); }
       out_ = mix(out_, cs, w); cN = mix(cN, nb, w); cGrama *= 1. - w; }
     if(cid > .01){ cam(uFixo.y, p, 5.2, gx, gy, longe, cb, nb); vec2 lj = abs(fract(p / 1.6) - .5); float ju = smoothstep(.485, .5, max(lj.x, lj.y)) * (1. - longe); vec3 ck = uRua * mix(vec3(1.), cb, .8) * (1. - .45 * ju) * (.8 + .35 * r3);
+      #ifndef LUGAR
       /* as ruas da cidade: a mesma malha dos quarteirões (cenario/montar.js), asfalto com faixa no meio e meio-fio */
       if(solto > .5 && uMalha.z * uMalha.z + uMalha.w * uMalha.w > .5){ vec2 q = vec2(p.x, -p.y) - uMalha.xy, k = vec2(q.x * uMalha.z + q.y * uMalha.w, q.y * uMalha.z - q.x * uMalha.w), b = vec2(91., 59.), e = abs(mod(k - vec2(71.5, 41.5) + b * .5, b) - b * .5); float fk = max(length(gx), length(gy)), ru = min(e.x, e.y), rr = 1. - smoothstep(4.6 - fk, 4.6 + fk, ru);
         vec3 ca2 = vec3(.052, .051, .049) * (.8 + .4 * r2); float eixo = e.x < e.y ? k.y : k.x, ou = max(e.x, e.y), ce = (1. - smoothstep(.09, .09 + fk, ru)) * step(.45, fract(eixo / 6.)) * step(8., ou), gu = (1. - smoothstep(.12, .12 + fk, abs(ru - 4.75))) * step(4.7, ou);
         ck = mix(ck, ca2, rr); ck = mix(ck, vec3(.42, .41, .38), max(ce, gu * .55) / (1. + fk * 2.5)); }
+      #endif
       out_ = mix(out_, ck, cid); cN = mix(cN, nb * .6, cid); cGrama *= 1. - cid; cRug = mix(cRug, .8, cid); }
+    #ifdef LUGAR
+    if(lk > .01){
+      float lr = lg.r * lk, la2 = lg.b * lk, fk = max(length(gx), length(gy));
+      if(la2 > .02){ cam(uCam4.w, p, 2.1, gx, gy, longe, cb, nb); float w = smoothstep(.3, .7, la2 + (r1 - .5) * .2); out_ = mix(out_, uBri * mix(vec3(1.), cb, .9) * (.8 + .3 * r3), w); cN = mix(cN, nb, w); cGrama *= 1. - w; cRug = mix(cRug, .95, w); }
+      if(lr > .02){ cam(uFixo.x, p, 3.4, gx, gy, longe, cb, nb); float ra = smoothstep(.42, .58, lr), mf = smoothstep(.16, .30, lr) * (1. - smoothstep(.42, .54, lr)) * cid / (1. + fk * 2.); vec3 ka = vec3(.066, .065, .062) * mix(vec3(1.), cb, .8) * (.78 + .44 * r3) * (.9 + .2 * r2); out_ = mix(out_, vec3(.34, .33, .31) * (.8 + .35 * r1), mf * .8); out_ = mix(out_, ka, ra); cN = mix(cN, nb * .7, ra); cGrama *= 1. - ra; cRug = mix(cRug, .84, ra); cMolh = max(cMolh, ra * .9); }
+      /* onde o terreno é quase em pé: muro de pedra na cidade, rocha fora dela */
+      if(solto > .5){ vec3 nq = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)); float ig = smoothstep(.16, .30, 1. - abs(nq.y) + (r1 - .5) * .10); if(ig > .01){ vec2 bl = vec2(dot(p, normalize(vec2(-nq.z, nq.x) + 1e-4)), vMundo.y) / vec2(1.05, .5); bl.x += .5 * mod(floor(bl.y), 2.); vec2 bf = abs(fract(bl) - .5); float ju = smoothstep(.44, .5, max(bf.x, bf.y)) * (1. - longe), hb = hash12(floor(bl)); vec3 mu = uRua * vec3(1.12, 1.04, .90) * (.62 + .4 * hb * (1. - longe * .7) + .3 * r3) * (1. - .5 * ju), ro = vec3(.21, .195, .17) * (.55 + .6 * r3 + .5 * (r1 - .5) + .5 * (r2 - .5)); vec3 k = mix(ro, mu, cid); out_ = mix(out_, k, ig); cGrama *= 1. - ig; } }
+    }
+    #endif
     if(solto < .5){
       float bE = dentroEsc * brita * smoothstep(.5, 1.1, ve + bz), aE = dentroEsc * easf;
       if(bE > .01){ cam(uCam4.w, p, 1.9, gx, gy, longe, cb, nb); float sul = sin((ad + r2 * .5) * 10.5) * (1. - longe); out_ = mix(out_, uBri * mix(vec3(1.), cb, .9) * (.86 + .24 * r3) * (1. + .07 * sul), bE); cN = mix(cN, nb * 1.15 + vec3(0., 0., 0.), bE); cGrama *= 1. - bE; cRug = mix(cRug, .95, bE); }
@@ -92,7 +110,7 @@ const F_COR = /* glsl */`
     float suj = clamp(.55 * ruido(vec2(ve * 5., s * .13)) + .5 * r2 + .25 * vT.w - .22, 0., 1.); k *= mix(1., .28, suj * .85); k *= .85 + .3 * r1; out_ = mix(out_, k, wZeb); cN = mix(cN, vec3(cN.xy * .4, .5), wZeb); cRug = mix(cRug, .62, wZeb); cGrama *= 1. - wZeb; cMolh = max(cMolh, wZeb * .7); cZeb = wZeb;
   }
   /* água: o asfalto escurece e espelha; poças nas partes baixas */
-  float mo = uMolhado * max(cMolh, .25); float po = smoothstep(.62 - .32 * uMolhado, .80 - .28 * uMolhado, r3 * .75 + r2 * .4 + (.5 - cN.z) * .12) * cMolh; if(mo > .01){ out_ *= mix(1., .46, mo); cRug = mix(cRug, mix(.34, .07, po), mo * clamp(cMolh + .1, 0., 1.)); cN.xy *= mix(1., .16, mo * po); } cMolh = mo * cMolh * mix(.45, 1., po);
+  float mo = uMolhado * (1. - smoothstep(.2, .7, cobre(vMundo).x)) * max(cMolh, .25); float po = smoothstep(.62 - .32 * uMolhado, .80 - .28 * uMolhado, r3 * .75 + r2 * .4 + (.5 - cN.z) * .12) * cMolh; if(mo > .01){ out_ *= mix(1., .46, mo); cRug = mix(cRug, mix(.34, .07, po), mo * clamp(cMolh + .1, 0., 1.)); cN.xy *= mix(1., .16, mo * po); } cMolh = mo * cMolh * mix(.45, 1., po);
   diffuseColor.rgb = max(out_, vec3(.002));
 }
 `;
@@ -127,11 +145,12 @@ export function materialChao(P, tema, tex, op){
     uGrid: { value: new THREE.Vector4(vg.s0, vg.passo, vg.d, vg.n) }, uPit: { value: new THREE.Vector4(P.box.ini, P.box.comp, P.box.d, P.box.larg / 2) }, uEsc2: { value: new THREE.Vector2() }, uPredio: { value: new THREE.Vector2(1e6, -1e6) }, uMalha: { value: new THREE.Vector4() }, uDossel: { value: new THREE.Vector4(...(DOSSEL[T.bioma] || DOSSEL.temperado), areia ? 0 : seco ? .7 : 1) }
   };
   const pt = op.ponte; if(pt){ uni.uPonte = { value: new THREE.Vector4(pt.x, pt.y, pt.cb, pt.sb) }; uni.uPonteS = { value: new THREE.Vector2(pt.cima * op.ds, pt.larg) }; }
-  const M = material({ color: 0xffffff, roughness: .9, metalness: 0 }, { chave: pt ? 'chaoP' : 'chao', uni,
+  if(op.lugar){ const c = op.lugar.cx; uni.tLug = { value: op.lugar.tex }; uni.uLug = { value: new THREE.Vector4(c[0], c[1], 1 / (c[2] - c[0]), 1 / (c[3] - c[1])) }; }
+  const M = material({ color: 0xffffff, roughness: .9, metalness: 0 }, { chave: (pt ? 'chaoP' : 'chao') + (op.lugar ? 'L' : ''), uni,
     vPars: 'attribute vec4 aT, aU, aV; attribute vec2 aP; varying vec4 vT, vU, vV; varying vec2 vP2;', vFim: 'vT = aT; vU = aU; vV = aV; vP2 = aP;',
     fPars: '', fCor: F_COR, fRug: 'roughnessFactor = cRug;', fNormal: F_NOR, fFim: F_FIM, reflete: 'cMolh' });
   /* as declarações do chão precisam vir antes do main e depois do ruído */
-  const antes = M.onBeforeCompile; M.onBeforeCompile = s => { antes(s); s.fragmentShader = s.fragmentShader.replace('vec3 refletido(', () => (pt ? '#define PONTE\nuniform vec4 uPonte; uniform vec2 uPonteS;\n' : '') + F_PARS + '\nvec3 refletido('); }; M.uni3 = uni; return M;
+  const antes = M.onBeforeCompile; M.onBeforeCompile = s => { antes(s); s.fragmentShader = s.fragmentShader.replace('vec3 refletido(', () => (pt ? '#define PONTE\nuniform vec4 uPonte; uniform vec2 uPonteS;\n' : '') + (op.lugar ? '#define LUGAR\nuniform sampler2D tLug; uniform vec4 uLug;\n' : '') + F_PARS + '\nvec3 refletido('); }; M.uni3 = uni; return M;
 }
 const lumDe = h => { const c = new THREE.Color(h); return c.r * .2126 + c.g * .7152 + c.b * .0722; };
 
@@ -160,16 +179,16 @@ export class Chao {
   /* até onde vai o piso plano deste lado (com a pit lane dentro) */
   borda(i, l){ const e = l > 0 ? this.escE[i] : this.escD[i], p = this.dPit[i]; return p < 900 && Math.sign(p) === l ? Math.max(e, Math.abs(p) - this.P.meia + this.P.box.larg / 2 + 3.4) : e; }
   /* a altura do chão pronto num ponto do mundo (x, y do 2D) */
-  piso(x, y){ const T = this.T, q = T.perto(x, y, 70); if(!q) return T.chao(x, y); const l = Math.sign(q.d) || 1, f = Math.abs(q.d) - this.P.meia - Math.max(1.4, this.borda(q.i, l)), z = T.altura(q.i * T.ds, q.d) - .02; if(f <= 0) return z; const H = T.chao(x, y), t = lim(f / 11, 0, 1), u = t * t * (3 - 2 * t); return z * (1 - u) + (H - .1) * u; }
+  piso(x, y, porCima){ const T = this.T, q = T.perto(x, y, 70); if(!q) return T.chao(x, y); const l = Math.sign(q.d) || 1; if(T.tun.length && T.tunel(q.i)) return porCima || Math.abs(q.d) > this.P.meia + this.borda(q.i, l) + .5 + T.varanda(q.i, l) ? T.chao(x, y) : T.altura(q.i * T.ds, q.d) - .02; const f = Math.abs(q.d) - this.P.meia - Math.max(1.4, this.borda(q.i, l)), z = T.altura(q.i * T.ds, q.d) - .02; if(f <= 0) return z; const H = T.chao(x, y), t = lim(f / 11, 0, 1), u = t * t * (3 - 2 * t); return z * (1 - u) + (H - .1) * u; }
   fazer(pd){
     const { P, T } = this, n = T.N, meia = P.meia, linhas = pd.i1 - pd.i0 + 1, nc = COL.length + 7, C = nc * 2 + 1, nv = linhas * C, pos = new Float32Array(nv * 3), aT = new Float32Array(nv * 4), aU = new Float32Array(nv * 4), aV = new Float32Array(nv * 4), aP = new Float32Array(nv * 2);
     const m0 = Math.floor((pd.i0 + pd.i1) / 2) % n, cx = T.X[m0], cy = T.Y[m0], cz = T.z[m0]; let v = 0;
     for(let r = 0; r < linhas; r++){
-      const ii = pd.i0 + r, i = ii % n, s = ii * T.ds, h = T.hd[i], sn = Math.sin(h), cs = Math.cos(h), ds = [];
+      const ii = pd.i0 + r, i = ii % n, s = ii * T.ds, h = T.hd[i], sn = Math.sin(h), cs = Math.cos(h), ds = [], tn = T.tun.length ? T.tunel(i) : null, sob = tn && tn.f > 2.5;
       for(const l of [-1, 1]){
         const e = this.borda(i, l), dm = this.dobra(i, l), a = []; let u = 0; for(const [q, abs] of COL){ const d = abs ? meia + q : meia * -q; u = Math.max(u + .004, d); a.push([u, 0]); }
         for(const q of [.32, .64, 1]){ u = Math.max(u + .02, Math.min(dm, meia + Math.max(1.4, e * q))); a.push([u, 0]); }
-        const eb = u; for(const q of [1.6, 4.5, 9, 14.5]){ u = Math.max(u + .02, Math.min(dm, eb + q)); a.push([u, q]); } ds.push(a);
+        const eb = u; const va = sob ? .6 + T.varanda(i, l) : 0; for(const q of [1.6, 4.5, 9, 14.5]){ u = Math.max(u + .02, Math.min(dm, eb + (sob ? Math.min(q, va) : q))); a.push([u, sob ? 0 : q]); } ds.push(a);
       }
       const linha = []; for(let c = nc - 1; c >= 0; c--) linha.push([-ds[0][c][0], ds[0][c][1], c]); linha.push([0, 0, -1]); for(let c = 0; c < nc; c++) linha.push([ds[1][c][0], ds[1][c][1], c]);
       const zb = this.zE[i], kerb = [0, 0, 0, 0, .002, .5, .95, 1, .0];
@@ -187,18 +206,28 @@ export class Chao {
   andar(max){ let f = 0; for(const p of this.pedacos){ if(p.feito) continue; if(max-- > 0) this.fazer(p); else f++; } return f; }
   terreno(op){
     const { P, T, tema } = this, W = T.W, A = T.A, c = T.c, S = 40, rua = P.tipo === 'street', R = rnd(hashTxt(P.id) + 5), f1 = R() * 9, f2 = R() * 9; this.mata = op.mata;
-    const alturaT = (a, b) => { const k = b * W + a, q = T.Q[k], d = T.D[k]; let h = T.H[k]; const x = T.gx + a * c, y = T.gy + b * c; const e = Math.max(this.borda(q, 1), this.borda(q, -1)) + P.meia; if(d < e + 3.5) h -= 2.4; else if(d < e + 6) h -= .3; for(const q of T.pontes){ const u = x - q.x, v = y - q.y, t = u * q.cb + v * q.sb; if(Math.abs(t) < 62 && Math.abs(v * q.cb - u * q.sb) < q.larg + c * 1.05) h = Math.min(h, T.z[mod(q.baixo + Math.round(t / T.ds), T.N)] - 3.2); } if(op.agua) h = op.agua.fundo(x, y, h); return h; };
+    const emT = T.tun.length ? Uint8Array.from({ length: T.N }, (_, i) => T.tunel(i) ? 1 : 0) : null, fura = emT ? new Uint8Array(W * A) : null; if(emT) for(let k = 0; k < W * A; k++){ const q = T.Q[k]; if(!emT[q] || T.D[k] > 70) continue; const x = T.gx + k % W * c - T.X[q], y = T.gy + Math.floor(k / W) * c - T.Y[q], l = -x * Math.sin(T.hd[q]) + y * Math.cos(T.hd[q]) > 0 ? 1 : -1; if(T.D[k] < P.meia + this.borda(q, l) + T.varanda(q, l) + 4) fura[k] = 1; }
+    const alturaT = (a, b) => { const k = b * W + a, q = T.Q[k], d = T.D[k]; let h = T.H[k]; if(emT && emT[q]) return h; const x = T.gx + a * c, y = T.gy + b * c; const e = Math.max(this.borda(q, 1), this.borda(q, -1)) + P.meia; if(d < e + 3.5) h -= 2.4; else if(d < e + 6) h -= .3; for(const q of T.pontes){ const u = x - q.x, v = y - q.y, t = u * q.cb + v * q.sb; if(Math.abs(t) < 62 && Math.abs(v * q.cb - u * q.sb) < q.larg + c * 1.05) h = Math.min(h, T.z[mod(q.baixo + Math.round(t / T.ds), T.N)] - 3.2); } if(op.agua) h = op.agua.fundo(x, y, h); return h; };
     this.alturaT = alturaT;
     for(let b0 = 0; b0 < A - 1; b0 += S) for(let a0 = 0; a0 < W - 1; a0 += S){
       const a1 = Math.min(W - 1, a0 + S), b1 = Math.min(A - 1, b0 + S), w = a1 - a0 + 1, h = b1 - b0 + 1, nv = w * h, pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), aT = new Float32Array(nv * 4), aU = new Float32Array(nv * 4), aV = new Float32Array(nv * 4), aP = new Float32Array(nv * 2), cx = T.gx + (a0 + a1) / 2 * c, cy = T.gy + (b0 + b1) / 2 * c; let v = 0;
       for(let b = b0; b <= b1; b++) for(let a = a0; a <= a1; a++){
         const x = T.gx + a * c, y = T.gy + b * c, k = b * W + a, z = alturaT(a, b); pos[v * 3] = x - cx; pos[v * 3 + 1] = z; pos[v * 3 + 2] = -(y - cy); const l = T.H[b * W + Math.max(0, a - 1)], r = T.H[b * W + Math.min(W - 1, a + 1)], u = T.H[Math.max(0, b - 1) * W + a], d = T.H[Math.min(A - 1, b + 1) * W + a], nx = (l - r) / (2 * c), ny = (d - u) / (2 * c), q = 1 / Math.hypot(nx, 1, ny); nor[v * 3] = nx * q; nor[v * 3 + 1] = q; nor[v * 3 + 2] = ny * q;
-        aT[v * 4 + 1] = 500; aU[v * 4] = aU[v * 4 + 1] = 10; aV[v * 4] = op.mata ? op.mata(x, y, T.D[k]) : 0; aV[v * 4 + 1] = rua ? lim((520 - T.D[k]) / 160, 0, 1) : op.patio ? op.patio(x, y, k) : 0; aP[v * 2] = 999; aP[v * 2 + 1] = 1; v++;
+        aT[v * 4 + 1] = 500; aU[v * 4] = aU[v * 4 + 1] = 10; aV[v * 4] = op.mata ? op.mata(x, y, T.D[k]) : 0; aV[v * 4 + 1] = op.lugar ? (op.patio ? op.patio(x, y, k) : 0) : rua ? lim((520 - T.D[k]) / 160, 0, 1) : op.patio ? op.patio(x, y, k) : 0; aP[v * 2] = 999; aP[v * 2 + 1] = 1; v++;
       }
-      const idx = new Uint32Array((w - 1) * (h - 1) * 6); let k = 0; for(let b = 0; b < h - 1; b++) for(let a = 0; a < w - 1; a++){ const p = b * w + a; idx[k++] = p; idx[k++] = p + 1; idx[k++] = p + w; idx[k++] = p + 1; idx[k++] = p + w + 1; idx[k++] = p + w; }
+      const lg = op.lugar, molha = lg ? (a, b, u, v) => lg.beira(T.gx + (a0 + a + u) * c, T.gy + (b0 + b + v) * c, 3) > .5 : null; let idx = new Uint32Array((w - 1) * (h - 1) * 6), ids = lg ? new Uint32Array(idx.length) : null, k = 0, ks = 0; for(let b = 0; b < h - 1; b++) for(let a = 0; a < w - 1; a++){ const p = b * w + a; if(fura){ const o = (b0 + b) * W + a0 + a; if(fura[o] || fura[o + 1] || fura[o + W] || fura[o + W + 1]) continue; } if(lg){ const m = molha(a, b, .5, .5); if(!m) for(const q of [p, p + 1, p + w, p + 1, p + w + 1, p + w]) ids[ks++] = q; else if(molha(a, b, 0, 0) && molha(a, b, 1, 0) && molha(a, b, 0, 1) && molha(a, b, 1, 1) && molha(a, b, .5, 0) && molha(a, b, 0, .5) && molha(a, b, 1, .5) && molha(a, b, .5, 1)) continue; } idx[k++] = p; idx[k++] = p + 1; idx[k++] = p + w; idx[k++] = p + 1; idx[k++] = p + w + 1; idx[k++] = p + w; } if(!k) continue; if(k < idx.length) idx = idx.slice(0, k); if(ids) ids = ids.slice(0, ks);
       const g = new THREE.BufferGeometry(); for(const [nm, ar, q] of [['position', pos, 3], ['normal', nor, 3], ['aT', aT, 4], ['aU', aU, 4], ['aV', aV, 4], ['aP', aP, 2]]) g.setAttribute(nm, new THREE.BufferAttribute(ar, q)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere();
-      const M = new THREE.Mesh(g, this.mat); M.position.set(cx, 0, -cy); M.renderOrder = 20; M.matrixAutoUpdate = false; M.updateMatrix(); this.grupo.add(M); if(this.cenaS && !op.semSombraTerreno){ const s = new THREE.Mesh(g, matSombra); s.position.copy(M.position); s.matrixAutoUpdate = false; s.updateMatrix(); this.cenaS.add(s); }
+      const M = new THREE.Mesh(g, this.mat); M.position.set(cx, 0, -cy); M.renderOrder = 20; M.matrixAutoUpdate = false; M.updateMatrix(); this.grupo.add(M); if(this.cenaS && !op.semSombraTerreno){ let gs = g; if(ids && ks < k){ if(!ks) continue; gs = new THREE.BufferGeometry(); gs.setAttribute('position', g.attributes.position); gs.setIndex(new THREE.BufferAttribute(ids, 1)); gs.boundingSphere = g.boundingSphere; } const s = new THREE.Mesh(gs, matSombra); s.position.copy(M.position); s.matrixAutoUpdate = false; s.updateMatrix(); this.cenaS.add(s); }
     }
+    for(const t of T.tun) this.telhadoTunel(t, op);
+  }
+  /* o chão que passa por cima do túnel: uma tira que tapa o rasgo da pista e entra por baixo do terreno dos lados */
+  telhadoTunel(t, op){
+    const { P, T } = this, C = t.b - t.a, n = Math.max(2, Math.ceil(C / 4)), meia = P.meia, cols = [], pos = [], v = T.gx, i0 = mod(Math.round(t.a / T.ds), T.N), cx = T.X[i0], cy = T.Y[i0]; let nc = 0;
+    for(let r = 0; r <= n; r++){ const i = mod(Math.round((t.a + C * r / n) / T.ds), T.N), h = T.hd[i], sn = Math.sin(h), cs = Math.cos(h), l = []; for(const s of [-1, 1]){ const w = meia + this.borda(i, s) + T.varanda(mod(Math.round((t.a + lim(C * r / n, 1, C - 1)) / T.ds), T.N), s) + .9, R = w + 3.6 + T.c * 1.5, a = [w * .5, w, w + 1.3, w + 3.5, w + 6.5, (w + 6.5 + R) / 2, R - .8, R].map((d, k) => [d * s, k]); s < 0 ? l.push(...a.reverse(), [0, 0]) : l.push(...a); } nc = l.length; for(const [d, k] of l){ const x = T.X[i] - sn * d, y = T.Y[i] + cs * d, g = T.chao(x, y); pos.push(x - cx, k < 3 ? Math.max(g, T.z[i] + t.alt + 1.1) : k === 7 ? g - 1.5 : g, -(y - cy)); cols.push(x, y); } }
+    const nv = pos.length / 3, aT = new Float32Array(nv * 4), aU = new Float32Array(nv * 4), aV = new Float32Array(nv * 4), aP = new Float32Array(nv * 2), idx = []; for(let k = 0; k < nv; k++){ aT[k * 4 + 1] = 500; aU[k * 4] = aU[k * 4 + 1] = 10; aV[k * 4] = op.mata ? op.mata(cols[k * 2], cols[k * 2 + 1], 99) : 0; aP[k * 2] = 999; aP[k * 2 + 1] = 1; } for(let r = 0; r < n; r++) for(let c = 0; c < nc - 1; c++){ const a = r * nc + c, b = a + nc; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    const g = new THREE.BufferGeometry(); for(const [nm, ar, q] of [['position', new Float32Array(pos), 3], ['aT', aT, 4], ['aU', aU, 4], ['aV', aV, 4], ['aP', aP, 2]]) g.setAttribute(nm, new THREE.BufferAttribute(ar, q)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
+    const M = new THREE.Mesh(g, this.mat); M.position.set(cx, 0, -cy); M.renderOrder = 19; M.matrixAutoUpdate = false; M.updateMatrix(); this.grupo.add(M); if(this.cenaS){ const s = new THREE.Mesh(g, matSombra); s.position.copy(M.position); s.matrixAutoUpdate = false; s.updateMatrix(); this.cenaS.add(s); }
   }
   fim(){ this.grupo.traverse(o => o.geometry && o.geometry.dispose()); this.grupo.removeFromParent(); }
 }

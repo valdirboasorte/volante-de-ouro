@@ -47,7 +47,7 @@
     if(nivel === 1) return ano >= 2018 ? 'f2' : ano >= 2009 ? 'f1-2012' : ano >= 1994 ? 'f2-2005' : ano >= 1983 ? 'f1-1988' : 'f1-1975';
     if(nivel === 2) return ano >= 2019 ? 'f3' : ano >= 1990 ? 'f2-2005' : ano >= 1970 ? 'formulaFord' : 'f1-1960';
     if(nivel >= 3) return ano >= 2014 ? 'f4' : ano >= 1970 ? 'formulaFord' : 'f1-1960';
-    if(ano <= 1966) return 'f1-1960';
+    if(ano <= 1967) return 'f1-1960'; /* asa na F1 só a partir de 1968 */
     if(ano <= 1977) return 'f1-1975';
     if(ano <= 1982) return 'f1-1980';
     if(ano <= 1993) return 'f1-1988';

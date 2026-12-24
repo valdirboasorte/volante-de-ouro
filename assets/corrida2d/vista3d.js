@@ -6,7 +6,7 @@
   const C2D = raiz.C2D;
   const PASTA = 'assets/corrida3d/';
   /* a impressão digital do motor: quem escreve é o ferramentas/corrida3d/construir.mjs */
-  const MOTOR = 'effbdb1607';
+  const MOTOR = 'db627f4624';
   const CAMERAS = [
     ['tras', 'Atrás do carro'], ['longe', 'Atrás, mais longe'], ['piloto', 'Visão do piloto'], ['camt', 'Câmera T, em cima do carro'],
     ['bico', 'Câmera no bico'], ['lateral', 'Roda dianteira'], ['re', 'Olhando para trás'], ['tv', 'Câmeras de TV'], ['heli', 'Helicóptero'], ['auto', 'Transmissão automática']
@@ -76,10 +76,12 @@
     el.classList.add('c3d-carga');
     el.innerHTML = '<div class="c3d-carga-in">' + tracado(P) + '<div class="c3d-carga-tx"><small>Corrida em 3D</small>' + (limpo ? '<b data-i18n-ignore>' + limpo + '</b>' : '')
       + '<span class="c3d-passo">' + PASSOS.motor + '</span><i class="c3d-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></i>'
-      + '<p>A primeira vez demora um pouco mais: o jogo baixa a pista e monta os carros.</p></div></div>';
-    const barra = el.querySelector('.c3d-barra'), risco = el.querySelector('.c3d-traco .r'), txt = el.querySelector('.c3d-passo');
+      + '<p>A primeira vez demora um pouco mais: o jogo baixa a pista e monta os carros.</p>'
+      + '<p class="c3d-mapa" hidden>Mapa do lugar: © colaboradores do OpenStreetMap</p></div></div>';
+    const barra = el.querySelector('.c3d-barra'), risco = el.querySelector('.c3d-traco .r'), txt = el.querySelector('.c3d-passo'), mapa = el.querySelector('.c3d-mapa');
     return {
       passo(f, n){
+        if(n === 'mapa'){ if(mapa) mapa.hidden = false; return; } /* esta pista usa o mapa do lugar: o crédito aparece */
         const v = Math.max(0, Math.min(1, f)); barra.firstChild.style.transform = 'scaleX(' + v.toFixed(3) + ')'; barra.setAttribute('aria-valuenow', Math.round(v * 100));
         if(risco) risco.style.strokeDashoffset = String(100 - v * 100);
         const t = PASSOS[n]; if(t && txt.textContent !== t) txt.textContent = t;
@@ -98,7 +100,7 @@
      opc: { sk, ano, nivel, camera, assistir, semente, qualidade, prog(f, passo), aoCair() } */
   async function criar(tela, P, S, opc = {}){
     const p = pref(), prog = opc.prog || (() => {}); prog(.02, 'motor');
-    const C3D = await carregar(); prog(.08, 'motor');
+    const C3D = await carregar(); prog(.08, 'motor'); if(C3D.temLugar && C3D.temLugar(P)) prog(.08, 'mapa');
     let q = opc.qualidade || (p.qualidade === 'auto' ? sugerida() : p.qualidade);
     for(let vez = 0; ; vez++){
       let aberta = false;

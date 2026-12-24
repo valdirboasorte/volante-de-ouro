@@ -104,13 +104,13 @@ export class Pos {
         for(int i = 0; i < N; i++){ float t = (float(i) + g + .5) / float(N) - .5; vec2 q = uv + v * t; vec2 vq = texture(tVel, q).xy * uForca; float zq = lin(texture(tProf, q).r), k = zq < z0 * .97 ? clamp(length(vq * uTamS) / max(1., L * abs(t) * 2.), 0., 1.) : 1.; if(zq > z0 * 1.03) k *= clamp(length(texture(tVel, uv).xy * uForca * uTamS) / L * 1.5, 0., 1.); c += min(texture(tCor, q).rgb, vec3(60.)) * k; w += k; }
         o0 = vec4(c / w, 1.); }`, Object.assign({ tCor: T(), tVel: T(), uForca: T(.55), uQuadro: G.uQuadro, uTamS: T(new THREE.Vector2()) }, pj));
     /* desfoque de lente (câmeras de TV) */
-    this.pFoco = new Passe(PROF + `uniform sampler2D tCor; uniform vec4 uFoco; uniform vec2 uTamS; uniform float uQuadro;
+    this.pFoco = new Passe(PROF + `uniform sampler2D tCor; uniform vec4 uFoco; uniform vec2 uTamS; uniform float uQuadro; uniform int uAmos;
       float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
       float coc(float z){ return clamp((1. - uFoco.x / z) * uFoco.y, -uFoco.z, uFoco.z); }
       void main(){ float z = lin(texture(tProf, uv).r), r0 = coc(z); vec3 c = texture(tCor, uv).rgb; float w = 1., g = ign(gl_FragCoord.xy + 5.1 * mod(uQuadro, 32.)) * 6.283, R = max(abs(r0), uFoco.z * .5);
         if(uFoco.z < .5){ o0 = vec4(c, 1.); return; }
-        for(int i = 0; i < 26; i++){ float r = sqrt((float(i) + .5) / 26.) * R, a = float(i) * 2.39996 + g; vec2 q = uv + vec2(cos(a), sin(a)) * r / uTamS; float zq = lin(texture(tProf, q).r), rq = coc(zq), k = smoothstep(r - 1.5, r + .5, zq > z ? min(abs(rq), abs(r0) + .5) : abs(rq)); vec3 s = min(texture(tCor, q).rgb, vec3(40.)); c += s * k; w += k; }
-        o0 = vec4(c / w, 1.); }`, Object.assign({ tCor: T(), uFoco: T(new THREE.Vector4(20, 10, 0, 0)), uTamS: T(new THREE.Vector2()), uQuadro: G.uQuadro }, pj));
+        for(int i = 0; i < uAmos; i++){ float r = sqrt((float(i) + .5) / float(uAmos)) * R, a = float(i) * 2.39996 + g; vec2 q = uv + vec2(cos(a), sin(a)) * r / uTamS; float zq = lin(texture(tProf, q).r), rq = coc(zq), k = smoothstep(r - 1.5, r + .5, zq > z ? min(abs(rq), abs(r0) + .5) : abs(rq)); vec3 s = min(texture(tCor, q).rgb, vec3(40.)); c += s * k; w += k; }
+        o0 = vec4(c / w, 1.); }`, Object.assign({ tCor: T(), uFoco: T(new THREE.Vector4(20, 10, 0, 0)), uAmos: T(26), uTamS: T(new THREE.Vector2()), uQuadro: G.uQuadro }, pj));
     /* brilho em cadeia */
     this.pDesce = new Passe(`uniform sampler2D tCor; uniform vec2 uT; uniform float uPrim;
       void main(){ vec3 s = vec3(0.); vec2 o[4] = vec2[4](vec2(-1, -1), vec2(1, -1), vec2(-1, 1), vec2(1, 1)); vec3 c = texture(tCor, uv).rgb * .125; vec3 q = vec3(0.);
@@ -166,7 +166,7 @@ export class Pos {
     const a = this.hist[this.i & 1], b = this.hist[(this.i + 1) & 1]; this.i++;
     U(this.pTAA, { tCor: this.junto.texture, tVel: vel, tHist: a.texture, uZera: this.zera || o.corte ? 1 : 0 }); this.pTAA.u.uJit.value.copy(o.jit); this.pTAA.u.uTamE.value.set(this.we, this.he); this.pTAA.u.uTamS.value.set(this.ws, this.hs); this.pTAA.rodar(r, b);
     let t = b.texture;
-    if(o.foco && o.foco[2] > .5){ U(this.pFoco, { tCor: t }); this.pFoco.u.uFoco.value.set(...o.foco, 0); this.pFoco.u.uTamS.value.set(this.ws, this.hs); this.pFoco.rodar(r, this.foc); t = this.foc.texture; }
+    if(o.foco && o.foco[2] > .5){ U(this.pFoco, { tCor: t }); this.pFoco.u.uFoco.value.set(...o.foco, 0); this.pFoco.u.uAmos.value = q.cadaCubo > 1 ? 16 : 26; this.pFoco.u.uTamS.value.set(this.ws, this.hs); this.pFoco.rodar(r, this.foc); t = this.foc.texture; }
     if(o.movimento > .01){ U(this.pMov, { tCor: t, tVel: vel, uForca: o.movimento }); this.pMov.u.uTamS.value.set(this.ws, this.hs); this.pMov.rodar(r, this.mov); t = this.mov.texture; }
     let s = t, w = this.ws, h = this.hs; const n = this.br.length;
     for(let i = 0; i < n; i++){ U(this.pDesce, { tCor: s, uPrim: i ? 0 : 1 }); this.pDesce.u.uT.value.set(1 / w, 1 / h); this.pDesce.rodar(r, this.br[i]); s = this.br[i].texture; w = this.br[i].width; h = this.br[i].height; }

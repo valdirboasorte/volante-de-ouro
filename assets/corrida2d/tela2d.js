@@ -895,7 +895,7 @@
       if(k === 'norte'){ p.camera = v ? 'norte' : 'perseguir'; if(!T.tres) T.R.modo = p.camera; }
       else if(k === 'faixa'){ p.toque = v ? 'faixa' : 'botoes'; C2D.Tela.aplicarFaixa(T); }
       else if(k === 'linha'){ p.linha = !!v; T.R.linha = !!v; }
-      else if(k === 'danosRed'){ p.danosRed = !!v; if(T.S && T.S.eu) T.S.eu.danoMult = v ? .3 : 1; }
+      else if(k === 'danosRed'){ p.danosRed = !!v; if(T.S && T.S.eu){ T.S.eu.danoMult = v ? .3 : 1; if(C2D.Dano && T.S.eu.partes) C2D.Dano.recalcular(T.S.eu); } }
       else if(k === 'ritmo'){ p.ritmo = v; T.escala = v; }
       else if(k === 'zoom'){ p.zoom = v; if(!T.tres) T.R.zoom = v; }
       else if(k === 'boxAuto'){ p.boxAuto = !!v; if(T.S && T.S.eu) T.S.eu.boxAuto = !!v; }

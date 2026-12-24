@@ -39,8 +39,19 @@ ok(arq.length > 8 && Object.keys(arv).length, 'as árvores têm folha e medida')
 ok(['3d', '2d', 'mapa', 'classica'].every(c => lista('capas').includes(c + '.webp')), 'as quatro capas da tela de escolha existem');
 const semCredito = ceus.filter(c => !cred.includes('`' + c + '`')).concat(nomes(arq).filter(a => !['arvores'].includes(a)).map(a => a.replace(/[-_.].*$/, '')).filter(a => !cred.includes('`' + a + '`')));
 ok(!semCredito.length && /CC0/.test(cred) && /The MIT License/.test(cred), 'toda foto e todo modelo tem a fonte escrita em CREDITOS.md', semCredito);
+const mao = lista('mao'), luvas = nomes(mao.filter(f => f.endsWith('.bin')));
+ok(['f1', 'aro', 'couro', 'manga'].every(l => luvas.includes(l) && ['_n', '_a'].every(k => mao.includes(l + k + '.avif'))) && luvas.every(l => cred.includes('`' + l + '`')) && /Copyright \(c\) 2019 Amazon/.test(cred), 'as luvas de cada época e a manga têm forma, relevo, sombra e crédito', luvas);
+const zlib = require('zlib'), lugares = lista('lugares').filter(f => f.endsWith('.bin')), dig = b => createHash('sha256').update(b).digest('hex').slice(0, 8), dados = ler('ferramentas', 'corrida3d', 'src', 'lugares-dados.js');
+const LUG = JSON.parse(/LUGARES = (\{.*\});/.exec(dados)[1]), MAR = JSON.parse(/MARCOS = (\{.*\});/.exec(dados)[1]), marcos = Buffer.from(fs.readFileSync(path.join(P3, 'marcos3d.js'), 'latin1').replace(/\r\n/g, '\n'), 'latin1');
+const ruins = lugares.filter(f => { const b = fs.readFileSync(path.join(P3, 'lugares', f)), id = f.slice(0, -4); if(LUG[id] !== dig(b) || !motor.includes(LUG[id])) return true; const u = b[0] === 31 ? zlib.gunzipSync(b) : b, h = JSON.parse(u.subarray(8, 8 + u.readUInt32LE(4))); return u.toString('latin1', 0, 4) !== 'LUG1' || h.id !== id || !js('!!TRACKS[' + JSON.stringify(id) + ']'); });
+ok(lugares.length > 30 && Object.keys(LUG).length === lugares.length && !ruins.length, lugares.length + ' circuitos com o lugar de verdade em volta, na versão que o motor pede', ruins);
+ok(lugares.every(f => cred.includes('`' + f.slice(0, -4) + '`')) && /colaboradores do OpenStreetMap/.test(cred) && /Open Database License/.test(cred), 'o mapa e o relevo de cada lugar têm a fonte escrita em CREDITOS.md');
+ok(MAR.v === dig(marcos) && motor.includes(MAR.v) && MAR.ids.length >= 20 && MAR.ids.every(id => LUG[id]), MAR.ids.length + ' circuitos com os marcos próprios, na versão que o motor pede');
+const REA = JSON.parse(/REAIS = (\{.*\});/.exec(ler('ferramentas', 'corrida3d', 'src', 'carros', 'reais-dados.js'))[1]), reais = Buffer.from(fs.readFileSync(path.join(P3, 'carros3d.js'), 'latin1').replace(/\r\n/g, '\n'), 'latin1');
+ok(REA.v === createHash('sha256').update(reais).digest('hex').slice(0, 10) && motor.includes(REA.v) && reais.length < 900 * 1024 && REA.anos.f1, 'os carros reais (F1 de ' + REA.anos.f1.join(' a ') + ') estão na versão que o motor pede');
 let peso = 0; const pesar = d => fs.readdirSync(d, { withFileTypes: true }).forEach(f => f.isDirectory() ? pesar(path.join(d, f.name)) : (peso += fs.statSync(path.join(d, f.name)).size)); pesar(P3);
-ok(peso < 26 * 1048576, 'a pasta toda pesa ' + (peso / 1048576).toFixed(1) + ' MB e só é baixada por quem abre o 3D');
+/* cada lugar só é baixado por quem corre nele: o que pesa numa corrida é o motor e um .bin */
+ok(peso < 34 * 1048576, 'a pasta toda pesa ' + (peso / 1048576).toFixed(1) + ' MB e só é baixada por quem abre o 3D');
 
 console.log('\nAs pistas');
 /* montar o relevo leva cerca de um segundo por pista: uma amostra de cada tipo (rua, oval, kart, autódromo) */

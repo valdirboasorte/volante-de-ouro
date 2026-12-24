@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 class Lista { constructor(T, n){ this.a = new T(n); this.n = 0; } cabe(q){ if(this.n + q > this.a.length){ const b = new this.a.constructor(Math.max(this.a.length * 2, this.n + q)); b.set(this.a); this.a = b; } } fim(){ return this.a.slice(0, this.n); } }
 const memo = new Map(), rgb = h => { if(typeof h !== 'string') return h; let c = memo.get(h); if(!c){ const q = h[0] === '#' ? h.slice(1) : 'cccccc', f = q.length === 3 ? q.split('').map(x => x + x).join('') : q; c = [parseInt(f.slice(0, 2), 16), parseInt(f.slice(2, 4), 16), parseInt(f.slice(4, 6), 16)]; memo.set(h, c); } return c; };
-export const T = { LISO: 0, METAL: 1, CONC: 2, VIDRO: 3, FACHADA: 4, PLACA: 5, CHAPA: 6, PNEU: 7, LUZ: 8, PALHA: 9, MADEIRA: 10, PANO: 11, ESCURO: 12, TELA: 13, TRELICA: 14, BANCO: 15, MATO: 16, TELHA: 17, TINTA: 18, TIJOLO: 19 };
+export const T = { LISO: 0, METAL: 1, CONC: 2, VIDRO: 3, FACHADA: 4, PLACA: 5, CHAPA: 6, PNEU: 7, LUZ: 8, PALHA: 9, MADEIRA: 10, PANO: 11, ESCURO: 12, TELA: 13, TRELICA: 14, BANCO: 15, MATO: 16, TELHA: 17, TINTA: 18, TIJOLO: 19, SACADA: 20, HOTEL: 21, GARAGEM: 22, PEDRA: 23, LED: 24, PISCINA: 25, PALACIO: 26, ESFERA: 27, TORRE: 28, JATO: 29, TELAO: 30, ACESO: 31, ARCOIRIS: 32, LETRA: 33, NEON: 34 };
 /* uma peça com frente: a = ao longo, h = para cima, l = para a esquerda (rumo do mundo 2D) */
 export function eixo(x, y, z, rumo){ const c = Math.cos(rumo), s = Math.sin(rumo); return { x, y, z, c, s, rumo, p(a, h, l){ return [x + a * c - l * s, y + h, z - a * s - l * c]; } }; }
 export class Bloco {
@@ -16,11 +16,11 @@ export class Bloco {
   som(a, b, c, d){ const S = this.sp, I = this.si; S.cabe(12); for(const q of [a, b, c, d]){ S.a[S.n++] = q[0]; S.a[S.n++] = q[1]; S.a[S.n++] = q[2]; } I.cabe(6); const o = this.ns; for(const q of [0, 1, 2, 0, 2, 3]) I.a[I.n++] = o + q; this.ns += 4; }
   /* caixa no eixo F. o: { som, sem:'fundo topo frente tras esq dir', tT (tipo do topo), cT (cor do topo), uv0 (desloca) } */
   caixa(F, a0, a1, h0, h1, l0, l1, cor, t, o = {}){
-    const p = (a, h, l) => F.p(a, h, l), s = o.sem || '', A = a1 - a0, H = h1 - h0, W = l1 - l0, k = o.som !== false, x0 = o.x0 || 0;
-    if(!s.includes('dir')) this.quad(p(a0, h0, l0), p(a1, h0, l0), p(a1, h1, l0), p(a0, h1, l0), o.cD || cor, o.tD != null ? o.tD : t, [x0, h0, x0 + A, h0, x0 + A, h1, x0, h1], k);
-    if(!s.includes('esq')) this.quad(p(a1, h0, l1), p(a0, h0, l1), p(a0, h1, l1), p(a1, h1, l1), o.cE || cor, o.tE != null ? o.tE : t, [x0, h0, x0 + A, h0, x0 + A, h1, x0, h1], k);
-    if(!s.includes('frente')) this.quad(p(a1, h0, l0), p(a1, h0, l1), p(a1, h1, l1), p(a1, h1, l0), cor, t, [0, h0, W, h0, W, h1, 0, h1], k);
-    if(!s.includes('tras')) this.quad(p(a0, h0, l1), p(a0, h0, l0), p(a0, h1, l0), p(a0, h1, l1), cor, t, [0, h0, W, h0, W, h1, 0, h1], k);
+    const p = (a, h, l) => F.p(a, h, l), s = o.sem || '', A = a1 - a0, H = h1 - h0, W = l1 - l0, k = o.som !== false, x0 = o.x0 || 0, v0 = h0 + (o.y0 || 0), v1 = h1 + (o.y0 || 0);
+    if(!s.includes('dir')) this.quad(p(a0, h0, l0), p(a1, h0, l0), p(a1, h1, l0), p(a0, h1, l0), o.cD || cor, o.tD != null ? o.tD : t, [x0, v0, x0 + A, v0, x0 + A, v1, x0, v1], k);
+    if(!s.includes('esq')) this.quad(p(a1, h0, l1), p(a0, h0, l1), p(a0, h1, l1), p(a1, h1, l1), o.cE || cor, o.tE != null ? o.tE : t, [x0, v0, x0 + A, v0, x0 + A, v1, x0, v1], k);
+    if(!s.includes('frente')) this.quad(p(a1, h0, l0), p(a1, h0, l1), p(a1, h1, l1), p(a1, h1, l0), cor, t, [0, v0, W, v0, W, v1, 0, v1], k);
+    if(!s.includes('tras')) this.quad(p(a0, h0, l1), p(a0, h0, l0), p(a0, h1, l0), p(a0, h1, l1), cor, t, [0, v0, W, v0, W, v1, 0, v1], k);
     if(!s.includes('topo')) this.quad(p(a0, h1, l0), p(a1, h1, l0), p(a1, h1, l1), p(a0, h1, l1), o.cT || cor, o.tT != null ? o.tT : t, [0, 0, A, 0, A, W, 0, W], k);
     if(s.includes('+fundo')) this.quad(p(a0, h0, l1), p(a1, h0, l1), p(a1, h0, l0), p(a0, h0, l0), o.cB || cor, o.tB != null ? o.tB : t, [0, 0, A, 0, A, W, 0, W]);
   }

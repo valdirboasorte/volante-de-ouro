@@ -3,7 +3,10 @@ import { formula } from './formula.js';
 import { fechado } from './fechado.js';
 import { prototipo } from './prototipo.js';
 import { frente, sprint, modificado, kart } from './outros.js';
+import { real } from './real.js';
+import { ficha } from './porta.js';
 export function CORPOS(est, D, q){
+  const v = est.indexOf('@'); if(v > 0){ const F = ficha(est.slice(v + 1)); if(F) return real(F, q, est.slice(v + 1)); } /* carro real: estilo@ficha */
   const [L, W] = D.dims || [5, 2], f = D.f || 'formula';
   if(f === 'formula'){ const F = C2D.Arte.FORM, p = Object.assign({}, F[D.base] || F['f1-2022'], D.over || {}); const Lb = (p.asaD ? p.asaD.x : p.bico[0]) - (p.asaT ? p.asaT.x - p.asaT.prof : p.motor[1]), sx = L / Math.max(3, Lb + .05); const I = formula(p, est, D.base, q); I.escala = [sx, W / 2, Math.max(.84, Math.min(1.03, sx))]; return I; }
   const N = Object.assign({}, D, { base: Object.assign({}, D.p || {}), over: D.over || {}, p: null });

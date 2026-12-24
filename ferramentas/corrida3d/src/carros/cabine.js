@@ -1,12 +1,13 @@
 /* Corrida 3D: o que se vê de dentro do carro (tela do painel, relógios, chaves, retrovisor).
    Tudo virado para o piloto, que olha para +x; y é a esquerda dele. */
-import { M, caixa, torno, barra, grade, muda } from './kit.js';
+import { M, caixa, torno, barra, grade, muda, gira, placa, lim } from './kit.js';
+import { mostra, mostrador, botao, chave, rotativo, parafuso } from './volantes.js';
 const PI = Math.PI;
 const disco = (O, x, y, z, perfil, n, m) => O.add(muda(torno(perfil, n), (u, v, w) => [x + v, y + u, z + w]), m);
 /* a tela viva (marcha, velocidade, posição, volta) numa caixa de carbono com pestana */
 export function painelTela(O, x, y, z, perto){
   O.add(caixa(x + .035, y, z + .012, .11, .265, .150, .022, 3), M.CARB); O.add(caixa(x + .03, y, z + .092, .13, .285, .016, .008, 2), M.ESPUMA); if(!perto) return; const a = .098, b = .054, f = x - .0215;
-  O.add(caixa(x - .018, y, z, .006, .216, .124, .008, 2), M.PRETO); O.add(grade([[[f, y + a, z + b], [f, y - a, z + b]], [[f, y + a, z - b], [f, y - a, z - b]]], false), M.TELA, { uv: [0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0], liso: 5 });
+  O.add(caixa(x - .018, y, z, .006, .216, .124, .008, 2), M.PRETO); mostra(O, f, y, z, 2 * a, 2 * b, 'tela', M.TELA);
 }
 /* chaves e botões no meio do carro */
 export function chaves(O, x, y, z){
@@ -28,3 +29,15 @@ export function relogios(O, x, y, z, perto, mat = M.ALU, larg = .40){
 export function retrovisor(O, x, y, z, larg, zT, perto){
   O.add(caixa(x, y, z, .028, larg, .060, .012, 2), M.PRETO); if(!perto) return; O.add(caixa(x - .016, y, z, .003, larg - .018, .047, .010, 1), M.ESP); O.add(barra([x + .007, y, z + .02], [x + .024, y, zT], .007, 6), M.PRETO);
 }
+/* o painel de Fórmula 1, uma chapa atrás do volante. V: o volante; larg: meia-largura livre na célula; topo: até onde pode subir.
+   'ponteiros': conta-giros grande no meio e relógios menores dos lados; 'tag': dois relógios e a caixa do computador em cima (McLaren TAG);
+   'digital': cristal líquido com o giro em barras */
+export function painelF1(O, tipo, V, larg, topo){
+  const g = V.inc * PI / 180, X = V.x + .088 * Math.cos(g), Z = V.z - .088 * Math.sin(g), R = { add: (s, m, op) => O.add(muda(gira(s, 'y', -V.inc), (x, y, z) => [x + X, y, z + Z]), m, op) }, h = Math.min(.19, (topo - Z) / Math.cos(g)), w = larg, zc = V.zc != null ? V.zc : lim(h - (tipo === 'tag' ? .098 : .060), .050, .078);
+  const C = []; for(let i = 0; i <= 18; i++){ const a = i / 18 * PI, c = Math.cos(a), s = Math.sin(a); C.push([Math.sign(c) * Math.pow(Math.abs(c), .62) * w, h * .45 + (h - h * .45) * Math.pow(s, .62)]); } C.push([-w, -.055], [-w * .62, -.085], [w * .62, -.085], [w, -.055]); R.add(placa(C, 'yz', .003, .004, null, { fino: .06 }), M.PRETO, { liso: 20 });
+  if(tipo === 'digital'){ R.add(caixa(-.004, 0, zc, .030, .162, .092, .010, 3), M.PRETO); R.add(caixa(-.0195, 0, zc, .003, .146, .080, .004, 1), M.CARB); mostra(R, -.0215, 0, zc, .126, .070, 'tela'); for(const s of [1, -1]){ rotativo(R, .0, s * Math.min(w - .020, .104), zc - .012, .0095, s > 0 ? M.OURO : M.LUZR, s * 35); chave(R, .001, s * Math.min(w - .020, .104), zc + .024, s); botao(R, .001, s * .050, zc - .078, .0072, s > 0 ? M.LUZB : M.BRANCO); } for(const y of [-.054, 0, .054]) mostraLuz(R, -.0205, y, zc + .0420, y ? M.LUZR : M.OURO, .0028); }
+  else if(tipo === 'tag'){ for(const s of [1, -1]) mostrador(R, -.006, s * .054, zc, .036, s > 0 ? 'giro' : 'rel'); mostraLuz(R, -.001, 0, zc + .022, 40, .0052); const zz = Math.min(h + .004, zc + .088); R.add(caixa(.010, 0, zz, .050, .124, .060, .010, 3), M.PRETO); R.add(caixa(-.0155, 0, zz, .003, .108, .048, .004, 1), M.PRETO); mostra(R, -.0176, -.008, zz, .070, .021, [0, 0, 512, 150]); for(const [z, m] of [[.013, M.ALU], [0, M.ALU], [-.013, M.LUZR]]) mostraLuz(R, -.017, .040, zz + z, m, .0030); botao(R, .001, -.098, zc - .010, .0095, M.PRETO); botao(R, .001, .100, zc - .006, .0100, M.LUZR); }
+  else { mostrador(R, -.008, 0, zc + .004, .044, 'giro'); for(const s of [1, -1]){ mostrador(R, -.004, s * Math.min(.083, w - .036), zc + .016, .0265, s > 0 ? 'pqA' : 'pqB'); const y = s * Math.min(.090, w - .026); chave(R, .001, y, zc - .034, s); chave(R, .001, y - s * .018, zc - .034, 1); botao(R, .001, s * .050, zc - .046, .0066, s > 0 ? M.LUZR : M.OURO); } }
+  for(const s of [1, -1]) for(const z of [-.042, h * .40]) parafuso(R, .001, s * (w - .009), z, .0036);
+}
+const mostraLuz = (O, x, y, z, m, r = .0034) => { O.add(muda(torno([[.0003, -.004], [r * .55, -.0034], [r, -.0012], [r, .001]], 14), (u, v, w) => [x + v, y + u, z + w]), m); O.add(muda(torno([[r * 1.02, -.0012], [r * 1.34, -.0012], [r * 1.4, .001]], 14), (u, v, w) => [x + v, y + u, z + w]), M.ALU); };

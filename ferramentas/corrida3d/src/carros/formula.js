@@ -1,7 +1,7 @@
 /* Corrida 3D: os carros de fórmula, dos charutos dos anos 60 à F1 de 2026. As medidas vistas de
    cima vêm do desenho 2D (arte2d/estilos2d); aqui entram as alturas e o que só se vê de lado. */
-import { M, Obra, casco, lateral, cortar, rareia, tubo, barra, torno, caixa, placa, lamina, asa, caminho, dois, espelha, move, muda, gira, grade, tampa, lim, mist, suave, secao, tabela } from './kit.js';
-import { piloto, volante } from './piloto.js';
+import { M, Obra, PARTE, casco, lateral, cortar, rareia, tubo, barra, torno, caixa, placa, lamina, asa, caminho, dois, espelha, move, muda, gira, grade, tampa, lim, mist, suave, secao, tabela } from './kit.js';
+import { piloto } from './piloto.js';
 import { relogio } from './cabine.js';
 
 /* alturas por base: bz/bh = bico (centro, meia altura); ab/at = base e topo do chassi na antepara; aro = beirada do cockpit; nuca; air = topo da entrada de ar; rabo = topo na traseira; dz/tz = asas; era */
@@ -70,14 +70,16 @@ export function formula(p, est, base, q = 1){
   let S = casco(L, q, { nx: 84 });
   /* o buraco do cockpit */
   const bur = E >= 5 ? caixaArr(meio + .01, 0, (c0 - c1) / 2 + .01, cw * .90, cw * .72) : caixaArr(meio, 0, (c0 - c1) / 2, cw * .92, cw * .82);
-  const K = cortar(S, (x, y, z) => z < .4 ? 1 : bur(x, y)); O.add(K.fora, M.PINT, { peca: P });
+  const K = cortar(S, (x, y, z) => z < .4 ? 1 : bur(x, y)), iC = O.m.length, xB = Math.min(fx + .33, px - .16); O.add(K.fora, M.PINT, { peca: P });
+  /* o bico sai na antepara, à frente da suspensão; atrás do banco, a pele que cobre o motor */
+  O.partir(PARTE.bico, x => xB - x, { de: iC }); if(E >= 3) O.partir(PARTE.capo, (x, y, z) => Math.max(x - c1 + .16, .105 - z), { de: iC }); else O.partir(PARTE.carenagem, (x, y, z) => Math.max(x - c1 + .12, .30 - z), { de: iC }); info.dentro = { xB, sec: tabela(L)(xB), x0: c1 - .18, x1: tx + .30, wb: Math.max(.20, Math.min(cw * 1.3, .36)), zb: nuca - .06, eixo: tx, abre: E >= 3, voa: true, zt: E === 3 ? .60 : .56, motor: /^fe/.test(base) ? 'el' : /^(f4|formulaFord)$/.test(base) || /^f3-(19|200)/.test(est || '') || /^f2-19/.test(est || '') ? 'i4' : /^(indy|cart|usac|champ|dp01|ir)/.test(est || '') ? 'v8t' : E >= 7 ? 'hib' : E === 6 || E === 3 ? 'v8' : 'v10' };
   const volta = K.voltas.sort((a, b) => b.length - a.length)[0];
   if(volta){ const v = rareia(volta, q > .7 ? .03 : .06); v.pop(); O.add(tubo(v, mod ? [.010, .008] : [.013, .011], fino ? 8 : 5, { fecha: true }), mod ? M.PRETO : M.COURO); const cam = [v, v.map(a => [mist(a[0], meio, .06), a[1] * .92, a[2] - .05]), v.map(a => [mist(a[0], meio, .08), a[1] * .92, .30]), v.map(a => [mist(a[0], meio, .3), a[1] * .7, .14])]; let ar = 0; for(let i = 0; i < v.length; i++){ const a = v[i], b = v[(i + 1) % v.length]; ar += a[0] * b[1] - b[0] * a[1]; } const s = grade(cam, ar > 0, true); tampa(s, cam[3], ar > 0); O.add(s, M.PRETO, { liso: 50 });
     if(q >= .9) O.add(dois(tubo(caminho([[c1 + .34, .085, .27], [mist(c0, c1, .40), .098, .36], [c0 - .06, .100, aro - .155], [c0 + .22, .080, .36], [c0 + .50, .07, .26]], 15), t => { const r = mist(.076, .050, t); return [r, r]; }, 14)), M.MAC); }
   info.aro = aro;
 
   /* ── entrada de ar e tampa do motor ── */
-  const xa = c1 - .045; let topoCapo = null;
+  O.parte = PARTE.carenagem; const xa = c1 - .045; let topoCapo = null;
   if(p.airbox === true && E >= 3 && !(E === 3)){
     const ind = /^indy|^ir|dp01/.test(est || ''), T = A.air, l = [
       [xa, nuca - .04, T - .125, T, .075, .125, .035, 2, 2.1, 0], [xa - .10, nuca - .10, T - .14, T + .008, .10, .145, .045, 2, 2.0, 0], [xa - .36, .44, .66, T - .005, mw0 * .60, mw0 * .66, .04, 2, 1.65, 0], [xa - .78, .34, .50, T - .075, mw0 * .74, mw0 * .80, .026, 2, 1.32, 0],
@@ -97,7 +99,7 @@ export function formula(p, est, base, q = 1){
   if(E === 3 && p.airbox){ O.add(casco([[c1 - .10, .62, .74, .83, .09, .13, .06, 2.4, 2.4, 0], [c1 - .25, .58, .72, .82, .13, .17, .07, 2.4, 2.4, 0], [c1 - .6, .50, .64, .74, .17, .19, .07, 2.4, 2.2, 0], [m1 + .35, .44, .53, .60, .12, .14, .05, 2.2, 2.2, 0]], q, { nx: 30 }), M.PINT); O.add(caixa(c1 - .098, 0, .74, .012, .17, .10, .04), M.PRETO); }
 
   /* ── laterais ── */
-  if(p.pods && !p.semPods){
+  O.parte = [PARTE.latE, PARTE.latD]; if(p.pods && !p.semPods){
     const [a, b, h, forma] = p.pods, yi = Math.min(cw * .9, bw * .8), esp = O.nova(); let l, duto = 3;
     const mm = (a + b) / 2;
     if(forma === 'esculpido'){ const z1 = est === 'f1-2026' ? .60 : .625; l = [
@@ -111,23 +113,23 @@ export function formula(p, est, base, q = 1){
       [a - .3, u ? .15 : .07, mist(z0, z1, .46), z1 + .01, yi, h, h * (u ? .76 : .94), h * .82, u ? 2.8 : 5, 4.4], [mm + .1, .06, .30, z1 - .02, yi * .9, h * .95, h * (u ? .78 : .9), h * .70, u ? 2.6 : 4, 3.4], [mist(a, b, .74), .055, .25, mist(z1, .30, E >= 6 ? .62 : .4), yi * .7, h * (E >= 5 ? .66 : .82), h * (E >= 5 ? .6 : .78), h * .42, 3, 2.6], [b + .12, .055, .2, mist(z1, .22, E >= 6 ? .85 : .6), yi * .45, h * (E >= 5 ? .43 : .62), h * (E >= 5 ? .4 : .58), h * .24, 2.6, 2.4], [b, .06, .18, mist(z1, .2, .95), yi * .4, h * (E >= 5 ? .34 : .52), h * (E >= 5 ? .32 : .5), h * .2, 2.4, 2.4]]; }
     if(duto){ O.add(dois(lateral(l, q, { de: 0, ate: 2, min: 3 })), M.PRETO, { peca: esp }); O.add(dois(lateral(l, q, { de: 2, fecha: true })), M.PINT, { peca: esp }); const y0 = yi + .01, y1 = l[1][5] * .985; O.add(dois(caixa(a - .24, (y0 + y1) / 2, (l[1][1] + l[1][3]) / 2, .02, y1 - y0, l[1][3] - l[1][1], .004, 1)), M.RAD); }
     else O.add(dois(lateral(l, q, { fecha: true })), M.PINT, { peca: esp });
-    info.pod = l; info.podA = a; info.podB = b; info.podH = h;
+    info.pod = l; info.podA = a; info.podB = b; info.podH = h; info.dentro.pod = { x: a - .34, y0: Math.max(l[1][4], info.dentro.wb) + .01, y1: h * .90, z0: Math.max(.08, l[1][1] + .01), z1: l[1][3] - .02 };
     if(forma === 'esculpido' && fino && est !== 'f1-2026') for(let i = 0; i < 6; i++) O.add(dois(gira(caixa(mm + .12 - i * .085, h * .47 - i * .012, 0, .05, .2 - i * .012, .004, .002, 1), 'z', 24, [mm + .12 - i * .085, h * .47, 0])).map((v, k, arr) => k % 3 === 2 ? v + zPod(l, arr[k - 2], Math.abs(arr[k - 1])) + .001 : v), M.PRETO);
     /* defletores das eras dos detalhes */
     if(p.barge && det){ const n = E >= 7 ? 4 : E === 6 ? 2 : 2; for(let i = 0; i < n; i++){ const t = i / n, x = mist(1.10, .62, t), y0 = mist(.36, .60, t), alt = E >= 7 ? mist(.44, .34, t) : .42; O.add(dois(lamina([[x, y0, .07], [x - .02, y0 + .01, alt * .6], [x - .07, y0 + .03, alt]], [[x - .22 - (n < 4 ? .22 : 0), y0 + .13, .055], [x - .24 - (n < 4 ? .2 : 0), y0 + .15, alt * .55], [x - .20 - (n < 4 ? .12 : 0), y0 + .12, alt * .95]], fino ? 8 : 4, 3, .006, (u, v) => [0, Math.sin(v * Math.PI) * .03, 0])), E >= 7 ? M.CARB : M.C1); } if(E >= 7) O.add(dois(lamina([[a + .22, h * .95, .06], [a + .17, h * 1.0, .32], [a + .12, h * .98, .56]], [[a + .10, h * 1.0, .055], [a + .05, h * 1.05, .32], [a + .0, h * 1.0, .60]], 8, 2, .006)), M.CARB); }
   }
 
   /* ── assoalho e difusor ── */
-  const pi = p.piso || (E >= 4 ? [.7, m1 + .35, h0(p)] : null);
+  O.parte = 0; const pi = p.piso || (E >= 4 ? [.7, m1 + .35, h0(p)] : null);
   if(pi){ const [a, b, h] = pi, c = [[a + .05, .16], [a, h * .52], [a - .1, h * .78], [a - .35, h * .93], [a - .9, h], [mist(a, b, .72), h], [b + .28, h * .985], [b + .1, h * .80], [b, h * .55]]; O.add(placa(c.concat(c.slice().reverse().map(k => [k[0], -k[1]])), 'xy', .043, .016, null, { fino: .3 }), M.CARB, { liso: 20 });
     if(E >= 8 && det){ O.add(dois(lamina([[a + .04, .22, .055], [a - .02, h * .55, .06], [a - .14, h * .80, .06], [a - .42, h * .945, .06]], [[a + .10, .24, .16], [a + .05, h * .55, .17], [a - .06, h * .80, .15], [a - .40, h * .955, .10]], 14, 2, .006)), M.CARB); for(let i = 0; i < 3; i++) O.add(dois(lamina([[a + .06, .30 + i * .11, .055], [a - .3, .36 + i * .12, .052]], [[a + .08, .30 + i * .11, .15 - i * .01], [a - .3, .36 + i * .12, .09]], 6, 2, .005)), M.CARB); O.add(dois(lamina([[a - .5, h * .955, .052], [mist(a, b, .5), h * 1.0, .052], [b + .5, h * 1.0, .052]], [[a - .5, h * .965, .085], [mist(a, b, .5), h * 1.02, .10], [b + .5, h * 1.01, .08]], 12, 1, .005)), M.CARB); }
     if(E >= 4){ const xd = Math.min(b, m1 + .3), zf = E >= 8 ? .30 : E >= 5 ? .24 : .26, ld = E >= 8 ? .52 : .48, xf = E >= 7 ? xd - .48 : xd - .34, R = []; for(let i = 0; i <= 8; i++){ const t = i / 8; const x = mist(xd + .12, xf, t), z = .046 + (zf - .046) * Math.pow(t, 1.55), r = []; for(let k = 0; k <= 10; k++){ const y = mist(-ld, ld, k / 10); r.push([x, y, z]); } R.push(r); } const s = grade(R, true).concat(grade(R.map(r => r.map(k => [k[0], k[1], k[2] + .008])), false)); O.add(s, M.CARB); for(const y of [.17, .33, ld]) O.add(dois(placa([[xd + .1, .045], [xf, .05 + (y === ld ? 0 : .03)], [xf, zf + .008], [mist(xd, xf, .6), mist(.05, zf, .42)]], 'xz', y, .006)), M.CARB); }
   } else if(E === 3){ O.add(caixa((bx + m1) / 2, 0, .07, bx - m1 - .1, .5, .03, .01), M.PRETO); }
 
   /* ── asa dianteira ── */
-  if(p.asaD) asaDianteira(O, p, A, E, q, est, det, fino);
+  if(p.asaD){ O.parte = PARTE.asaD; asaDianteira(O, p, A, E, q, est, det, fino); O.parte = 0; }
   /* ── asa traseira ── */
-  if(p.asaT) asaTraseira(O, p, A, E, q, est, det, fino, info);
+  if(p.asaT){ O.parte = PARTE.asaT; asaTraseira(O, p, A, E, q, est, det, fino, info); O.parte = 0; }
   else if(p.difusor){ O.add(dois(placa([[m1 + .5, .30], [m1 + .1, .52], [m1 - .28, .64], [m1 - .42, .60], [m1 - .34, .40], [m1 + .1, .26]], 'xz', .50, .012, (x, z) => (z - .3) * .32)), M.PINT); O.add(asa([[0, .43, m1 + .05, .3, 6, .08, .05], [.42, .44, m1 + .05, .3, 6, .08, .05]], q), M.CARB); }
 
   /* ── traseira: câmbio, estrutura de impacto e luz ── */
@@ -146,9 +148,10 @@ export function formula(p, est, base, q = 1){
 
   /* ── retrovisores ── */
   const xr = c0 + (mod ? .14 : .10), yr = cw + (E >= 7 ? .36 : E >= 5 ? .30 : .26), zr = aro + (mod ? .095 : .10); info.espelhos = [];
-  if(E >= 2){ const cas = casco([[xr + .05, zr - .012, zr, zr + .012, .05, .06, .05, 2, 2, 0], [xr + .035, zr - .03, zr, zr + .03, .075, .088, .07, 3, 3, 0], [xr, zr - .038, zr, zr + .038, .085, .097, .08, 4, 4, 0], [xr - .035, zr - .036, zr, zr + .036, .085, .095, .08, 4, 4, 0]], q * .5, { nx: 12 }); O.add(dois(cas.map((v, i) => i % 3 === 1 ? v + yr : v)), mod ? M.PINT : M.C1, { reg: 'T' }); O.add(dois(caixa(xr - .036, yr, zr, .003, .165, .058, .002, 1)), M.ESP); O.add(dois(barra([xr + .01, yr - .07, zr - .02], [xr - .02, cw * 1.12, aro - .02], [.012, .004], 6)), M.CARB); if(E >= 7) O.add(dois(barra([xr + .01, yr + .02, zr - .03], [xr + .0, Math.min(yr, h0(p) * .9), .57], [.012, .004], 6)), M.CARB); }
+  if(E >= 5) O.parte = [PARTE.espE, PARTE.espD]; if(E >= 2){ const cas = casco([[xr + .05, zr - .012, zr, zr + .012, .05, .06, .05, 2, 2, 0], [xr + .035, zr - .03, zr, zr + .03, .075, .088, .07, 3, 3, 0], [xr, zr - .038, zr, zr + .038, .085, .097, .08, 4, 4, 0], [xr - .035, zr - .036, zr, zr + .036, .085, .095, .08, 4, 4, 0]], q * .5, { nx: 12 }); O.add(dois(cas.map((v, i) => i % 3 === 1 ? v + yr : v)), mod ? M.PINT : M.C1, { reg: 'T' }); O.add(dois(caixa(xr - .036, yr, zr, .003, .165, .058, .002, 1)), M.ESP); O.add(dois(barra([xr + .01, yr - .07, zr - .02], [xr - .02, cw * 1.12, aro - .02], [.012, .004], 6)), M.CARB); if(E >= 7) O.add(dois(barra([xr + .01, yr + .02, zr - .03], [xr + .0, Math.min(yr, h0(p) * .9), .57], [.012, .004], 6)), M.CARB); }
 
   /* ── proteção da cabeça ── */
+  O.parte = 0;
   if(p.halo && !p.semHalo){ const z = .80, xf = c0 - .015, mt = p.haloLed ? M.C2 : M.CARB; const an = [[c1 + .03, .285, nuca + .015], [c1 + .10, .292, .772], [mist(c0, c1, .55), .270, .822], [mist(c0, c1, .25), .208, .845], [xf - .045, .10, .846], [xf, 0, .842]], arco = an.concat(an.slice(0, -1).reverse().map(k => [k[0], -k[1], k[2]])); O.add(tubo(caminho(arco, Math.round(46 * Math.max(.4, q))), t => { const k = Math.abs(t - .5) * 2; return [mist(.030, .024, k), mist(.024, .021, k)]; }, fino ? 12 : 7, { n: 2.4 }), M.PINT, { reg: 'haloT' }); O.add(tubo(caminho([[xf + .010, 0, .836], [xf + .085, 0, .762], [xf + .235, 0, aro + .02], [xf + .30, 0, aro - .04]], 12), t => [mist(.0125, .0165, t), mist(.036, .036, t)], fino ? 12 : 7), M.PINT, { reg: 'haloT' }); O.add(dois(caixa(c1 + .02, .285, nuca - .02, .12, .05, .09, .02)), M.PINT, { reg: 'T' }); info.halo = true; }
   if(p.aeroscreen){ const z0 = aro + .0, n = Math.round(30 * Math.max(.5, q)), B = [], T = []; for(let i = 0; i <= n; i++){ const a = mist(-1, 1, i / n), g = a * Math.PI * .5, x = mist(c1 + .03, c0 + .20, Math.pow(Math.cos(g), .8)), y = Math.sin(g) * cw * 1.28; B.push([x, y, z0 - .01 + (1 - Math.cos(g)) * .09]); const xx = mist(c1 + .04, c0 - .02, Math.pow(Math.cos(g), .8)); T.push([xx, Math.sin(g) * cw * 1.16, .875 - .07 * Math.pow(Math.abs(a), 3)]); } O.vidro = (O.vidro || []).concat(grade([B, T], false)); O.add(tubo(T, [.017, .019], fino ? 10 : 6), M.CARB); O.add(tubo(B, [.016, .014], fino ? 8 : 5), M.CARB); O.add(tubo([[c0 + .17, 0, z0 + .02], [c0 + .04, 0, .80], [c0 - .03, 0, .872]], [.011, .02], 8), M.CARB); info.aeroscreen = true; }
   if(E <= 4){ /* para-brisa baixo e santantônio */

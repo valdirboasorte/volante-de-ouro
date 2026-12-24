@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { G, COMUM, material } from './luz.js';
 import { matSombra } from './sombra.js';
+import { Solta } from './carros/soltas.js';
 
 const PRE = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor };
 const CAB = 'precision highp float; precision highp int;', FCAB = CAB + ' precision highp sampler2DShadow; layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1;\n';
@@ -88,16 +89,20 @@ export class Linha {
   fim(){ this.o.removeFromParent(); this.g.dispose(); this.m.dispose(); }
 }
 
+/* um caco de carbono: chapa fina de cinco pontas, num cubo de lado 1 */
+function caco(){ const c = [[-.5, -.22], [-.06, -.5], [.5, -.30], [.24, .5], [-.34, .30]], v = [], n = c.length, t = (a, b, d) => v.push(...a, ...b, ...d); for(let i = 1; i + 1 < n; i++){ const A = c[0], B = c[i], C = c[i + 1]; t([A[0], .5, A[1]], [C[0], .5, C[1]], [B[0], .5, B[1]]); t([A[0], -.5, A[1]], [B[0], -.5, B[1]], [C[0], -.5, C[1]]); } for(let i = 0; i < n; i++){ const A = c[i], B = c[(i + 1) % n], p = [A[0], -.5, A[1]], q = [B[0], -.5, B[1]], r = [B[0], .5, B[1]], s = [A[0], .5, A[1]]; t(p, r, q); t(p, s, r); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3)); g.computeVertexNormals(); return g; }
 /* ── destroços: asas, painéis, lascas e rodas soltas ── */
 export class Destrocos {
   constructor(cena, cenaS){
-    const cx = new THREE.BoxGeometry(1, 1, 1), ro = new THREE.CylinderGeometry(.5, .5, 1, 22); ro.rotateX(Math.PI / 2); const mat = this.mat = material({ color: 0xffffff, roughness: .55, metalness: .05 }, { chave: 'detrito' }); this.cx = new THREE.InstancedMesh(cx, mat, 110); this.ro = new THREE.InstancedMesh(ro, mat, 24); this.sx = new THREE.InstancedMesh(cx, matSombra, 110); this.sr = new THREE.InstancedMesh(ro, matSombra, 24);
+    this.cena = cena; this.cenaS = cenaS; this.soltas = new Map(); const cx = caco(), ro = new THREE.CylinderGeometry(.5, .5, 1, 22); ro.rotateX(Math.PI / 2); const mat = this.mat = material({ color: 0xffffff, roughness: .55, metalness: .05 }, { chave: 'detrito' }); this.cx = new THREE.InstancedMesh(cx, mat, 110); this.ro = new THREE.InstancedMesh(ro, mat, 24); this.sx = new THREE.InstancedMesh(cx, matSombra, 110); this.sr = new THREE.InstancedMesh(ro, matSombra, 24);
     for(const m of [this.cx, this.ro]){ m.setColorAt(0, new THREE.Color()); cena.add(m); } for(const m of [this.sx, this.sr]) cenaS.add(m); for(const m of this.l = [this.cx, this.ro, this.sx, this.sr]){ m.frustumCulled = false; m.count = 0; } this.M = new THREE.Matrix4(); this.E = new THREE.Euler(); this.Q = new THREE.Quaternion(); this.v = new THREE.Vector3(); this.s = new THREE.Vector3(); this.k = new THREE.Color();
   }
-  andar(lista, piso){
-    let a = 0, b = 0; if(lista) for(const p of lista){ const f = !p.grande && p.t > 26 ? Math.max(0, 1 - (p.t - 26) / 6) : 1; if(f <= 0) continue; const y = piso(p.x, p.y); const roda = p.tipo === 'roda', H = roda ? 0 : p.tipo === 'asa' ? .05 : p.tipo === 'lasca' ? .02 : .06; if(roda){ if(b >= 24) continue; const mov = Math.hypot(p.vx, p.vy) > 1.2 || p.z > .05; this.v.set(p.x, y + p.z + (mov ? p.L / 2 : p.W / 2), -p.y); this.E.set(mov ? 0 : Math.PI / 2, mov ? Math.atan2(p.vy, p.vx) : p.a, 0, 'YXZ'); this.s.set(p.L, p.L, p.W); } else { if(a >= 110) continue; const ar = p.z > .02 ? p.t * p.w * .6 : 0; this.v.set(p.x, y + p.z + H / 2 + .01, -p.y); this.E.set(ar, p.a, ar * .7 + (p.sem - .5) * .1, 'YXZ'); this.s.set((p.ao === 'y' ? p.W : p.L) * f, H, (p.ao === 'y' ? p.L : p.W) * f); }
+  /* dono(id): o carro 3D de onde a peça saiu, ou nada */
+  andar(lista, piso, dono){
+    const L = this.soltas; if(L.size) for(const [p, s] of L) if(!lista || lista.indexOf(p) < 0){ if(s) s.fim(); L.delete(p); }
+    let a = 0, b = 0; if(lista) for(const p of lista){ if(p.grande && p.parte && dono){ let s = L.get(p); if(s === undefined && L.size < 26){ const k = dono(p.dono); if(k){ s = new Solta(this.cena, this.cenaS, k, p); if(!s.ok){ s.fim(); s = null; } L.set(p, s); } } if(s){ s.andar(piso); continue; } } const f = !p.grande && p.t > 26 ? Math.max(0, 1 - (p.t - 26) / 6) : 1; if(f <= 0) continue; const y = piso(p.x, p.y); const roda = p.tipo === 'roda', H = roda ? 0 : p.tipo === 'asa' ? .05 : p.tipo === 'lasca' ? .02 : .06; if(roda){ if(b >= 24) continue; const mov = Math.hypot(p.vx, p.vy) > 1.2 || p.z > .05; this.v.set(p.x, y + p.z + (mov ? p.L / 2 : p.W / 2), -p.y); this.E.set(mov ? 0 : Math.PI / 2, mov ? Math.atan2(p.vy, p.vx) : p.a, 0, 'YXZ'); this.s.set(p.L, p.L, p.W); } else { if(a >= 110) continue; const ar = p.z > .02 ? p.t * p.w * .6 : 0; this.v.set(p.x, y + p.z + H / 2 + .01, -p.y); this.E.set(ar, p.a, ar * .7 + (p.sem - .5) * .1, 'YXZ'); this.s.set((p.ao === 'y' ? p.W : p.L) * f, H, (p.ao === 'y' ? p.L : p.W) * f); }
       this.Q.setFromEuler(this.E); this.M.compose(this.v, this.Q, this.s); if(roda){ this.ro.setMatrixAt(b, this.M); this.sr.setMatrixAt(b, this.M); this.ro.setColorAt(b, this.k.set('#17181a')); b++; } else { this.cx.setMatrixAt(a, this.M); this.sx.setMatrixAt(a, this.M); this.cx.setColorAt(a, this.k.set(p.tipo === 'asa' ? '#1b1d20' : p.cor || '#888')); a++; } }
     this.cx.count = this.sx.count = a; this.ro.count = this.sr.count = b; if(a || b || this.tinha) for(const m of this.l){ m.instanceMatrix.needsUpdate = true; if(m.instanceColor) m.instanceColor.needsUpdate = true; } this.tinha = a + b > 0;
   }
-  fim(){ this.l.forEach(m => { m.removeFromParent(); m.dispose(); }); this.cx.geometry.dispose(); this.ro.geometry.dispose(); this.mat.dispose(); }
+  fim(){ for(const s of this.soltas.values()) if(s) s.fim(); this.soltas.clear(); this.l.forEach(m => { m.removeFromParent(); m.dispose(); }); this.cx.geometry.dispose(); this.ro.geometry.dispose(); this.mat.dispose(); }
 }
