@@ -13,6 +13,7 @@ import { montjuic, avus } from './antigas.js';
 import { caesars } from './vegas81.js';
 import { reims } from './franca.js';
 import { aintree } from './inglaterra.js';
+import { jerez, zandvoort, brands, donington, mosport } from './circuitos.js';
 const FEITOS = {
   mc: monaco,
   us_lvs: vegas,
@@ -53,6 +54,11 @@ const FEITOS = {
   us_det: detroit,
   ar: buenosaires,
   es_mon: montjuic,
-  de_avu: avus
+  de_avu: avus,
+  es_jer: jerez,
+  nl: zandvoort,
+  gb_bra: brands,
+  gb_don: donington,
+  ca_mos: mosport
 };
 export function marcos(id, C, H){ const f = FEITOS[id]; if(f) f(C, H); }

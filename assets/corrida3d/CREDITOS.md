@@ -95,6 +95,12 @@ Avisos das Terrain Tiles:
 Os marcos de cada pista (`marcos3d.js`: o túnel de Mônaco, a esfera de Las Vegas, a roda-gigante de Singapura e os
 outros) foram modelados para o jogo, em `ferramentas/corrida3d/src/marcos/`, sem modelo de terceiros.
 
+## Fotos olhadas para acertar carros, capacetes e pistas
+
+Os carros, as pinturas e os capacetes foram modelados e pintados para o jogo a partir de fotos e de desenhos de perfil do
+Wikimedia Commons, sobretudo os preparados por Auge=mit (CC BY-SA 4.0). Nenhuma dessas imagens está nos arquivos do jogo. A
+lista completa, com o nome de cada arquivo, fica em `ferramentas/corrida3d/REFERENCIAS.md`.
+
 ## Programa
 
 O motor usa a biblioteca [three.js](https://threejs.org), licença MIT:

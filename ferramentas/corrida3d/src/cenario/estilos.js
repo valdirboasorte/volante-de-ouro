@@ -7,8 +7,10 @@ const ARQ = {
   in: { forma: 'asa', cor: '#d3d7da', baixo: '#aeb4b9', banco: ['#d9dcdd', '#c9402e', '#2f8f52'] },
   kr: { forma: 'asa', cor: '#eceef0', baixo: '#b9bfc4', banco: ['#3a5f9a', '#c9ced3'] },
   hu: { forma: 'trelica', viga: '#2f7a4c', cor: '#e4e6e4', banco: ['#2c2f33'], ate: 2024 },
-  cn: { banco: ['#c0272d', '#d9dbde'] }, es_cat: { banco: ['#c9372c', '#eceae4'] }, it: { banco: ['#2f7a4c', '#e9e7e0', '#c9372c'] },
-  bh: { banco: ['#c0272d', '#eceae4'] }, nl: { banco: ['#e07a1f', '#d9dbde'] }, us_cot: { banco: ['#9aa1a8'] }, be: { banco: ['#3b6ea8', '#c9a63a'] }, au_ade: { banco: ['#8d9399'] }
+  cn: { banco: ['#c0272d', '#d9dbde'] }, es_cat: { banco: ['#c9372c', '#eceae4'], forro: '#7b8084', nome: ['Barcelona', '#4c5054', '#f4f5f5'] }, it: { banco: ['#2f7a4c', '#e9e7e0', '#c9372c'] },
+  bh: { banco: ['#c0272d', '#eceae4'] }, nl: { banco: ['#e07a1f', '#d9dbde'], nome: ['ZANDVOORT', '#1c2f45', '#ffffff'], de: 2020 },
+  pt_est: { banco: ['#3a6cb4', '#cfdcea'], forro: '#c9d3dd', nome: ['Estoril', '#1f3f7a', '#ffffff'] }, es_jer: { banco: ['#d9dbde', '#c9372c'], nome: ['JEREZ', '#c4262e', '#ffffff'], de: 1992 }, de_hoc: { banco: ['#c9ccd0', '#8f979d'], nome: ['HOCKENHEIMRING', '#23272b', '#ffffff'] },
+  za: { banco: ['#b9bcc0'], nome: ['KYALAMI', '#2b2e33', '#ffffff'], de: 2015 }, fr_ric: { banco: ['#2f6fc0', '#d9dbde', '#c9372c'], nome: ['PAUL RICARD', '#1d3f86', '#ffffff'], de: 2002 }, es_mad: { nome: ['MADRING', '#c4262e', '#ffffff'] }, us_cot: { banco: ['#9aa1a8'] }, be: { banco: ['#3b6ea8', '#c9a63a'] }, au_ade: { banco: ['#8d9399'] }
 };
 /* lajes: a cor de cada andar dos boxes, de baixo para cima; arcos: a fachada em arcos com painéis cor de tijolo */
 const BOXES = {

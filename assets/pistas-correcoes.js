@@ -323,7 +323,9 @@ const PistasCorrecoes = (function(){
     return r;
   }
   /* escapes de asfalto que mudam a corrida naquele lugar: [de, até, lado (1 esquerda), do ano, ao ano]. A brita voltou ao Raidillon em 2022 */
-  const LISAS = { be: [[935, 1300, 1, 2007, 2021], [935, 1300, -1, 2007, 2021], [2270, 2440, 1, 2007, 2100], [2360, 2470, -1, 2007, 2100]] };
+  const LISAS = { be: [[935, 1300, 1, 2007, 2021], [935, 1300, -1, 2007, 2021], [2270, 2440, 1, 2007, 2100], [2360, 2470, -1, 2007, 2100]],
+    /* Paul Ricard: desde a reforma de 2002 as escapes são de asfalto liso com listras azuis e vermelhas, a volta toda */
+    fr_ric: [[0, 5838, 1, 2002, 2100], [0, 5838, -1, 2002, 2100]] };
   function instalar(){
     if(typeof Pista === 'undefined' || Pista.__chegadaReal) return;
     Pista.__chegadaReal = true;

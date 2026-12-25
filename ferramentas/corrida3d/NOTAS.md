@@ -51,6 +51,19 @@ three.js: X = x, Z = −y, Y = altura. O carro olha para +X e o lado esquerdo de
 - `carros/` monta os 183 estilos: `familias.js` diz as formas de cada um, `formula`, `prototipo`,
   `fechado` e `outros` são as carrocerias, `cabine.js` é o que o piloto vê, `vestir.js` põe pintura,
   logos e número (as mesmas de `pinturas2d.js` e `marcas2d.js`) e escolhe o modelo da época.
+- `carros/real.js` monta a Fórmula 1 de cada ano a partir de fichas (`fichas*.js`: perfil do casco, laterais, asas, rodas e
+  suspensão medidos em desenhos e fotos). `garagem.js` diz que ficha, que pintura e que pneu cada equipe usa em cada ano: a
+  primeira linha que casa com o nome e com o ano vale. As pinturas estão em `libreas*.js` e usam o pincel de `librea.js`;
+  `SI(...)`, em `libreaspeq.js`, faz uma equipe pequena numa linha. Vão num arquivo à parte (`carros3d.js`, gerado), baixado
+  só quando alguém corre de F1.
+- `carros/soltas.js` e `soltas-bits.js` tiram do carro a peça que a simulação quebrou (`assets/corrida2d/dano2d.js`) e a
+  deixam rolar pela pista; `carros/cockpits.js`, `volantes.js` e `maos.js` são o que o piloto vê.
+- `lugar.js` lê o lugar real de cada circuito (`assets/corrida3d/lugares/*.bin`: relevo, ruas, prédios, água e árvores),
+  montado por `lugares/montar.mjs <id>` com as opções de `lugares/pistas.mjs`. O `.bin` guarda a largada: se ela mudar em
+  `pistas-correcoes.js`, monte de novo e rode `construir.mjs`.
+- `marcos/` são as construções que identificam a pista (o túnel de Mônaco, a esfera de Las Vegas, o disco de Jerez), cada uma
+  numa função; `marcos/indice.js` liga a função à pista e `marcos3d.js` (gerado) só é baixado por quem corre ali.
+  `cenario/estilos.js` guarda o telhado, os bancos e o nome das arquibancadas de cada autódromo.
 - `equipe.js` são os mecânicos do pit stop; `cameras.js`, as câmeras; `pos.js`, exposição, brilho,
   borrão de movimento, profundidade de campo e a curva de filme.
 
@@ -158,7 +171,7 @@ site, gere e publique o Worker junto**: com um velho e outro novo, a pista do se
 
 ## Testes
 
-- `node testar-malha.mjs [estilo…]`: monta os 183 carros e confere furo, face virada, roda fora do
+- `node testar-malha.mjs [estilo…]`: monta os 183 estilos e os mais de 500 carros reais e confere furo, face virada, roda fora do
   lugar e câmera dentro da lataria.
 - `node testes/corrida3d.js` (na raiz): a ponte, as listas, os textos, as mídias e os créditos.
 - `node testes/corrida2d.js`: entre outras coisas, a volta limpa da IA nas pistas onde ela errava. A freada
@@ -179,5 +192,9 @@ site, gere e publique o Worker junto**: com um velho e outro novo, a pista do se
 
 - O multiplayer continua em 2D.
 - Precisa de WebGL 2 com textura de ponto flutuante; sem isso o botão 3D aparece desligado.
-- A altura do terreno é inventada: morros suaves de acordo com o lugar, não a topografia real.
+- O relevo é real nas pistas com arquivo em `lugares/`; nas outras, os morros são inventados.
+- O traçado é um só por circuito (o atual, com o ano em que começou a valer): Interlagos de 1978 corre no traçado de 1990, e a
+  tela avisa. Hockenheim com a floresta, a Spa de 14 km e o Österreichring antigo não existem no jogo.
+- Muitas pinturas de equipes pequenas e parte dos capacetes foram feitas de memória, sem foto. Os carros sem ficha própria usam
+  a do modelo mais parecido (`garagem.js`).
 - Targa Florio e Mille Miglia (72 e 1597 km) não abrem na pista, nem em 2D nem em 3D: só no mapa.
