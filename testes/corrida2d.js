@@ -41,6 +41,11 @@ const r1 = J.run(`(() => {
         if(!(P.seco.v[i] > 0) || !isFinite(P.seco.v[i])){ prob.push('velocidade'); break; }
       }
       if(!(P.Tref > 0) || !(P.f > .4 && P.f < 2.6)) prob.push('calibração f=' + P.f);
+      /* o pit lane, com o muro dele, não entra no trecho vizinho (Vallelunga, Velopark, Salvador e as ruas da Fórmula E) */
+      if(!P.kart) for(let q = 0; q <= P.box.comp; q += P.ds){
+        const i = Math.floor((P.box.ini + q) / P.ds) % P.n, d = P.box.dEm(P.box.ini + q);
+        if(d != null && P.meia + (d > 0 ? P.livreE : P.livreD)[i] < Math.abs(d) + P.box.larg / 2 + .75){ prob.push('pit lane no muro do vizinho, a ' + Math.round(q) + ' m da entrada'); break; }
+      }
       if(prob.length) ruins.push(id + ': ' + prob.join(', '));
     } catch(e){ ruins.push(id + ': ' + e.message); }
   }
@@ -136,6 +141,25 @@ const r5 = J.run(`(() => {
 ok(r5.tz === 0 && r5.tg === 0 && r5.tl === 1, 'tolerante: zebra e toque rápido na grama não contam, saída longa conta');
 ok(r5.rz === 1 && r5.dl === 0, 'rigoroso conta a zebra; desligado não conta nada');
 ok(r5.t5 === 0 && r5.t6 === 5 && r5.t8 === 10 && r5.r4 === 5, `punições: tolerante ${r5.t5}/${r5.t6}/${r5.t8} s, rigoroso ${r5.r4} s no 4º aviso`);
+
+/* 6. "voltar à pista" dentro dos boxes não existe: a parada continua, o pneu é trocado e o carro sai sozinho */
+const r6 = J.run(`(() => {
+  const carros = [{ id: 'ME', me: true, nome: 'Eu', grid: 1 }, { id: 'B', nome: 'B', grid: 2, ia: { ritmo: .9 } }];
+  const S = C2D.Sessao.criar({ trkId: 'br_int', ano: 2024, sk: 'f1', nivel: 0, tipo: 'corrida', voltas: 10, carros, semente: 4 }), P = S.P, c = S.eu;
+  S.estado = 'pista'; S.verdeEm = 0; S.ordem = C2D.Corrida.ordem(S); S.ordem.forEach((x, k) => x.pos = k + 1);
+  C2D.Carro.posicionar(c, P, P.box.ini + 30, P.box.lado * (P.meia + 2)); c.v = 20; c.boxPneu = 'H';
+  const o = { fases: [], botao: 0, salto: 0 }; let t = 0, tentou = 0;
+  while(t < 90 && !(o.fases.length && !c.box)){
+    C2D.Sessao.passo(S, { steer: 0, acel: 0, freio: 0, uma: {} }, C2D.DT); t += C2D.DT;
+    if(!c.box) continue;
+    if(o.fases[o.fases.length - 1] !== c.box.fase) o.fases.push(c.box.fase);
+    if(C2D.Sessao.podeVoltar(S, c)) o.botao++;
+    if(c.box.fase === 'parado' && S.t - c.box.desde > 1 && !tentou){ tentou = 1; const s = c.s, d = c.d; C2D.Sessao.voltarPista(S, c); o.salto = Math.abs(c.s - s) + Math.abs(c.d - d); }
+  }
+  return Object.assign(o, { tentou, fora: !c.box, pneu: c.pneu.c, paradas: c.paradas, t: Math.round(t) });
+})()`);
+ok(r6.tentou === 1 && r6.salto === 0 && r6.botao === 0, 'nos boxes não há "voltar à pista": ' + JSON.stringify(r6));
+ok(r6.fases.join('>') === 'entrando>parado>saindo' && r6.fora && r6.paradas === 1 && r6.pneu === 'H', 'a parada termina depois da tentativa: ' + JSON.stringify(r6));
 
 console.log(falhas ? falhas + ' falha(s) de ' + n : `corrida 2D: ${r1.feitas} pistas montadas (${r1.longas.length} estradas longas de fora), ${n} verificações, tudo certo`);
 process.exitCode = falhas ? 1 : 0;

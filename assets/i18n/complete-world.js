@@ -463,6 +463,7 @@
     ['configuração de {0}{1}; a de {2} era outra','layout from {0}{1}; the {2} layout was different','configuración de {0}{1}; la de {2} era distinta','{0}{1}の仕様。{2}年は異なる形状だった'],
     [' em diante',' onward',' en adelante','年以降'],
     ['largura da pista (padrão da categoria)','track width (category default)','anchura de pista (estándar de la categoría)','コース幅（カテゴリーの標準値）'],
+    ['traçado da época, refeito pelo mapa atual e por desenhos históricos','period layout, rebuilt from the current map and historical drawings','trazado de la época, rehecho con el mapa actual y dibujos históricos','当時のレイアウト。現在の地図と歴史的な図から復元'],
     ['boxes e pit lane (posição aproximada)','pits and pit lane (approximate position)','boxes y pit lane (posición aproximada)','ピットとピットレーン（概略位置）'],
     ['altimetria (pista plana)','elevation (flat track)','altimetría (pista plana)','標高（平坦なコース）'],
     ['zebras, áreas de escape e cenário (gerados a partir das curvas)','curbs, runoff and scenery (generated from corners)','pianos, escapatorias y entorno (generados a partir de las curvas)','縁石、ランオフ、周辺風景（コーナーから生成）'],

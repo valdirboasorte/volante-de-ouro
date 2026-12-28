@@ -222,6 +222,8 @@
        velocidade ninguém encosta nele (os fiscais seguram quem vem). A volta não vale */
     voltarPista(S, c){
       const P = S.P;
+      /* nos boxes quem leva o carro é a equipe: tirá-lo dali no meio da troca o deixava andando sozinho pela pista */
+      if(c.box) return;
       /* na corrida, carro destruído não volta; no treino e na classificação a equipe entrega o carro consertado */
       if(c.destruido && S.tipo === 'corrida') return;
       if(c.destruido && C2D.Dano) C2D.Dano.reparar(c, true);
@@ -234,6 +236,7 @@
       S.eventos.push({ t: S.t, tipo: 'voltouPista', a: c.id });
     },
     podeVoltar(S, c){
+      if(c.box || c.estado === 'fora' || c.estado === 'chegou') return false;
       const rel = Math.abs(C2D.ang(c.psi - S.P.hd[c.i]));
       return c.v < 4 && (rel > 1.2 || c.parado > .8 || Math.abs(c.d) > S.P.meia + 1);
     }

@@ -23,7 +23,7 @@ const html = lf(fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8'));
 const blocos = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 const VERSAO = versaoDosBlocos(blocos);
 
-const DADOS = ['historico.js', 'nascimentos.js', 'escalacoes.js', 'vencedores.js', 'tracados.js', 'tracados-aprox.js', 'tracados-svg.js']
+const DADOS = ['historico.js', 'nascimentos.js', 'escalacoes.js', 'vencedores.js', 'tracados.js', 'tracados-aprox.js', 'tracados-svg.js', 'tracados-epocas.js']
   .map(f => path.join(RAIZ, 'dados', f)).filter(f => fs.existsSync(f));
 /* depois do jogo, como na página: a idade real de cada piloto (fora dos blocos, então fora do hash) */
 /* (e o passado do piloto real que alguém assume: S.passado sai montado do servidor, como na página) */

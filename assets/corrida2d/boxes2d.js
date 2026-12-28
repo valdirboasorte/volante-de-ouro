@@ -120,6 +120,14 @@
         const q = ((c.s - B.ini) % P.L + P.L) % P.L;
         /* jogador no volante: só para se ele mesmo vira o carro para a pit lane na entrada (o chamado é só conselho) */
         const manual = c === S.eu && !c.autopiloto && !c.ia;
+        /* a IA se prepara antes da linha: vai para o lado dos boxes e freia na reta. Chegando de repente no pit lane a 80 m/s, do outro
+           lado da pista, o carro freava e virava ao mesmo tempo, rodava e ficava atravessado (nos ovais e em Buenos Aires) */
+        if(!manual && c.ia){
+          const ia = c.ia, lb = Math.sign(B.lado) || 1, falta = P.L - q, vE = (S.regras.limite || 22) + 3, a = C2D.G * c.sp.b0 * (1 - .18 * (S.amb.w || 0)) * .62;
+          if(quer && c.voltas < S.N && falta < Math.max(110, (c.v * c.v - vE * vE) / (2 * a) + 40 + c.v)){
+            ia.vaiBox = true; ia.alvoD = lb * (P.meia - c.sp.larg / 2 - .5); ia.vBox = Math.sqrt(vE * vE + 2 * a * Math.max(0, falta - 6));
+          } else if(ia.vaiBox){ ia.vaiBox = false; ia.alvoD = null; ia.vBox = null; }
+        }
         const entra = manual
           ? q < 140 && Math.sign(c.d) === Math.sign(B.lado) && Math.abs(c.d) > P.meia + .5
           : quer && q < 40;
@@ -129,6 +137,7 @@
           const servir = c.punPend && c.punPend.length && !S.sc && !S.vsc ? c.punPend[0] : null;
           c.box = { fase: servir && servir.t === 'dt' ? 'saindo' : 'entrando', ate: 0, servir };
           c.re = false; c.reOk = false;
+          if(c.ia && c.ia.vaiBox){ c.ia.vaiBox = false; c.ia.alvoD = null; c.ia.vBox = null; }
           c.fantasma = true;     /* na pit lane ninguém encosta em ninguém (simplificação) */
           c.boxPneu = c.boxPneu || C2D.Boxes.pneuParaBox(S, c);
           if(plano && !servir) c.plano.shift();
@@ -161,9 +170,17 @@
       c.boxIA.alvoD = dAlvo;
       const base = C2D.IA.comandar(c.boxIA, c, P, { carros: null, w: S.amb.w });
       let vMax = limite;
+      /* a saída dos boxes pode cair numa curva fechada (a Sainte Dévote, em Mônaco): no limitador o carro passava reto e batia no muro */
+      for(let q = 0; q <= 44; q += 4){
+        const i = ((Math.round((c.s + q) / P.ds) % P.n) + P.n) % P.n, k = C2D.ang(P.hd[(i + 2) % P.n] - P.hd[(i - 2 + P.n) % P.n]) / (4 * P.ds);
+        if(Math.abs(k) < 1 / 90) continue;
+        const dq = B.dEm(c.s + q), R = Math.max(5, 1 / Math.abs(k) - Math.sign(k) * (dq == null ? c.d : dq));
+        vMax = Math.min(vMax, Math.sqrt(7 * R + 2 * 4.5 * q));
+      }
+      const vCurva = vMax;
       if(c.box.fase === 'entrando'){
         const resta = ate - parar;
-        if(resta < 40 && resta > -2) vMax = Math.min(limite, Math.sqrt(2 * 6 * Math.max(0, resta - .4)) + .3);
+        if(resta < 40 && resta > -2) vMax = Math.min(vCurva, Math.sqrt(2 * 6 * Math.max(0, resta - .4)) + .3);
         if(resta < 1 || ate > L - 3){
           if(parar){ c.box.fase = 'fila'; }
           else { c.box.fase = 'parado'; c.box.desde = S.t; c.box.ate = S.t + (c.box.servir ? (c.box.servir.s || 10) : C2D.Boxes.tempoParado(S, c)); }
@@ -193,7 +210,13 @@
       const v = c.v;
       /* carro avariado freia de leve na entrada: travando tudo, a traseira passa à frente */
       const pe = C2D.IA.folego && C2D.IA.folego(c) < .9 ? .55 : 1;
-      return { steer: base.steer, acel: v < vMax - .5 ? .8 : 0, freio: v > vMax + .3 ? Math.min(pe, lim2((v - vMax) * .35)) : 0 };
+      let freio = v > vMax + .3 ? Math.min(pe, lim2((v - vMax) * .35)) : 0;
+      /* freada e curva dividem o pneu: entrando depressa, freia menos enquanto vira, senão o carro roda */
+      if(freio > 0 && v > 12){
+        const uso = Math.min(.95, Math.abs(c.ay) / (C2D.G * (c.sp.mu + (c.sp.banco || 0) + c.sp.aero * v * v))), solta = Math.abs(c.ar) / (c.sp.apR || c.sp.ap);
+        freio *= Math.sqrt(1 - uso * uso) * (solta > .75 ? lim(1.75 - solta, .2, 1) : 1);
+      }
+      return { steer: base.steer, acel: v < vMax - .5 ? .8 : 0, freio };
     },
     tempoParado(S, c){
       const rnd = C2D.rng(C2D.semente('parada:' + c.id + ':' + c.paradas + ':' + S.semente));

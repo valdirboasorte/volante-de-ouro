@@ -1917,5 +1917,492 @@
  "kool": {
   "f": "../logos_epoca/wiki/kool.png",
   "branco": 1
+ },
+ "aarons": {
+  "f": "novas/aarons.jpg",
+  "branco": 1
+ },
+ "advance": {
+  "f": "novas/advance.png"
+ },
+ "ally": {
+  "f": "novas/ally.png"
+ },
+ "anduril": {
+  "f": "novas/anduril.png"
+ },
+ "autotrader": {
+  "f": "novas/autotrader.png"
+ },
+ "axalta": {
+  "f": "novas/axalta.png"
+ },
+ "basspro": {
+  "f": "novas/basspro.png"
+ },
+ "carvana": {
+  "f": "novas/carvana.png"
+ },
+ "caseys": {
+  "f": "novas/caseys.png"
+ },
+ "celsius": {
+  "f": "novas/celsius.png"
+ },
+ "cheddars": {
+  "f": "novas/cheddars.png"
+ },
+ "chilis": {
+  "f": "novas/chilis.png"
+ },
+ "columbia": {
+  "f": "novas/columbia.png"
+ },
+ "consumercell": {
+  "f": "novas/consumercell.png"
+ },
+ "discounttire": {
+  "f": "novas/discounttire.png"
+ },
+ "dollartree": {
+  "f": "novas/dollartree.png"
+ },
+ "draftkings": {
+  "f": "novas/draftkings.png"
+ },
+ "fico": {
+  "f": "novas/fico.png"
+ },
+ "fordracing": {
+  "f": "novas/fordracing.png"
+ },
+ "freightliner": {
+  "f": "novas/freightliner.png"
+ },
+ "gainbridge": {
+  "f": "novas/gainbridge.png"
+ },
+ "grizzly": {
+  "f": "novas/grizzly.png"
+ },
+ "haasauto": {
+  "f": "novas/haas.png"
+ },
+ "hardrock": {
+  "f": "novas/hardrock.png"
+ },
+ "hendrickms": {
+  "f": "novas/hendrick2.png"
+ },
+ "interstate": {
+  "f": "novas/interstate.png"
+ },
+ "jacklinks": {
+  "f": "novas/jacklinks.png"
+ },
+ "jockey": {
+  "f": "novas/jockey.jpg"
+ },
+ "jumpman": {
+  "f": "novas/jumpman.png"
+ },
+ "kroger": {
+  "f": "novas/kroger.png"
+ },
+ "kubota": {
+  "f": "novas/kubota.png"
+ },
+ "lesschwab": {
+  "f": "novas/lesschwab.png"
+ },
+ "liberty": {
+  "f": "novas/liberty.png"
+ },
+ "loves": {
+  "f": "novas/loves.png"
+ },
+ "lucasoil": {
+  "f": "novas/lucasoil.jpg",
+  "branco": 1
+ },
+ "menards": {
+  "f": "novas/menards.png"
+ },
+ "mission": {
+  "f": "novas/mission.png"
+ },
+ "napa": {
+  "f": "novas/napa.png"
+ },
+ "nascar": {
+  "f": "novas/nascar.png"
+ },
+ "nascarcup": {
+  "f": "novas/nascarcup.png"
+ },
+ "nos": {
+  "f": "novas/nos.png"
+ },
+ "pnc": {
+  "f": "novas/pnc.png"
+ },
+ "ppg": {
+  "f": "novas/ppg.png"
+ },
+ "progressive": {
+  "f": "novas/progressive.png"
+ },
+ "quicklane": {
+  "f": "novas/quicklane.png"
+ },
+ "quiktrip": {
+  "f": "novas/quiktrip.png"
+ },
+ "rcr": {
+  "f": "novas/rcr.png"
+ },
+ "rfk": {
+  "f": "novas/rfk2.png",
+  "branco": 2
+ },
+ "rheem": {
+  "f": "novas/rheem.png"
+ },
+ "robinhood": {
+  "f": "novas/robinhood.png"
+ },
+ "rushtruck": {
+  "f": "novas/rushtruck.png"
+ },
+ "spectrum": {
+  "f": "novas/spectrum.png"
+ },
+ "sysco": {
+  "f": "novas/sysco.png"
+ },
+ "titan": {
+  "f": "novas/titan.png"
+ },
+ "trackhouse": {
+  "f": "novas/trackhouse2.jpg",
+  "branco": 2
+ },
+ "trimble": {
+  "f": "novas/trimble.png"
+ },
+ "weathertech": {
+  "f": "novas/weathertech.png"
+ },
+ "wendys": {
+  "f": "novas/wendys.png"
+ },
+ "winchester": {
+  "f": "novas/winchester.png"
+ },
+ "wurth": {
+  "f": "novas/wurth.png"
+ },
+ "yahoo": {
+  "f": "novas/yahoo.png"
+ },
+ "yahoosports": {
+  "f": "novas/yahoosports.png"
+ },
+ "acura": {
+  "f": "novas/acura.png"
+ },
+ "ampm": {
+  "f": "novas/ampm.png"
+ },
+ "arco": {
+  "f": "novas/arco.png"
+ },
+ "arrow": {
+  "f": "novas/arrow.png"
+ },
+ "autonation": {
+  "f": "novas/autonation.png"
+ },
+ "cliffs": {
+  "f": "novas/cliffs.png"
+ },
+ "copart": {
+  "f": "novas/copart.png"
+ },
+ "curb": {
+  "f": "novas/curb.png"
+ },
+ "deloitte": {
+  "f": "novas/deloitte.png"
+ },
+ "directsupply": {
+  "f": "novas/directsupply.png"
+ },
+ "elfcos": {
+  "f": "novas/elfcos.png"
+ },
+ "fifththird": {
+  "f": "novas/fifththird.png"
+ },
+ "gallagher": {
+  "f": "novas/gallagher.png"
+ },
+ "hedera": {
+  "f": "novas/hedera.png"
+ },
+ "highlife": {
+  "f": "novas/highlife.png"
+ },
+ "hrc": {
+  "f": "novas/hrc.png"
+ },
+ "hyvee": {
+  "f": "novas/hyvee.png"
+ },
+ "indycar": {
+  "f": "novas/indycar.png"
+ },
+ "jiffy": {
+  "f": "novas/jiffy.png"
+ },
+ "kingspan": {
+  "f": "novas/kingspan.png"
+ },
+ "lightspeed": {
+  "f": "novas/lightspeed.png"
+ },
+ "mapei": {
+  "f": "novas/mapei.png"
+ },
+ "mazak": {
+  "f": "novas/mazak.png"
+ },
+ "nammo": {
+  "f": "novas/nammo.png"
+ },
+ "niterra": {
+  "f": "novas/niterra.png"
+ },
+ "nttdata": {
+  "f": "novas/nttdata.png"
+ },
+ "openai": {
+  "f": "novas/openai.png"
+ },
+ "penske": {
+  "f": "novas/penske.png"
+ },
+ "pncbank": {
+  "f": "novas/pncbank.png"
+ },
+ "prizepicks": {
+  "f": "novas/prizepicks.png"
+ },
+ "root": {
+  "f": "novas/root.png"
+ },
+ "rubrik": {
+  "f": "novas/rubrik.png"
+ },
+ "samsclub": {
+  "f": "novas/samsclub.png"
+ },
+ "siriusxm": {
+  "f": "novas/siriusxm.png"
+ },
+ "slimfast": {
+  "f": "novas/slimfast.png"
+ },
+ "splenda": {
+  "f": "novas/splenda.png"
+ },
+ "stratasys": {
+  "f": "novas/stratasys.png"
+ },
+ "unitedrentals": {
+  "f": "novas/unitedrentals.png"
+ },
+ "valpak": {
+  "f": "novas/valpak.png"
+ },
+ "wedbush": {
+  "f": "novas/wedbush.png"
+ },
+ "velo": {
+  "f": "novas/velo.png"
+ },
+ "remax": {
+  "f": "novas/remax.png"
+ },
+ "astemo": {
+  "f": "novas/astemo.png"
+ },
+ "amada": {
+  "f": "novas/amada.png"
+ },
+ "andrettiglobal": {
+  "f": "novas/androdi.png"
+ },
+ "abb": {
+  "f": "novas/abb.png"
+ },
+ "abtsportsline": {
+  "f": "novas/abtsportsline.png"
+ },
+ "billboard": {
+  "f": "novas/billboard.png"
+ },
+ "cupra": {
+  "f": "novas/cupra.png"
+ },
+ "dow": {
+  "f": "novas/dow.png"
+ },
+ "ds": {
+  "f": "novas/ds.png"
+ },
+ "dsautomobiles": {
+  "f": "novas/ds2025.png"
+ },
+ "fia": {
+  "f": "novas/fia.png"
+ },
+ "formulae": {
+  "f": "novas/formulae.png"
+ },
+ "goldenglobes": {
+  "f": "novas/goldenglobes.png"
+ },
+ "kiro": {
+  "f": "novas/kiro.png"
+ },
+ "lolacars": {
+  "f": "novas/lolacars.png"
+ },
+ "marelli": {
+  "f": "novas/marelli.png"
+ },
+ "molex": {
+  "f": "novas/molex.png"
+ },
+ "nismo": {
+  "f": "novas/nismo.png"
+ },
+ "syensqo": {
+  "f": "novas/syensqo.png"
+ },
+ "tdk": {
+  "f": "novas/tdk.png"
+ },
+ "techmahindra": {
+  "f": "novas/techmahindra.png"
+ },
+ "twg": {
+  "f": "novas/twg.png"
+ },
+ "tcs": {
+  "f": "novas/tcs.png"
+ },
+ "citroen": {
+  "f": "novas/citroen.png"
+ },
+ "citroenracing": {
+  "f": "novas/citroenracing.png"
+ },
+ "wwd": {
+  "f": "novas/wwd.png"
+ },
+ "loctite": {
+  "f": "novas/loctite.png"
+ },
+ "umicore": {
+  "f": "novas/umicore.png"
+ },
+ "advics": {
+  "f": "novas/advics.png"
+ },
+ "aisin": {
+  "f": "novas/aisin.png"
+ },
+ "akrapovic": {
+  "f": "novas/akrapovic.png"
+ },
+ "att": {
+  "f": "novas/attglobo.png"
+ },
+ "azimut": {
+  "f": "novas/azimut.png"
+ },
+ "brady": {
+  "f": "novas/brady.png"
+ },
+ "cadillacv": {
+  "f": "novas/cadillacv.png"
+ },
+ "capgemini": {
+  "f": "novas/capgemini.png"
+ },
+ "cetilar": {
+  "f": "novas/cetilar.png"
+ },
+ "ceva": {
+  "f": "novas/ceva.png"
+ },
+ "dallara": {
+  "f": "novas/dallara.png"
+ },
+ "devoteam": {
+  "f": "novas/devoteam.png"
+ },
+ "fage": {
+  "f": "novas/fage.png"
+ },
+ "fujitsu": {
+  "f": "novas/fujitsu.png"
+ },
+ "genesis": {
+  "f": "novas/genesis.png"
+ },
+ "heartofracing": {
+  "f": "novas/heartofracing.png"
+ },
+ "hertz": {
+  "f": "novas/hertz.png"
+ },
+ "jal": {
+  "f": "novas/jal11.png"
+ },
+ "jfe": {
+  "f": "novas/jfe.png"
+ },
+ "multimatic": {
+  "f": "novas/multimatic.png"
+ },
+ "oreca": {
+  "f": "novas/oreca.png"
+ },
+ "orlen": {
+  "f": "novas/orlen.png"
+ },
+ "peugeot21": {
+  "f": "novas/peugeot21.png"
+ },
+ "rayban": {
+  "f": "novas/rayban.png"
+ },
+ "rowe": {
+  "f": "novas/rowe.png"
+ },
+ "sabelt": {
+  "f": "novas/sabelt.png"
+ },
+ "totalenergies": {
+  "f": "novas/totalenergies.png"
+ },
+ "vistajet": {
+  "f": "novas/vistajet.png"
+ },
+ "wec": {
+  "f": "novas/wec19.png"
  }
 }

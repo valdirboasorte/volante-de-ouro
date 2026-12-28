@@ -9,9 +9,29 @@ export const temLugar = P => !!qual(P.id);
 function qual(id){
   if(LUGARES[id]) return id; const R = typeof PISTAS_REAIS !== 'undefined' ? PISTAS_REAIS : {}, O = typeof PISTAS_OSM !== 'undefined' ? PISTAS_OSM : {}; if(typeof R[id] === 'string') for(const k in LUGARES) if(R[k] === R[id]) return k; const a = O[id] && O[id].alias; return a && LUGARES[a] ? a : null;
 }
+/* o traçado de outra época tem o seu próprio arquivo quando sai da caixa do atual (a Spa de 14 km, a floresta de Hockenheim) */
+function arquivo(P){ const id = qual(P.id), g = P.g || {}, e = g.epoca && id + '-' + (g.lugar || g.epoca); return e && LUGARES[e] ? { id: e, ano: +(g.lugar || g.epoca) } : id && { id, ano: 2024 }; }
 export async function abrirLugar(pasta, P){
-  const id = qual(P.id); if(!id || typeof fetch === 'undefined') return null;
-  try { const r = await fetch(pasta + 'lugares/' + id + '.bin?v=' + LUGARES[id]); if(!r.ok) return null; let u = await r.arrayBuffer(); /* o arquivo vai compactado (há servidor que já entrega aberto) */ const q = new Uint8Array(u, 0, 2); if(q[0] === 31 && q[1] === 139){ if(typeof DecompressionStream === 'undefined') return null; u = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); } const L = new Lugar(u); /* (outra configuração do circuito: o arquivo não serve) */ if(Math.abs(L.c.L - P.L) > P.L * .005) return null; if(Math.hypot(L.c.x - P.x[0], L.c.y - P.y[0]) > 6){ /* a mesma pista largando de outro ponto: tudo o que é contado em metros da volta anda junto */ let m = 1e9, k = 0; for(let i = 0; i < P.n; i++){ const d = Math.hypot(L.c.x - P.x[i], L.c.y - P.y[i]); if(d < m){ m = d; k = i; } } if(m > 6) return null; L.gira(k / P.n); } return L; } catch(e){ console.warn('lugar', e); return null; }
+  const A = arquivo(P); if(!A || typeof fetch === 'undefined') return null; const id = A.id;
+  try {
+    const r = await fetch(pasta + 'lugares/' + id + '.bin?v=' + LUGARES[id]); if(!r.ok) return null; let u = await r.arrayBuffer();
+    /* o arquivo vai compactado (há servidor que já entrega aberto) */
+    const q = new Uint8Array(u, 0, 2); if(q[0] === 31 && q[1] === 139){ if(typeof DecompressionStream === 'undefined') return null; u = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
+    const L = new Lugar(u), igual = Math.abs(L.c.L - P.L) <= P.L * .005; let m = 1e9, k = 0;
+    if(igual) for(let i = 0; i < P.n; i++){ const d = Math.hypot(L.c.x - P.x[i], L.c.y - P.y[i]); if(d < m){ m = d; k = i; } }
+    /* outra configuração do circuito: a de uma época antiga é deitada sobre o mesmo terreno; as demais ficam sem o arquivo */
+    const g = P.g || {}; if(g.epoca && (!igual || m > 6 || +g.epoca !== A.ano)){ L.deitar(P, C2D.Pista.criar(P.id, A.ano, {})); L.limpar(P); return L; }
+    if(!igual || m > 6) return null;
+    if(g.epoca) L.semPontes(P);
+    /* a mesma pista largando de outro ponto: tudo o que é contado em metros da volta anda junto */
+    if(k && Math.hypot(L.c.x - P.x[0], L.c.y - P.y[0]) > 6) L.gira(k / P.n); L.limpar(P); return L;
+  } catch(e){ console.warn('lugar', e); return null; }
+}
+/* a volta como régua: o ponto mais perto do eixo, o lado e se ela anda no mesmo rumo */
+class Regua {
+  constructor(P){ this.P = P; this.g = new Map(); for(let i = 0; i < P.n; i++){ const k = this.ch(P.x[i], P.y[i]), l = this.g.get(k); l ? l.push(i) : this.g.set(k, [i]); } }
+  ch(x, y){ return (Math.floor(x / 30) + 5000) * 20011 + Math.floor(y / 30) + 5000; }
+  em(x, y, R = 60, hd){ let m = R * R, q = -1; const P = this.P, r = Math.ceil(R / 30); for(let a = -r; a <= r; a++) for(let b = -r; b <= r; b++) for(const i of this.g.get(this.ch(x + a * 30, y + b * 30)) || []){ if(hd != null && Math.abs(Math.cos(P.hd[i] - hd)) < .75) continue; const d = (x - P.x[i]) ** 2 + (y - P.y[i]) ** 2; if(d < m){ m = d; q = i; } } if(q < 0) return null; const h = P.hd[q]; return { i: q, d: -(x - P.x[q]) * Math.sin(h) + (y - P.y[q]) * Math.cos(h), dist: Math.sqrt(m), sent: hd == null ? 1 : Math.sign(Math.cos(h - hd)) }; }
 }
 export class Lugar {
   constructor(buf){
@@ -33,6 +53,35 @@ export class Lugar {
   }
   /* a volta do arquivo começa na fração f da volta do jogo */
   gira(f){ const c = this.c, d = f * c.L, z = this.alt, n = z.length, o = new Float32Array(n); for(let i = 0; i < n; i++){ const u = mod(i - f * n, n), a = Math.floor(u), t = u - a; o[i] = z[a] * (1 - t) + z[(a + 1) % n] * t; } this.alt = this.relevo.p = o; const an = s => +mod(s + d, c.L).toFixed(1); c.tun = (c.tun || []).map(t => { const a = an(t[0]), e = a - t[0]; return [a, t[1] + e, t[2], (t[3] || []).map(q => [q[0], q[1] + e, q[2] + e, q[3]]), t[4], t[5]]; }); this.tuneis = this.relevo.tun = c.tun; for(const q of this.arquib) q.i0 = Math.round(mod(q.i0 + f * c.n, c.n)); this.giro = d; }
+  /* a volta P, de outra época, sobre este terreno; B é a volta para a qual o arquivo foi feito. A altura vem da volta B onde as duas são a
+     mesma pista e do terreno no resto; arquibancada, túnel e curva inclinada passam para o metro certo da volta antiga, ou somem se a
+     pista não passava ali; prédio em cima da pista antiga sai */
+  deitar(P, B){
+    const c = this.c, RP = new Regua(P), RB = new Regua(B), z = this.alt, nz = z.length, k0 = (() => { let m = 1e9, k = 0; for(let i = 0; i < B.n; i++){ const d = Math.hypot(c.x - B.x[i], c.y - B.y[i]); if(d < m){ m = d; k = i; } } return k; })(), M = Math.ceil(P.L / 8), a = new Float32Array(M);
+    for(let k = 0; k < M; k++){ const i = Math.floor(k / M * P.n), x = P.x[i], y = P.y[i], q = RB.em(x, y, 30, P.hd[i]), w = q ? 1 - lim((q.dist - 5) / 18, 0, 1) : 0; let h = this.altura(x, y) * 100; if(w){ const u = mod(q.i - k0, B.n) / B.n * nz, e = Math.floor(u), f = u - e; h = h * (1 - w) + w * (z[e % nz] * (1 - f) + z[(e + 1) % nz] * f); } a[k] = h; }
+    const alisa = (s, g) => { const m = Math.ceil(s * 2.6), w = []; let W = 0; for(let e = -m; e <= m; e++){ const v = Math.exp(-((e / s) ** 2) / 2); w.push(v); W += v; } const o = new Float32Array(M); for(let k = 0; k < M; k++){ let v = 0; for(let e = -m; e <= m; e++) v += w[e + m] * g[mod(k + e, M)]; o[k] = v / W; } return o; };
+    let o = alisa(2.4, a); /* nada de degrau: rampa de no máximo 18% */ for(let v = 0; v < 60; v++){ let ruim = 0; for(let k = 0; k < M; k++){ const j = (k + 1) % M, d = o[j] - o[k], x = Math.abs(d) - 144; if(x > 0){ ruim = 1; o[k] += Math.sign(d) * x * .5; o[j] -= Math.sign(d) * x * .5; } } if(!ruim) break; } this.alt = this.relevo.p = o;
+    /* de um trecho da volta B para a volta P: [de, até] em metros, ou nulo */
+    const ds = P.ds, em = s => { const i = mod(Math.round(s / B.ds) + k0, B.n), q = RP.em(B.x[i], B.y[i], 14, B.hd[i]); return q && q.sent > 0 ? q.i * ds : null; }, vai = (s0, s1) => { const u = em(s0), v = em(s1), C = s1 - s0; if(u == null || v == null) return null; const D = mod(v - u, P.L); return Math.abs(D - C) < Math.max(20, C * .2) ? [u, u + D] : null; };
+    c.tun = (c.tun || []).map(t => { const v = vai(t[0], t[1]); return v && [v[0], v[1], t[2], (t[3] || []).map(q => [q[0], q[1] + v[0] - t[0], q[2] + v[0] - t[0], q[3]]), t[4], t[5]]; }).filter(Boolean);
+    c.inc = (c.inc || []).map(t => { const v = vai(t[0], t[1]); return v && [v[0], v[1], t[2], t[3]]; }).filter(Boolean).concat((P.g.inc || []).map(t => [t[0], t[1], t[2], 0]));
+    this.arquib = this.arquib.map(q => { const pt = k => { const i = mod(q.i0 + k + k0, B.n), h = B.hd[i]; return RP.em(B.x[i] - Math.sin(h) * q.d * q.lado, B.y[i] + Math.cos(h) * q.d * q.lado, 70, h); }, u = pt(0), m = pt(Math.round(q.n / 2)), v = pt(q.n); if(!u || !m || !v || u.sent !== v.sent) return null; const d = [u, m, v].map(e => e.d), l = Math.sign(d[1]); if(d.some(e => e * l < P.meia + 5) || Math.max(...d) - Math.min(...d) > 14) return null; const i0 = u.sent > 0 ? u.i : v.i, n = mod((u.sent > 0 ? v.i : u.i) - i0, P.n); return n < 3 || n > q.n * 1.5 ? null : { ...q, i0, n, lado: l, d: Math.min(...d.map(Math.abs)) }; }).filter(Boolean);
+    /* prédio alto e sem data colado à pista de hoje é do autódromo novo (na rua, é a cidade) */ const novo = p => { if(P.tipo === 'street' || p.ano || P.ano > 2000) return false; const [x, y] = p.l[0], h = p.top - this.altura(x, y); return h > 7.5 && p.l.some(q => RB.em(q[0], q[1], 75)); };
+    const lar = P.meia + 7; this.predios = this.predios.filter(p => { if(novo(p)) return false; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for(let i = 0; i < p.l.length; i++){ const [ax, ay] = p.l[i], [bx, by] = p.l[(i + 1) % p.l.length], C = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(C / 9)); for(let e = 0; e < n; e++) if(RP.em(ax + (bx - ax) * e / n, ay + (by - ay) * e / n, lar)) return false; x0 = Math.min(x0, ax); x1 = Math.max(x1, ax); y0 = Math.min(y0, ay); y1 = Math.max(y1, ay); } if(x1 - x0 > 30 && y1 - y0 > 30) for(let i = 0; i < P.n; i += 3) if(P.x[i] > x0 && P.x[i] < x1 && P.y[i] > y0 && P.y[i] < y1 && dentro(p.l, P.x[i], P.y[i])) return false; return true; });
+    this.semPontes(P, RP);
+    c.L = P.L; c.n = P.n; c.x = P.x[0]; c.y = P.y[0]; this.tuneis = this.relevo.tun = c.tun; this.velha = { P, B, k0, RP };
+  }
+  /* sai a ponte do mapa que é a própria pista antiga (a oval de Monza), e o viaduto e a passarela que ainda não existiam em cima dela */
+  semPontes(P, RP = new Regua(P)){ this.pontes = this.pontes.filter(p => { let n = 0, junto = 0, cruza = 0; for(let i = 0; i < p.l.length - 1; i++){ const [ax, ay] = p.l[i], [bx, by] = p.l[i + 1], C = Math.hypot(bx - ax, by - ay), m = Math.max(1, Math.ceil(C / 6)), h = Math.atan2(by - ay, bx - ax); for(let e = 0; e <= m; e++){ n++; const q = RP.em(ax + (bx - ax) * e / m, ay + (by - ay) * e / m, 12); if(!q) continue; cruza++; if(Math.abs(Math.sin(h - P.hd[q.i])) < .4) junto++; } } return junto < n * .3 && !(cruza && P.ano < (p.cl ? 1995 : 1980)); }); }
+  /* o mapa é de hoje, e a pista pode ser de ontem ou ter um pit lane que a rua não tem: sai o que ficou em cima do asfalto ou do caminho
+     dos boxes (piscina, quadra, lago pequeno, prédio). Prédio suspenso ou por cima de túnel fica */
+  limpar(P){
+    const R = new Regua(P), B = P.box, m = P.meia, tun = i => this.tuneis.some(t => mod(i * P.ds - t[0], P.L) <= t[1] - t[0]), pit = q => { if(P.kart || !B || !(B.comp > 260)) return false; const d = B.dEm(q.i * P.ds); return d != null && Math.abs(q.d - d) < B.larg / 2 + .5; };
+    const pisa = (l, f, exceto) => { const na = q => q && (Math.abs(q.d) < m + f || pit(q)) && !(exceto && tun(q.i)); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for(let i = 0; i < l.length; i++){ const [ax, ay] = l[i], [bx, by] = l[(i + 1) % l.length], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3)); x0 = Math.min(x0, ax); x1 = Math.max(x1, ax); y0 = Math.min(y0, ay); y1 = Math.max(y1, ay); if(i === 0 && !R.em(ax, ay, 260)) return false; for(let e = 0; e < n; e++) if(na(R.em(ax + (bx - ax) * e / n, ay + (by - ay) * e / n, m + 14))) return true; } if(x1 - x0 > 12 && y1 - y0 > 12) for(let i = 0; i < P.n; i += 2) if(P.x[i] > x0 && P.x[i] < x1 && P.y[i] > y0 && P.y[i] < y1 && !(exceto && tun(i)) && dentro(l, P.x[i], P.y[i])) return true; return false; };
+    const ar = l => { let a = 0; for(let i = 0, j = l.length - 1; i < l.length; j = i++) a += l[j][0] * l[i][1] - l[i][0] * l[j][1]; return Math.abs(a) / 2; };
+    this.solo = this.solo.filter(s => !((s.q === 5 || s.q === 7) && pisa(s.a[0].l, 1.6))); this.agua = this.agua.filter(g => !(g.q !== 0 && g.a.length && ar(g.a[0].l) < 6000 && pisa(g.a[0].l, 1.6)));
+    this.predios = this.predios.filter(p => p.mn > this.altura(p.l[0][0], p.l[0][1]) + 4.5 || !pisa(p.l, .5, true));
+  }
   /* a cidade no ano da corrida: o que ainda não existia sai */
   epoca(ano){ this.ano = ano; this.tuneis = (this.c.tun || []).filter(t => ano >= (t[4] || 0) && ano <= (t[5] || 9999)); this.relevo.tun = this.tuneis; this.relevo.inc = (this.c.inc || []).filter(t => ano >= (t[3] || 0)); if(ano) this.predios = this.predios.filter(p => !(p.ano > ano + 1)); /* antes das torres: o prédio sem data no mapa não passa da altura comum daquele tempo */ const c = ano && (this.c.altAno || []).find(q => ano <= q[0]); if(c) this.predios = this.predios.map((p, n) => { if(p.ano || p.tipo === 5 || p.tipo === 9) return p; let x = 0, y = 0; for(const q of p.l){ x += q[0]; y += q[1]; } const g = this.altura(x / p.l.length, y / p.l.length), H = p.top - g, m = c[1] * (.62 + .38 * ((n * 37) % 101) / 100); return H > m * 1.15 && !(p.mn > g + m * .6) ? Object.assign({}, p, { top: g + m }) : p.mn > g + m * .6 ? null : p; }).filter(Boolean); }
   /* altura do terreno em metros acima do mar */

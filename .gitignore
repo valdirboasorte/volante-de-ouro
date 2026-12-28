@@ -41,3 +41,7 @@ ferramentas/pistas-svg/cache/
 multiplayer/.wrangler/
 multiplayer/.dev.vars
 multiplayer/src/gerado/
+
+# Python: arquivos compilados das ferramentas
+__pycache__/
+*.pyc

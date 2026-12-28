@@ -310,7 +310,7 @@
       const dm = c.dm, avaria = dm ? Math.min(dm.aF, dm.aR, dm.muF, dm.muR, dm.freioF, dm.freioR) : 1;
       const kk = ia.ritmo / (c.k || 1) * (1 - Math.min(.06, foraLinha * .012)) * (c.potencia != null && c.potencia < 1 ? .5 : 1) * folego(c);
       const lead = Math.max(1, Math.round(v * .05 / P.ds));
-      const vAqui = Math.min(prof[(ia0 + lead) % n] * kk * Math.sqrt(c.aderPneu || 1), tr.vMax, c.teto || Infinity);
+      const vAqui = Math.min(prof[(ia0 + lead) % n] * kk * Math.sqrt(c.aderPneu || 1), tr.vMax, c.teto || Infinity, ia.vBox || Infinity);
       const capFreio = C2D.G * (sp.b0 * (1 - .18 * w) + 1.1 * sp.aero * v * v) * .9 * (1 + (ia.erroFreio || 0)) * (avaria < .98 ? .6 + .4 * avaria : 1);
       let pede = 0;
       const espremido = !ia.livre && Math.abs(ia.off || 0) > 1, capLat = C2D.G * (sp.mu * (1 - .2 * w) + sp.banco) * .94 * (c.aderPneu || 1), aeroG = C2D.G * sp.aero * .94;

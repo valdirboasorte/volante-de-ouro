@@ -1,2 +1,4 @@
 /* gerado por construir.mjs */
 export const REAIS = {"v":"0bef8243f3","anos":{"f1":[1950,2026]}};
+export const PACOTES = [{"id":"base","v":"a3c0dfef73","estilos":["f2-2024","f3-2025","tatuus-t318"],"anos":[2018,2026]},{"id":"fe","v":"823171b8ce","estilos":["fe3"],"anos":[2023,2026]},{"id":"indy","v":"a0cd3d8d0b","estilos":["indy20"],"anos":[2020,2026]},{"id":"nascar","v":"0224b75a4b","estilos":["cup-nextgen"],"anos":[2022,2026]},{"id":"wec","v":"a6b61183ec","estilos":["hyper","lmdh"],"anos":[2023,2026]}];
+export const MALHAS = {"hyper-alpine":"88fbda4806","hyper-aston":"40346b6da5","hyper-bmw":"ad5c15b264","hyper-cadillac":"041e26967b","hyper-ferrari":"2dba257eb8","hyper-genesis":"87a6d2ccba","hyper-peugeot":"4e11beee91","hyper-porsche":"bb87c48250","hyper-toyota":"788dbb886c","nextgen-camaro":"f5af21e954","nextgen-camry":"42677daf32","nextgen-mustang":"83145fa188"};

@@ -44,11 +44,11 @@ export class Terreno {
   /* a varanda do túnel: onde a parede dá lugar a colunas, quantos metros de piso há além do muro */
   varanda(i, l){ if(!this.tun.length) return 0; const q = this.tunel(i); if(q) for(const [ld, a, b, r] of q.t.ab) if(ld === l && q.t.a + q.x >= a && q.t.a + q.x <= b) return r; return 0; }
   /* as ondulações inventadas seguem a volta, e duas retas vizinhas (AVUS, Modena, Interlagos) podiam cair em alturas bem
-     diferentes, com um paredão entre elas. Aqui um ponto a cada 26 m é puxado até a subida entre trechos vizinhos ficar
+     diferentes, com um paredão entre elas. Aqui um ponto a cada 26 m (10 m no kart, em que as duas pernas do grampo quase se tocam) é puxado até a subida entre trechos vizinhos ficar
      suave (e a da própria volta não passar de 7%); a diferença volta para a pista por uma curva lisa */
   nivela(Z){
-    const N = this.N, L = N * this.ds, M = Math.max(24, Math.round(L / 26)), e = N / M, pa = [], z0 = new Float64Array(M), X = [], Y = []; for(let a = 0; a < M; a++){ const i = Math.round(a * e) % N; z0[a] = Z[i]; X.push(this.X[i]); Y.push(this.Y[i]); }
-    for(let a = 0; a < M; a++) for(let b = a + 1; b < M; b++){ const s = Math.min(b - a, M - b + a) * L / M; if(s < 60) continue; const d = Math.hypot(X[a] - X[b], Y[a] - Y[b]); if(d < 78) pa.push([a, b, Math.max(0, d - 2 * this.P.meia - 3) * .045]); }
+    const N = this.N, L = N * this.ds, kart = this.P.kart, M = Math.max(24, Math.round(L / (kart ? 10 : 26))), e = N / M, pa = [], z0 = new Float64Array(M), X = [], Y = []; for(let a = 0; a < M; a++){ const i = Math.round(a * e) % N; z0[a] = Z[i]; X.push(this.X[i]); Y.push(this.Y[i]); }
+    for(let a = 0; a < M; a++) for(let b = a + 1; b < M; b++){ const s = Math.min(b - a, M - b + a) * L / M; if(s < (kart ? 24 : 60)) continue; const d = Math.hypot(X[a] - X[b], Y[a] - Y[b]); if(d < (kart ? 30 : 78)) pa.push([a, b, Math.max(0, d - 2 * this.P.meia - 3) * .045]); }
     if(!pa.length) return; for(const q of [1, 3]) for(let a = 0; a < M; a++) pa.push([a, (a + q) % M, q * L / M * .07]);
     const z = z0.slice(), C = new Float64Array(M), W = new Float64Array(M), dob = L / M * .04;
     for(let v = 0; v < 400; v++){
@@ -62,6 +62,7 @@ export class Terreno {
   /* onde a pista passa por cima dela mesma (Suzuka): a segunda passagem sobe, a primeira desce, e montar.js faz o viaduto */
   cruzas(Z){
     const { P, N, ds, F, X, Y, hd } = this, l = P.oval || P.kart ? [] : C2D.Carro.cruzes(P);
+    /* (na oval antiga de Monza é a primeira passagem que está por cima) */ if(P.g && P.g.sobe) for(const q of l) q.reverse();
     return l.map(([i, j]) => {
       let baixo = i * F, cima = j * F, m = 1e9; for(let a = -5; a <= 5; a++) for(let b = -5; b <= 5; b++){ const p = mod(i * F + a, N), q = mod(j * F + b, N), d = Math.hypot(X[p] - X[q], Y[p] - Y[q]); if(d < m){ m = d; baixo = p; cima = q; } }
       const hb = hd[baixo], dh = hd[cima] - hb, falta = 6.1 - (Z[cima] - Z[baixo]), sino = (s, p, r) => 1 - suave((s - p) / r);

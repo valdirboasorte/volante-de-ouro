@@ -110,11 +110,25 @@ const PistasCorrecoes = (function(){
         for(let q = -9; q <= 9; q++){ const j = (i + q + n) % n; if(!perto[j]) continue; const dx = x[j] - cx, dy = y[j] - cy, e = Math.hypot(dx, dy); if(e < R && e > .01){ x[j] = cx + dx / e * R; y[j] = cy + dy / e * R; } }
       }
     }
-    /* de novo pontos iguais, no mesmo comprimento oficial */
+    return iguala(g, x, y);
+  }
+  /* de novo pontos iguais, no mesmo comprimento oficial */
+  function iguala(g, x, y){
+    const n = g.n;
     const cum = [0]; for(let i = 1; i <= n; i++) cum.push(cum[i - 1] + Math.hypot(x[i % n] - x[i - 1], y[i % n] - y[i - 1]));
     const esc = g.L / cum[n], nx = new Float32Array(n), ny = new Float32Array(n);
     for(let i = 0, j = 0; i < n; i++){ const al = cum[n] * i / n; while(j < n - 1 && cum[j + 1] < al) j++; const b = (j + 1) % n, f = (al - cum[j]) / Math.max(1e-6, cum[j + 1] - cum[j]); nx[i] = (x[j] + (x[b] - x[j]) * f) * esc; ny[i] = (y[j] + (y[b] - y[j]) * f) * esc; }
     g.x = nx; g.y = ny; Pista.derivar(g); return true;
+  }
+  /* ── a reta da largada ──
+     em alguns mapas a marca da linha de largada fica por cima da pista, e o desenho tirado deles fez uma ondinha ali, no meio da
+     reta: [de, até], em metros a partir da chegada. O trecho vira uma linha lisa entre as duas pontas */
+  const RETAS = { ca_tor: [-70, 80], pt_lis: [-50, 75], be_niv: [-20, 100], es_ped: [-150, -20], fe_tok: [-60, 60], au_sur: [-60, 60], fe_par: [90, 170] };
+  function endireita(g, [de, ate]){
+    const n = g.n, ds = g.L / n, m = i => ((i % n) + n) % n, a = Math.round(de / ds), b = Math.round(ate / ds), w = Math.round(28 / ds), x = Float64Array.from(g.x), y = Float64Array.from(g.y);
+    const rumo = (i, j) => { const u = x[m(j)] - x[m(i)], v = y[m(j)] - y[m(i)], l = Math.hypot(u, v) || 1; return [u / l, v / l]; }, ta = rumo(a - w, a), tb = rumo(b, b + w), A = [x[m(a)], y[m(a)]], B = [x[m(b)], y[m(b)]], D = Math.hypot(B[0] - A[0], B[1] - A[1]);
+    for(let q = 1; q < b - a; q++){ const t = q / (b - a), t2 = t * t, t3 = t2 * t, h = k => (2 * t3 - 3 * t2 + 1) * A[k] + (t3 - 2 * t2 + t) * D * ta[k] + (3 * t2 - 2 * t3) * B[k] + (t3 - t2) * D * tb[k]; x[m(a + q)] = h(0); y[m(a + q)] = h(1); }
+    iguala(g, x, y); return g;
   }
   /* ── o traçado genérico ── */
   const denso = (cantos, passo) => {
@@ -326,6 +340,24 @@ const PistasCorrecoes = (function(){
   const LISAS = { be: [[935, 1300, 1, 2007, 2021], [935, 1300, -1, 2007, 2021], [2270, 2440, 1, 2007, 2100], [2360, 2470, -1, 2007, 2100]],
     /* Paul Ricard: desde a reforma de 2002 as escapes são de asfalto liso com listras azuis e vermelhas, a volta toda */
     fr_ric: [[0, 5838, 1, 2002, 2100], [0, 5838, -1, 2002, 2100]] };
+  /* ── o traçado de cada época (dados/tracados-epocas.js) ──
+     O registro principal guarda um traçado por circuito, o atual. Aqui entram os antigos: a Spa de 14 km, Interlagos de 7,9 km, Hockenheim
+     com a floresta, Monza sem chicanes... O nome do circuito e o ano escolhem. Todos estão no mesmo referencial do traçado atual (mesma
+     origem, mesma escala, norte para cima), e o primeiro ponto é a linha de chegada */
+  function chaveDe(id){
+    const R = typeof PISTAS_REAIS !== 'undefined' ? PISTAS_REAIS[id] : null; if(typeof R === 'string') return R;
+    const o = typeof PISTAS_OSM !== 'undefined' ? PISTAS_OSM[id] : null; return o && o.alias && o.alias !== id ? chaveDe(o.alias) : id;
+  }
+  function epocaDe(id, ano){
+    const l = typeof PISTAS_EPOCAS !== 'undefined' ? PISTAS_EPOCAS[chaveDe(id)] : null; if(!l || !ano) return null;
+    return l.find(e => e.anos.some(q => ano >= q[0] && ano <= q[1])) || null;
+  }
+  function daEpoca(trk, e){
+    const g = semQuina(Pista.construir(pontos(e), e.comp), false), a = e.anos[0][0], b = e.anos[e.anos.length - 1][1];
+    const aprox = ['traçado da época, refeito pelo mapa atual e por desenhos históricos', 'boxes e pit lane (posição aproximada)', 'largura e altimetria (padrão)']; if(e.nota) aprox.unshift(e.nota);
+    return Object.assign(g, { real: true, id: trk.id, tipo: trk.type, nome: e.nome || trk.circ, circ: trk.circ, fonte: e.fonte, arquivo: 'epoca', epoca: e.v, lugar: e.lugar || null, desde: a, ate: b, escala: 1, nota: e.nota || null, aprox,
+      ladoBox: e.pit === 'esq' ? 1 : e.pit === 'dir' ? -1 : g.dentro, ladoReal: !!e.pit, inc: e.inc || null, sobe: e.sobe || 0, chegadaReal: true });
+  }
   function instalar(){
     if(typeof Pista === 'undefined' || Pista.__chegadaReal) return;
     Pista.__chegadaReal = true;
@@ -335,7 +367,11 @@ const PistasCorrecoes = (function(){
       const de = Pista.de;
       if(typeof de === 'function') Pista.de = function(trkId, ano){
         for(const k in CHEGADAS_ANO){ const r = PISTAS_REAIS['#' + k], [a, p] = CHEGADAS_ANO[k]; if(!r) continue; if(ano >= a) r.chegada = p; else delete r.chegada; }
-        return de.apply(this, arguments);
+        const e = epocaDe(trkId, ano); if(!e) return de.apply(this, arguments);
+        /* o mesmo traçado de hoje, com diferenças pequenas: vale o de hoje, sem o aviso de que era outro */
+        if(!e.pts){ const g = de.apply(this, arguments); if(g && Array.isArray(g.aprox)){ g.aprox = g.aprox.filter(t => !/ era outra$|^traçado atual do circuito/.test(t) && t !== e.nota); if(e.nota) g.aprox.unshift(e.nota); } return g; }
+        const k = trkId + ':' + ano, achou = Pista._cache.find(c => c.k === k); if(achou) return achou.g;
+        const g = daEpoca((typeof TRACKS !== 'undefined' && TRACKS[trkId]) || { id: trkId, type: 'mixed', circ: trkId }, e); Pista._cache.push({ k, g }); if(Pista._cache.length > 4) Pista._cache.shift(); return g;
       };
     }
     /* o genérico novo; se ele não achar forma, fica o antigo */
@@ -347,7 +383,8 @@ const PistasCorrecoes = (function(){
       const orig = Pista[k]; if(typeof orig !== 'function') continue;
       Pista[k] = function(trk, reg, ano){
         const id = (trk && trk.id) || '', c = k === 'real' ? reg : corrigido(id, reg), r = k === 'mapa' ? esquinas(c) : c, g = aChegada(semQuina(orig.call(this, trk, r, ano), /^(kr_|kt_|kb_)/.test(id)), r);
-        if(g && r && r.pit) g.ladoBox = r.pit === 'esq' ? 1 : -1;
+        if(g && r && r.pit){ g.ladoBox = r.pit === 'esq' ? 1 : -1; g.ladoReal = true; }
+        if(g && RETAS[id]) endireita(g, RETAS[id]);
         if(g && LISAS[id]) g.lisas = LISAS[id];
         return g;
       };
@@ -358,5 +395,5 @@ const PistasCorrecoes = (function(){
     if(Array.isArray(Pista._cache)) Pista._cache.length = 0;
   }
   instalar();
-  return { instalar, aChegada, generico, semQuina };
+  return { instalar, aChegada, generico, semQuina, epocaDe, chaveDe };
 })();

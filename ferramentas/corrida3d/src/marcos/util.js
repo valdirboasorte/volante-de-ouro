@@ -19,7 +19,14 @@ export function ferramentas(C, H){
     /* o bloco das treliças e telas perto de um ponto */
     tela: F => C.tel.em(F.x, F.z),
     /* um ponto ao lado da pista: s metros da volta, l o lado (1 esquerda, -1 direita), fora: metros além do muro. hd: o rumo da pista */
-    margem(s, l, fora){ const L = C.P.L, i = Math.floor((((s % L) + L) % L) / T.ds) % T.N, d = C.P.meia + C.chao.borda(i, l) + fora, h = T.hd[i]; return { x: T.X[i] - Math.sin(h) * d * l, y: T.Y[i] + Math.cos(h) * d * l, hd: h, i, d: d * l }; },
+    /* o ponto na margem: metro da volta, lado e distância da beira. Os marcos contam os metros da volta de hoje; numa volta de outra época o
+       metro é passado para ela, e onde a pista não passava o ponto fica no lugar em que está hoje (perto da largada, vale a largada da época) */
+    margem(s, l, fora){
+      const L = C.P.L, v = C.lug && C.lug.velha; let i = Math.floor((((s % L) + L) % L) / T.ds) % T.N;
+      if(v && s > 260 && s < v.B.L - 260){ const B = v.B, b = Math.floor(s / B.ds + v.k0) % B.n, q = v.RP.em(B.x[b], B.y[b], 60, B.hd[b]); if(q && q.dist < 9){ i = q.i * T.F % T.N; l *= q.sent; } else { const h = B.hd[b], d = B.meia + 7 + fora, k = q || v.RP.em(B.x[b], B.y[b], 1500) || { i: 0 }; return { x: B.x[b] - Math.sin(h) * d * l, y: B.y[b] + Math.cos(h) * d * l, hd: h, i: k.i * T.F % T.N, d: d * l, longe: true }; } }
+      const d = C.P.meia + C.chao.borda(i, l) + fora, h = T.hd[i]; return { x: T.X[i] - Math.sin(h) * d * l, y: T.Y[i] + Math.cos(h) * d * l, hd: h, i, d: d * l }; },
+    /* leva um marco de base larga (raio r) para trás do muro, se o lugar de verdade cair na área de escape do jogo */
+    afasta(x, y, r){ const q = T.perto(x, y, 120); if(!q) return [x, y]; const l = Math.sign(q.d) || 1, k = C.P.meia + C.chao.borda(q.i, l) + r - Math.abs(q.d), h = T.hd[q.i]; return k <= 0 ? [x, y] : [x - Math.sin(h) * k * l, y + Math.cos(h) * k * l]; },
     /* o mapa não desenha o prédio cujo centro cai aqui */
     tira(...q){ for(const z of q) C.tira.push(z); },
     /* aro de tubo num plano em pé: centro [x, altura, z], rumo do plano, raio, meia largura do tubo */

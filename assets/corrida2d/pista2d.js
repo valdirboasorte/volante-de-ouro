@@ -140,6 +140,39 @@
         for(let i = 0; i < n; i++){ let v = 0; for(let q = -3; q <= 3; q++) v += m[(i + q + n) % n]; s[i] = Math.min(a[i], v / 7); }
         return s;
       };
+      /* ── pit lane: do mesmo lugar que o motor da corrida usa (L − 330 até 230) ── */
+      const box = { ini: L - 330, fim: 230, lado: P.ladoBox, d: meia + 7, larg: 6 }, noLugar = (q, comp) => meia - 2 + (box.d - meia + 2) * Math.max(0, Math.min(1, q / 110, (comp - q) / 110));
+      box.comp = (box.fim - box.ini + L) % L;
+      /* quanto sobra entre o pit lane (com o muro dele) e a beira do trecho vizinho, no ponto mais apertado */
+      const sobra = (lado, ini, comp) => { const l = lado > 0 ? livreE : livreD; let r = Infinity; for(let q = 0; q <= comp; q += ds) r = Math.min(r, 2 * l[((Math.floor((ini + q) / ds) % n) + n) % n] - noLugar(q, comp) + meia - box.larg / 2 - 1.8); return r; };
+      /* e o raio da curva que o pit lane faz, no ponto mais fechado: por dentro de uma chicane (a da Ford, em Le Mans) ele se dobrava por cima de si mesmo */
+      const raio = (lado, ini, comp) => { let r = Infinity; for(let q = 0; q <= comp; q += ds){ const i = Math.floor((ini + q) / ds), k = C2D.ang(hd[((i + 2) % n + n) % n] - hd[((i - 2) % n + n) % n]) / (4 * ds) * lado; if(k > 1 / 60) r = Math.min(r, 1 / k - noLugar(q, comp)); } return r; };
+      const falta = (lado, ini, comp) => Math.max(0, -sobra(lado, ini, comp)) + Math.max(0, 9 - raio(lado, ini, comp)) * .6;
+      if(!P.kart && box.comp > 260 && falta(box.lado, box.ini, box.comp) > 0){
+        /* não cabe: entra mais tarde ou sai mais cedo; só troca de lado quando nem assim há lugar */
+        let m = null; const troca = g.ladoReal ? 420 : 150;
+        for(const lado of [box.lado, -box.lado]) for(let a = 0; a <= 160; a += 10) for(let b = 0; a + b <= 160; b += 10){
+          const custo = a + b + (lado === box.lado ? 0 : troca); if(m && custo >= m.custo || box.comp - a - b < 390) continue;
+          const f = falta(lado, box.ini + a, box.comp - a - b), c = custo + (f > 0 ? 60 + 40 * f : 0); if(!m || c < m.custo) m = { custo: c, lado, a, b };
+        }
+        if(m){ box.lado = P.ladoBox = m.lado; box.ini += m.a; box.fim -= m.b; box.comp -= m.a + m.b; }
+      }
+      box.dEm = s => { const q = ((s - box.ini) % L + L) % L; return q > box.comp ? null : box.lado * noLugar(q, box.comp); };
+      P.box = box;
+      /* onde o vizinho corre colado, o muro entre os dois fica na beira do pit lane, e não no meio do caminho */
+      if(!P.kart && box.comp > 260) for(let q = 0; q <= box.comp; q += ds){
+        const i = ((Math.floor((box.ini + q) / ds) % n) + n) % n, meu = box.lado > 0 ? livreE : livreD, fora = noLugar(q, box.comp) + box.larg / 2 + .8;
+        if(meia + meu[i] >= fora || 2 * meu[i] < fora - meia + .8) continue;
+        const gx = Math.floor(x[i] / CEL), gy = Math.floor(y[i] / CEL), R = Math.ceil(alcance / CEL);
+        for(let a = -R; a <= R; a++) for(let b = -R; b <= R; b++) for(const j of grade.get(((gx + a) * 73856093) ^ ((gy + b) * 19349663)) || []){
+          let dij = Math.abs(i - j); dij = Math.min(dij, n - dij); if(dij < vizinhanca) continue;
+          const vx = x[j] - x[i], vy = y[j] - y[i], lat = (vx * nx[i] + vy * ny[i]) * box.lado, ao = Math.abs(vx * -ny[i] + vy * nx[i]);
+          if(lat <= 0 || ao > 6) continue;
+          const f = Math.max(.8, lat - meia - fora), dele = vx * nx[j] + vy * ny[j] < 0;
+          if(dele){ escE[j] = Math.min(escE[j], f); livreE[j] = Math.min(livreE[j], f); } else { escD[j] = Math.min(escD[j], f); livreD[j] = Math.min(livreD[j], f); }
+        }
+        meu[i] = fora - meia;
+      }
       Object.assign(P, { escE: suave(escE), escD: suave(escD), pisoE, pisoD, livreE, livreD });
 
       /* ── zebras: onde a curva aperta ── */
@@ -150,15 +183,6 @@
       if(oval || P.terra) zeb.fill(0);
       P.zebra = zeb;
 
-      /* ── pit lane: do mesmo lugar que o motor da corrida usa (L − 330 até 230) ── */
-      const box = { ini: L - 330, fim: 230, lado: P.ladoBox, d: meia + 7, larg: 6 };
-      box.comp = (box.fim - box.ini + L) % L;
-      box.dEm = s => {
-        const q = ((s - box.ini) % L + L) % L; if(q > box.comp) return null;
-        const r = Math.min(1, q / 110, (box.comp - q) / 110);
-        return box.lado * (meia - 2 + (box.d - meia + 2) * Math.max(0, r));
-      };
-      P.box = box;
       P.setores = [L / 3, 2 * L / 3];
 
       /* ── pedaços com caixa, para desenhar só o que aparece e achar o carro depressa ── */

@@ -77,6 +77,8 @@ function carregar(opts){
   if(!opts.semHistorico && fs.existsSync(APROXARQ)) vm.runInContext(fs.readFileSync(APROXARQ, 'utf8'), ctx, { filename:'tracados-aprox.js' });
   const SVGARQ = require('path').join(__dirname, '..', 'dados', 'tracados-svg.js');
   if(!opts.semHistorico && fs.existsSync(SVGARQ)) vm.runInContext(fs.readFileSync(SVGARQ, 'utf8'), ctx, { filename:'tracados-svg.js' });
+  const EPOCARQ = require('path').join(__dirname, '..', 'dados', 'tracados-epocas.js');
+  if(!opts.semHistorico && fs.existsSync(EPOCARQ)) vm.runInContext(fs.readFileSync(EPOCARQ, 'utf8'), ctx, { filename:'tracados-epocas.js' });
   if(opts.silencioso) ctx.console = { log(){}, warn(){}, error(){}, info(){} };
   /* todos os blocos de script sem atributo, na ordem da página */
   blocos.forEach((b, i) => vm.runInContext(b, ctx, { filename:'bloco' + i + '.js' }));
