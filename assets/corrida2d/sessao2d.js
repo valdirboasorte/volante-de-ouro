@@ -12,6 +12,8 @@
       const P = opc.P || C2D.Pista.criar(opc.trkId, opc.ano, { sk: opc.sk, nivel: opc.nivel || 0 });
       const S = { P, tipo: opc.tipo || 'treino', t: 0, passos: 0, amb: { w: opc.w || 0 }, carros: [], eu: null,
                   estado: opc.semLargada ? 'pista' : 'luzes', luzes: 0, verdeEm: null, eventos: [], semente: opc.semente || 1 };
+      /* o campeonato (Fórmula Regional Europeia, Eurocup-3...): o 3D usa para os selos e a marca do pneu */
+      try { if(opc.cat && typeof campDaCat === 'function') S.camp = campDaCat(opc.cat, opc.ano) || null; } catch(e){}
       S.rnd = C2D.rng(S.semente);
       (opc.carros || [{ id: 'ME', me: true }]).forEach((o, k) => {
         const c = C2D.Carro.criar(P, Object.assign({ sk: opc.sk, ano: opc.ano, nivel: opc.nivel || 0, cat: opc.cat }, o));
