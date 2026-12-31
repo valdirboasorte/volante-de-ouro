@@ -4,7 +4,7 @@
    peças e a prancha na frente do assoalho. */
 import { M } from './kit.js';
 import { RODA } from './aros.js';
-import { fatias, n3, mais, cam, antena, tampa } from './fichas02.js';
+import { fatias, n3, mais, cam, tampa } from './fichas02.js';
 
 const PRE = M.PRETO, CA = M.CARB;
 /* ── bicos: [d, base, topo, meia largura] ── */
@@ -84,7 +84,7 @@ export function mono17(o){
     piso: { plan: [[.66, .16], [n3(.94 + s), .24], [n3(a - .16), .42], [n3(a - .02), .70], [n3(a + .14), .795], ...(ano > 2020 ? [[n3(ee - 1.30), .795], [n3(ee - .44), .640]] : [[n3(ee - .56), .795], [n3(ee - .44), .640]]), [n3(ee - .40), .540], [n3(ee + .08), .520]], z: .044, dif: [n3(ee - .10), n3(ee + .36), .520, .215, 4] },
     asaD: (n19 ? frente19 : frente17)(da, Object.assign({ zn }, o.asaD)), asaT: tras17(dT, Object.assign(n19 ? { h: .520, t: .872 } : {}, o.asaT)),
     susp: { mat: CA, r: [.026, .006], f: { a: [-.10, .540, .40, .565], b: [-.08, .350, .42, .325], emp: [.12, .570, 1], dir: [-.03, .470] } }, tras: { d: n3(ee + .42), z: .30, w: .070, h: .16, luz: .32 }, esp: Object.assign({ d: n3(1.06 + s), y: .440, z: .715, w: .150, h: .052, p: .060, mat: M.C1, pe: [n3(1.08 + s), .265, .05] }, o.esp), ...(ano > 2017 ? { halo: Object.assign({}, o.halo) } : {}),
-    det: [...cam(n3(dt + .05), n3(tc + .060)), antena(.44, .640), ...defl(a, o.m2), ...(o.capa ? [capa(bico[0][0])] : []), ['tubo', [[ee - .10, 0, .440], [ee + .16, 0, .430], [ee + .40, 0, .420]], .056, M.ESCAPE, 0, 1], ...(o.det ? o.det(ee, s, a, tc, dt) : [])] }, o.so || {}); }
+    det: [...cam(n3(dt + .05), n3(tc + .060)), ...defl(a, o.m2), ...(o.capa ? [capa(bico[0][0])] : []), ['tubo', [[ee - .10, 0, .440], [ee + .16, 0, .430], [ee + .40, 0, .420]], .056, M.ESCAPE, 0, 1], ...(o.det ? o.det(ee, s, a, tc, dt) : [])] }, o.so || {}); }
 
 /* ── 2022 a 2025 ── */
 export function mono22(o){
@@ -92,8 +92,8 @@ export function mono22(o){
   const pod = lado(Object.assign({ a, f, z: .570, u: .22, q: .720, r: .6, l: .50, v: .17 }, o.pod, { a })), capo = capo17(Object.assign({ d: n3(1.60 + s), f: n3(ee + .04), t: .955, e: 1, cv: .55, g: .214, z0: .848 }, o.capo)), tc = capo.topo[1][1], dt = capo.topo[1][0];
   return Object.assign({ era: 8, ee, bitola: [1.635, 1.535], pneus: [.720, .360, .720, .460], roda: o.roda || RODA.cal22, fim: n3(ee + .78), motorT: 'v6t', casco: casca(bico, C22, s, ee, [[bico[0][0], .52], [-.7, .60], [0, .68], [.9 + s, .72], [1.4 + s, .70], [ee, .7]]), cabine: cabine(s, o.beira || .845), capo, pod,
     piso: { plan: [[n3(l - .10), .20], [n3(l + .30), .50], [n3(l + .42), .700], [n3(l + .70), .795], [n3(ee - .66), .795], [n3(ee - .47), .640], [n3(ee - .42), .520], [n3(ee + .02), .500]], z: .050, aba: [[n3(l + .74), n3(ee - .70), .790, .050]], dif: [n3(ee - .62), n3(ee + .32), .500, .300, 3] },
-    asaD: frente22(da, o.asaD), asaT: tras22(dT, o.asaT), susp: { mat: CA, r: [.026, .006], aleta: 1, f: o.tirante ? { a: [-.08, .505, .42, .560], b: [-.06, .340, .44, .310], emp: [.12, .330, 0], dir: [-.03, .430] } : { a: [-.08, .505, .42, .560], b: [-.06, .340, .44, .310], emp: [.12, .545, 1], dir: [-.03, .430] } }, tras: { d: n3(ee + .44), z: .32, w: .070, h: .16, luz: .34 }, esp: Object.assign({ d: n3(1.04 + s), y: .500, z: .705, w: .170, h: .058, p: .060, mat: M.C1, pe: [n3(1.10 + s), .265, .05] }, o.esp), halo: Object.assign({}, o.halo),
-    det: [...cam(n3(dt + .05), n3(tc + .058)), antena(.44, .612), ...cerca(l), ['tubo', [[ee - .10, 0, .450], [ee + .18, 0, .445], [ee + .42, 0, .440]], .056, M.ESCAPE, 0, 1], ...(o.det ? o.det(ee, s, a, tc, dt) : [])] }, o.so || {}); }
+    asaD: frente22(da, o.asaD), asaT: tras22(dT, o.asaT), susp: { mat: CA, r: [.026, .006], f: o.tirante ? { a: [-.08, .505, .42, .560], b: [-.06, .340, .44, .310], emp: [.12, .330, 0], dir: [-.03, .430] } : { a: [-.08, .505, .42, .560], b: [-.06, .340, .44, .310], emp: [.12, .545, 1], dir: [-.03, .430] } }, tras: { d: n3(ee + .44), z: .32, w: .070, h: .16, luz: .34 }, esp: Object.assign({ d: n3(1.04 + s), y: .500, z: .705, w: .170, h: .058, p: .060, mat: M.C1, pe: [n3(1.10 + s), .265, .05] }, o.esp), halo: Object.assign({}, o.halo),
+    det: [...cam(n3(dt + .05), n3(tc + .058)), ...cerca(l), ['tubo', [[ee - .10, 0, .450], [ee + .18, 0, .445], [ee + .42, 0, .440]], .056, M.ESCAPE, 0, 1], ...(o.det ? o.det(ee, s, a, tc, dt) : [])] }, o.so || {}); }
 
 /* ── 2026 ── */
 export function mono26(o){
@@ -102,7 +102,7 @@ export function mono26(o){
   return Object.assign({ era: 8, ee, bitola: [1.565, 1.465], pneus: [.706, .330, .712, .430], roda: o.roda || RODA.cal26, fim: n3(ee + .74), motorT: 'v6t', casco: casca(bico, C22, s, ee, [[bico[0][0], .52], [-.7, .60], [0, .68], [.9 + s, .72], [1.4 + s, .70], [ee, .7]]), cabine: cabine(s, o.beira || .845), capo, pod,
     piso: { plan: [[n3(l - .06), .20], [n3(l + .26), .48], [n3(l + .40), .680], [n3(l + .64), .748], [n3(ee - .64), .748], [n3(ee - .45), .600], [n3(ee - .40), .500], [n3(ee + .02), .480]], z: .050, dif: [n3(ee - .30), n3(ee + .38), .480, .260, 3] },
     asaD: frente26(da, o.asaD), asaT: tras26(dT, o.asaT), susp: { mat: CA, r: [.026, .006], f: { a: [-.08, .500, .42, .555], b: [-.06, .340, .44, .310], emp: [.12, .540, 1], dir: [-.03, .430] } }, tras: { d: n3(ee + .42), z: .32, w: .070, h: .16, luz: .34 }, esp: Object.assign({ d: n3(1.04 + s), y: .490, z: .705, w: .165, h: .058, p: .060, mat: M.C1, pe: [n3(1.10 + s), .265, .05] }, o.esp), halo: Object.assign({}, o.halo),
-    det: [...cam(n3(dt + .05), n3(tc + .058)), antena(.44, .606), ['lamina', [[b - .02, .560, .066], [b + .16, .700, .064], [b + .44, .742, .062]], [[b, .550, .300], [b + .18, .690, .330], [b + .43, .738, .290]], o.m2 != null ? o.m2 : CA, .008], ['lamina', [[l - .02, .320, .060], [l + .22, .400, .056], [l + .46, .440, .052]], [[l, .310, .215], [l + .22, .390, .180], [l + .46, .435, .098]], CA, .007], ['tubo', [[ee - .10, 0, .450], [ee + .18, 0, .445], [ee + .40, 0, .440]], .056, M.ESCAPE, 0, 1], ...(o.det ? o.det(ee, s, a, tc, dt) : [])] }, o.so || {}); }
+    det: [...cam(n3(dt + .05), n3(tc + .058)), ['lamina', [[b - .02, .560, .066], [b + .16, .700, .064], [b + .44, .742, .062]], [[b, .550, .300], [b + .18, .690, .330], [b + .43, .738, .290]], o.m2 != null ? o.m2 : CA, .008], ['lamina', [[l - .02, .320, .060], [l + .22, .400, .056], [l + .46, .440, .052]], [[l, .310, .215], [l + .22, .390, .180], [l + .46, .435, .098]], CA, .007], ['tubo', [[ee - .10, 0, .450], [ee + .18, 0, .445], [ee + .40, 0, .440]], .056, M.ESCAPE, 0, 1], ...(o.det ? o.det(ee, s, a, tc, dt) : [])] }, o.so || {}); }
 
 const D = (ano, o) => mono17(Object.assign({ ano }, o));
 export const FICHAS17 = {

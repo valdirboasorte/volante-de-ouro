@@ -67,6 +67,8 @@
 
     /* um passo de toda a sessão; inp é o comando do jogador */
     passo(S, inp, dt){
+      /* corrida parada com bandeira vermelha: ninguém anda até a tela mandar recomeçar */
+      if(S.verm && S.verm.fase === 'parada') return;
       const P = S.P;
       /* em rede (rede2d.js): os carros que este lado não simula vão para o lugar do fim do passo */
       if(S.rede && S.rede.antes) S.rede.antes(S, dt);
@@ -82,8 +84,8 @@
         if(S.amb.w > .3) S.choveu = true;
       }
       /* sob safety car ninguém passa; a IA anda no teto */
-      S.amb.semPassar = !!(S.sc || S.vsc || S.estado === 'lancada');
-      if(S.regras) for(const c of S.carros) c.teto = S.estado === 'lancada' ? C2D.Boost.vPace(S, c) : (S.sc || S.vsc) && c.estado === 'pista' ? C2D.Boxes.tetoSC(S, c) : Infinity;
+      S.amb.semPassar = !!(S.sc || S.vsc || S.verm || S.estado === 'lancada');
+      if(S.regras) for(const c of S.carros) c.teto = S.estado === 'lancada' ? C2D.Boost.vPace(S, c) : (S.sc || S.vsc || S.verm) && c.estado === 'pista' ? C2D.Boxes.tetoSC(S, c) : Infinity;
       for(const c of S.carros){
         /* o fantoche da rede: quem pilota é o outro lado (a física e a volta dele são de lá) */
         if(c.remoto) continue;

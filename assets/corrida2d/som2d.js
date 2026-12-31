@@ -142,7 +142,7 @@
         else if(o.pilotando && (e.tipo === 'chegada' || e.tipo === 'bandeirada') && e.a === eu.id && !Z.fim){ Z.fim = true; Som.bandeira(); }
       }
       if(o.pilotando){
-        const sc = S.sc ? 'sc' : S.vsc ? 'vsc' : null; if(sc && sc !== Z.sc) Som.alerta(); Z.sc = sc;
+        const sc = S.verm ? 'verm' : S.sc ? 'sc' : S.vsc ? 'vsc' : null; if(sc && sc !== Z.sc) Som.alerta(); Z.sc = sc;
         if(eu.chamado && !Z.chamado) Som.radio(); Z.chamado = !!eu.chamado;
       }
       const fase = eu.box ? eu.box.fase : null;

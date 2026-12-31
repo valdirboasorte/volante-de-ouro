@@ -59,8 +59,8 @@ function extra(O, { X, X0, q, det, fino, info }, op){
 
   /* ── molduras na frente das rodas de trás: tampa e face de fora, abertas na frente ── */
   { const L = [[2.470, 2.735, .530, .597], [2.490, 2.735, .640, .616], [2.522, 2.730, .765, .632], [2.530, 2.728, .792, .632], [2.527, 2.726, .803, .622], [2.470, 2.692, .8045, .580], [2.412, 2.655, .8050, .536]], m = n(5, 2), li = (r, k) => Array.from({ length: m + 1 }, (_, i) => [X(mist(L[r][0], L[r][1], i / m)), L[r][2] - k, L[r][3] - k * (r < 4 ? 1 : 0)]), A = L.map((_, r) => li(r, 0)), B = L.map((_, r) => li(r, .012));
-    const folha = { reg: (nx, ny, nz) => (nz > .5 ? O._l : ny) >= 0 ? 'plBE' : 'plBD', mapa: (x, y, z, k) => { const a = Math.abs(y), s = a > .797 ? z : .630 + (.803 - a); return [k === 'plBD' ? x - X0 : X0 - x, -s]; }, parte: PARTE.carenagem, liso: 40 };
-    const s = grade(A, false); O._l = 1; O.add(s, M.PINT, folha); O._l = -1; O.add(espelha(s), M.PINT, folha); delete O._l; G.plBE = [2.40, 2.75, -.915, -.530]; G.plBD = [-2.75, -2.40, -.915, -.530];
+    const folha = l => ({ reg: (nx, ny, nz) => (nz > .5 ? l : ny) >= 0 ? 'plBE' : 'plBD', mapa: (x, y, z, k) => { const a = Math.abs(y), s = a > .797 ? z : .630 + (.803 - a); return [k === 'plBD' ? x - X0 : X0 - x, -s]; }, parte: PARTE.carenagem, liso: 40 });
+    const s = grade(A, false); O.add(s, M.PINT, folha(1)); O.add(espelha(s), M.PINT, folha(-1)); G.plBE = [2.40, 2.75, -.915, -.530]; G.plBD = [-2.75, -2.40, -.915, -.530];
     const bd = f => { const a = A.map(f), b = B.map(f), g = grade([a, b], true); return dois(g.concat(vira(g))); }; O.add(dois(grade(B, true)), CA, { parte: PARTE.carenagem }); O.add(bd(l => l[0]).concat(bd(l => l[m])), M.PINT, pinI('plBi', PARTE.carenagem));
     if(det) for(const y of [.585, .635, .685, .735]) O.add(dois(placa([[X(2.50), .566], [X(2.72), .566], [X(2.72), .626], [X(2.52), .612]], 'xz', y, .006)), PR, { parte: PARTE.carenagem }); }
 

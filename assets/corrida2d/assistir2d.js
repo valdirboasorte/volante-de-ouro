@@ -35,6 +35,8 @@
         por[s.i] = c;
       });
       const V = { A, R, P, S, por, cv, kL: P.L / R.g.L, opc, foco: null, tvAte: 0, tvEv: R.eventos.length, sims: 0, vivos: true, rd: null };
+      /* de que lado fica cada vaga do grid, da pole para trás */
+      V.vagas = R.carros.slice().sort((a, b) => a.c.grid - b.c.grid).map(s => por[s.i].dGrid);
       V.mini = mini; V.M = mini ? C2D.Render.minimapa(mini, P) : null;
       S.estado = R.t > 0 ? 'pista' : 'luzes'; S.luzes = 0; S.sc = S.vsc = null;
       const ord = C2D.Assistir.posicionar(V, 0, true);
@@ -102,9 +104,13 @@
       const f = A.alvo == null ? 1 : lim(1 - (R.t - A.alvo) / DT, 0, 1);
       S.t = tA; S.amb.w = R.w; S.amb.pista = R.clima ? R.clima.pista : 30;
       const sc = R.sc && !R.sc.fim ? R.sc.tipo : null;
-      S.sc = sc === 'SC' ? S.sc || { fase: 'ativo', desde: tA } : null; S.vsc = sc === 'VSC' ? S.vsc || { desde: tA } : null;
+      /* bandeira vermelha: a fase em que a corrida está (na hora do grid o safety car já saiu da frente) */
+      const vm = R.verm && R.verm.fase !== 'fim' ? R.verm.fase : null, noGrid = vm === 'grid' || vm === 'luzes';
+      S.vermelha = vm === 'recolher' || vm === 'parada' ? vm : null;
+      S.sc = sc === 'SC' && !noGrid ? S.sc || { fase: 'ativo', desde: tA } : null; S.vsc = sc === 'VSC' ? S.vsc || { desde: tA } : null;
       S.bandeira = R.bandeira || null; S.acabou = !!R.fim;
-      if(S.estado === 'luzes' && R.t > 0){ S.estado = 'pista'; S.luzes = 0; S.verdeEm = tA; }
+      if(vm === 'luzes'){ S.estado = 'luzes'; S.luzes = Math.max(0, Math.min(5, Math.floor(tA - R.verm.luzes))); }
+      else if(S.estado === 'luzes' && R.t > 0){ S.estado = 'pista'; S.luzes = 0; S.verdeEm = tA; }
       const B = P.box, ladoB = Math.sign(B.lado) || 1, comBox = !P.kart && B.comp > 260;
       const e = P.linha.e, emLinha = s => { const u = mod(s, L) / P.ds, i = Math.floor(u) % n; return e[i] + (e[(i + 1) % n] - e[i]) * (u - Math.floor(u)); };
 
@@ -119,7 +125,7 @@
         const f2 = f * f, f3 = f2 * f;
         let sv = s0 + (f3 - 2 * f2 + f) * m0 + (3 * f2 - 2 * f3) * dS + (f3 - f2) * m1;
         const v = mix(v0, s.v, f), ax = (s.v - v0) / DT;
-        const box = s.estado === 1 || s.estado === 2 || s.estado === 5;
+        const fila = s.estado === 6 || (s.estado === 5 && !!s.daFila), box = s.estado === 1 || s.estado === 2 || (s.estado === 5 && !fila);
         let sTot = sv * kL;
         /* nos boxes: a parada acontece diante da garagem da equipe */
         if(box && comBox){
@@ -132,7 +138,7 @@
           const q2 = q <= qA ? q * qV / Math.max(1, qA) : qV + (q - qA) * (qF - qV) / Math.max(1, qF - qA);
           sTot += Math.min(q2, qF + 60) - q;
         }
-        const fase = s.estado === 1 ? 'entrando' : s.estado === 2 ? 'parado' : s.estado === 5 ? 'saindo' : null;
+        const fase = fila ? null : s.estado === 1 ? 'entrando' : s.estado === 2 ? 'parado' : s.estado === 5 ? 'saindo' : null;
         if(fase){ if(!c.box || c.box.fase !== fase) c.box = { fase, desde: tA, ate: s.boxAte || tA + 3 }; if(fase === 'parado'){ c.box.ate = s.boxAte; if(!c.parada || c.parada.ate !== s.boxAte) c.parada = { ate: s.boxAte, dura: Math.max(0, s.boxAte - R.t), de: c.pneu.c }; } }
         else if(c.box) c.box = null;
         c.dTot = sTot - (c.sTot || 0);
@@ -158,6 +164,11 @@
           const q = mod(c.s - B.ini, L);
           d = mix(el, mix(trabalho, rapida, suave(fase === 'parado' ? 0 : falta / 22)), suave(Math.min(q, B.comp - q) / 60));
           c.naPit = true;
+        } else if(fila && comBox){
+          /* a fila da bandeira vermelha: na faixa rápida da pit lane (onde ela já acabou, junto da beirada) */
+          const cen = B.dEm(c.s), q = mod(c.s - B.ini, L), beira = ladoB * (meia - c.sp.larg / 2 - .4);
+          d = cen != null ? mix(beira, cen - ladoB * B.larg * .22, suave(Math.min(q, B.comp - q) / 60)) : beira;
+          c.naPit = cen != null;
         } else if(s.estado === 3){
           if(c.dFora == null){ const l = Math.sign(s.foraLado) || (el > 0 ? 1 : -1); c.dFora = l * (meia + (P.tipo === 'street' || P.oval ? -1.1 : Math.min(4.5, Math.max(1.6, (l > 0 ? P.escE : P.escD)[c.i] - 2.5)))); }
           d = c.dFora;
@@ -171,7 +182,9 @@
         /* 3. o grid: cada um na sua vaga, e a fila se junta na trajetória nos primeiros metros */
         const saiu = sv + (s.c.grid - 1) * 8 + 6;
         c.wGrid = s.voltas === 0 && sv < 700 ? 1 - suave(saiu / 260) : 0;
-        if(c.wGrid > 0) d = mix(d, c.dGrid, c.wGrid);
+        /* a relargada parada: chega à vaga do grid, e dela sai como na largada */
+        if(s.vaga != null && s.lugar != null && s.estado !== 3){ const q = sv - s.vaga; if(noGrid || R.larg.s > 0) c.wGrid = q < 0 ? (noGrid ? 1 - suave(-q / 130) : 1) : q < 700 ? 1 - suave(q / 260) : 0; }
+        if(c.wGrid > 0){ const v0 = s.vaga != null && s.lugar != null ? V.vagas[s.lugar] : null; d = mix(d, v0 != null ? v0 : c.dGrid, c.wGrid); }
         c.dA = d;
       }
 
@@ -222,7 +235,7 @@
           if(s.v <= .2){ if(c.parou == null) c.parou = S.t; if(S.t - c.parou > 5 && c.parouEm == null) c.parouEm = S.t; if(S.t - c.parou > 7) c.recolhido = true; }
           psi += c.giro;
         } else {
-          const larga = s.voltas === 0 && s.s < 60 && s.v > 2 && s.v < 22 && !P.oval;
+          const s60 = s.s - R.larg.s, larga = s60 < 60 && s60 > -400 && s.v > 2 && s.v < 22 && !P.oval;
           c.deslize = R.t < s.erroAte && s.v > 12 ? 1.5 : larga ? 1.35 : 0;
         }
         c.travF = R.t < s.erroAte && c.freio > .5;

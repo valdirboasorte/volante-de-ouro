@@ -54,6 +54,8 @@
         if(S.t >= m.fim){ m.pronto = true; G.abertos.splice(k, 1); G.fila.push(m); }
       }
     },
+    /* bandeira vermelha: os carros mudam de lugar, e nenhum clipe pode atravessar isso */
+    cortar(S){ const G = S.gravacao; if(!G) return; G.abertos.splice(0).forEach(m => { m.pronto = true; m.fim = Math.min(m.fim, S.t); G.fila.push(m); }); G.anel.length = 0; G.pos = null; G.pend.length = 0; },
     /* a corrida acabou: fecha os clipes que ainda estavam abertos */
     encerrar(S){ const G = S.gravacao; if(!G) return; G.abertos.splice(0).forEach(m => { m.pronto = true; m.fim = Math.min(m.fim, S.t); }); G.anel.length = 0; },
 

@@ -32,7 +32,9 @@
     /* a vista com que esta corrida deve abrir */
     quer(){ const v = AoVivo.opc.vista || le('vdo_vista'); return v === '3d' ? (CV.tem3d() ? '3d' : '2d') : v === '2d' ? '2d' : 'mapa'; },
     /* dá para ver esta corrida na pista? (as estradas longas ficam no mapa, como na corrida pilotada) */
-    pode(){ const R = AoVivo.R; return !!(temCanvas && window.Corrida2D && R && R.g && R.g.L <= 26000 && !(AoVivo.opc && AoVivo.opc.mp)); },
+    pode(){ const R = AoVivo.R; return !!(temCanvas && window.Corrida2D && R && R.g && R.g.L <= 26000); },
+    /* no multiplayer quem manda no relógio é a sala: a pista só mostra (sem velocidade própria e sem parar para o replay) */
+    emRede(){ return !!(AoVivo.opc && AoVivo.opc.mp); },
     podeNa(trkId, ano){ try { const g = Pista.de(trkId, ano); return !!(temCanvas && window.Corrida2D && g && g.L <= 26000); } catch(e){ return false; } },
 
     /* ── o botão no alto e a entrada na vista ── */
@@ -45,7 +47,7 @@
       g.addEventListener('click', e => { const b = e.target.closest('[data-vista]'); if(!b || b.dataset.vista === CV.vista) return; if(b.dataset.vista === '3d' && !CV.tem3d()){ if(UI.toast) UI.toast(Corrida2D.porque3d()); return; } guarda('vdo_vista', b.dataset.vista); b.dataset.vista === 'mapa' ? CV.desligar() : CV.ligar(b.dataset.vista); });
       const vl = ov.querySelector('.av-vel');
       if(vl) vl.addEventListener('click', () => {
-        if(!CV.V) return;
+        if(!CV.V || CV.emRede()) return;
         /* a velocidade da pista 2D é guardada à parte: a do mapa continua a que era */
         guarda('vdo_vel2d', AoVivo.auto ? 'auto' : String(AoVivo.vel));
         guarda('vdo_velauto', CV.antes.auto ? '1' : '0'); guarda('vdo_velcorrida', String(CV.antes.vel));
@@ -63,6 +65,7 @@
     },
     velocidade(v, auto){
       const ov = dom('aovivo');
+      if(CV.emRede()) return AoVivo.marcarVel();
       AoVivo.auto = !!auto; if(!auto) AoVivo.vel = v;
       if(ov) ov.querySelectorAll('.av-vel button').forEach(b => b.classList.toggle('on', auto ? b.dataset.v === 'auto' : +b.dataset.v === v));
       AoVivo.marcarVel();
@@ -193,7 +196,7 @@
     /* quem só assiste também vê as cinco luzes (o motor espera a corrida começar na tela) */
     luzesTV(){
       const R = AoVivo.R;
-      if(R.t > 0 || AoVivo._luzes || AoVivo._largada || R.carros.some(s => AoVivo.eMeu(s) && R.largadaJogador == null)) return null;
+      if(CV.emRede() || R.t > 0 || AoVivo._luzes || AoVivo._largada || R.carros.some(s => AoVivo.eMeu(s) && R.largadaJogador == null)) return null;
       AoVivo._largada = true;
       CV.acesas = 0;
       return () => {
@@ -226,7 +229,7 @@
     },
     /* o momento que acabou de ficar pronto: um botão por alguns segundos, ou direto, se você pediu */
     oferecer(agora){
-      const V = CV.V, chip = dom('av2Chip'), bt = document.querySelector('#av2 [data-a="replays"]'); if(!V || !chip || !CV.C2D.Replay) return;
+      const V = CV.V, chip = dom('av2Chip'), bt = document.querySelector('#av2 [data-a="replays"]'); if(!V || !chip || !CV.C2D.Replay || CV.emRede()) return;
       const m = CV.C2D.Replay.novidade(V.S);
       if(m){
         if(bt && bt.hidden) bt.hidden = false; if(!dom('av2Rp').hidden) CV.listaReplays(true);

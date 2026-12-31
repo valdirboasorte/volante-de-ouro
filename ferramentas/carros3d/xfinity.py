@@ -103,7 +103,6 @@ def extra(C, o, q):
         zc = makima(np.array(o['trilhos']['v'])[:, 0], np.array(o['trilhos']['v'])[:, 2]); d0 = o['trilhos']['v'][0][0]
         for y, d in ((.20, .10), (.54, .19)): z = float(zc(d0 + d)[0]) - .02 * (y > .4); C.poe(tubo([[d0 + d, y, z - .004], [d0 + d, y, z + .016]], .006, 6), 'ALU'); C.poe(caixa([d0 + d, y, z + .008], [.034, .008, .008], .002, 1), 'ALU')
         for y in (.52,): C.poe(caixa([.405, y, .842], [.075, .13, .006], .002, 1), 'PRETO')
-        C.poe(tubo([[1.62, .32, 1.250], [1.63, .32, 1.36]], .003, 4), 'PRETO', so='E')
     if medio: C.poe(tubo([[1.250, .02, 1.222], [1.250, .02, 1.272]], .034, 10), 'PRETO', so='E')
 
 

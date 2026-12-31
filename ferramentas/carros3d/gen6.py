@@ -126,7 +126,6 @@ def extra(C, o, q):
         zc = makima(np.array(o['trilhos']['v'])[:, 0], np.array(o['trilhos']['v'])[:, 2]); d0 = o['trilhos']['v'][0][0]
         for y, d in o['pinos']: d -= d0; z = float(zc(d0 + d)[0]) - .02 * (y > .4); C.poe(tubo([[d0 + d, y, z - .004], [d0 + d, y, z + .016]], .006, 6), 'ALU'); C.poe(caixa([d0 + d, y, z + .008], [.034, .008, .008], .002, 1), 'ALU')
         C.poe(caixa([.435, .52, .873], [.075, .13, .006], .002, 1), 'PRETO')
-        C.poe(tubo([[1.68, .32, 1.312], [1.69, .32, 1.42]], .003, 4), 'PRETO', so='E')
     if medio: C.poe(tubo([[1.290, .02, 1.276], [1.290, .02, 1.326]], .034, 10), 'PRETO', so='E')
 
 

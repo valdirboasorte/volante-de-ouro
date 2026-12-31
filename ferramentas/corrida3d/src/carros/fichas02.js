@@ -5,7 +5,7 @@ import { RODA } from './aros.js';
 const n3 = x => +x.toFixed(4), col = (v, i) => v.map(k => [k[0], k[i]]), mais = (v, s, de = -9) => v.map(k => k[0] > de ? [n3(k[0] + s), ...k.slice(1)] : k);
 /* casco em fatias: [d, base, topo, meia largura] */
 export const fatias = (v, o = {}) => Object.assign({ base: col(v, 1), topo: col(v, 2), meia: col(v, 3) }, o);
-export { n3, col, mais, antena, aba, asinha, chifre, lateral, tampa };
+export { n3, col, mais, aba, asinha, chifre, lateral, tampa };
 
 /* ── bicos: da ponta até o eixo dianteiro ── */
 const BICO = {
@@ -25,7 +25,6 @@ const BICO = {
 const CELULA = [[.120, .316, .662, .173], [.300, .284, .669, .182], [.450, .240, .673, .193], [.620, .178, .675, .213], [.780, .122, .671, .241], [.900, .086, .661, .267], [1.040, .062, .645, .293], [1.200, .055, .640, .307], [1.420, .055, .638, .312], [1.800, .055, .600, .300], [2.500, .055, .500, .215], [3.000, .110, .420, .158], [3.140, .150, .395, .145]];
 /* ── peças soltas ── */
 export const cam = (d, z, m = M.PRETO) => [['caixa', d, 0, z, .13, .24, .030, m, 0, .012], ['caixa', d, 0, z - .032, .04, .026, .06, M.PRETO, 0, .008]];
-const antena = (d, z) => ['antena', d, z, z + .17];
 /* aba na frente da lateral: anda do bico até a boca do radiador */
 const aba = (a, o = {}) => ['lamina', [[a - .55, .225, .075], [a - .30, .345, .075], [a - .05, .520, .075]], [[a - .52, .225, o.h || .30], [a - .28, .365, o.h || .31], [a - .01, .550, o.t || .22]], o.m != null ? o.m : M.C1, .007];
 /* chaminé em cima da lateral */
@@ -68,7 +67,7 @@ export function mono02(o){
     capo, pod, piso: { plan: [[.55, .16], [.90, .24], [n3(a + .08), .45], [n3(a + .16), .62], [n3(a + .28), .655], [n3(ee - .46), .655], [n3(ee - .39), .45], [n3(ee + .09), .45]], z: .044, dif: [n3(ee - .10), n3(ee + .40), .45, .27, 3] },
     asaD: frente(da, Object.assign({ zn }, o.asaD)), asaT: (o.velha ? tras3 : tras2)(n3(dT), o.asaT),
     susp: { mat: M.CARB, r: [.026, .006], f: { a: [-.12, .56, .36, .57], b: [-.10, .35, .38, .29], emp: [.10, .62, 1], dir: [-.05, .50] } }, tras: { d: n3(ee + .30), z: .29, w: .075, h: .20, luz: .33 }, esp: Object.assign({ d: n3(1.03 + s), y: .350, z: .705, w: .135, h: .050, p: .065, mat: M.C1, pe: [n3(1.02 + s), .26, .05] }, o.esp),
-    det: [...cam(n3(dt + .06), n3(tc + .066), o.cam), antena(.50, .66), aba(a, o.aba), ...(o.rampa === 0 ? [] : rampa(n3(ee - .88), o.zr || .470, o.rampa)), cano(n3(ee - .60 + (o.dc || 0)), .305, o.zc || .420), ...frestas(n3(dT)), ...(o.det ? o.det(ee, s, a, tc, dt) : [])] }, o.so || {}); }
+    det: [...cam(n3(dt + .06), n3(tc + .066), o.cam), aba(a, o.aba), ...(o.rampa === 0 ? [] : rampa(n3(ee - .88), o.zr || .470, o.rampa)), cano(n3(ee - .60 + (o.dc || 0)), .305, o.zc || .420), ...frestas(n3(dT)), ...(o.det ? o.det(ee, s, a, tc, dt) : [])] }, o.so || {}); }
 
 const V8 = { motorT: 'v8' };
 const R26 = { ee: 3.100, s: .03, bico: 'ren', roda: RODA.oz02, da: -.90, dT: 3.25, ...V8, capo: { t: .985, e: 1.05 }, pod: { a: 1.17, z: .555, u: .42, k: 1.15 }, asaD: { zo: .185, zc: .092, h: .285, z0: .120, sobe: .026, tres: 1 }, det: (e, s, a, t, d) => [chamine(a + .46, .42, .572), boca(a + .46, .42, .572), asinha(a + .90, .63, .20, .47), chifre(d - .02, t - .10, .24, .035), asinha(a + .30, .585, .56, .72, { s: .06, l: .16 })] };

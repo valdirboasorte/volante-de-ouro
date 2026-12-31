@@ -122,11 +122,15 @@ def dist_pol(p, C):
     r = np.sqrt(r); return np.where(dentro, -r, r)
 
 
+CURVA = [False]
 def _divide(V, F, marca):
     """divide as arestas marcadas (pares ordenados), sem deixar fresta"""
     E = np.sort(np.stack([F, np.roll(F, -1, 1)], 2), 2); k = E[..., 0].astype(np.int64) * (len(V) + 1) + E[..., 1]; um = np.unique(k[marca]);
     if not len(um): return V, F
-    a, b = um // (len(V) + 1), um % (len(V) + 1); novo = len(V) + np.arange(len(um)); V2 = np.vstack([V, (V[a] + V[b]) / 2]); pos = np.searchsorted(um, k); pos = np.clip(pos, 0, len(um) - 1); tem = um[pos] == k; m = np.where(tem, novo[pos], -1); n = tem.sum(1); O = [F[n == 0]]
+    a, b = um // (len(V) + 1), um % (len(V) + 1); novo = len(V) + np.arange(len(um)); M = (V[a] + V[b]) / 2
+    if CURVA[0]:   # o ponto novo segue a curva da chapa, e não a corda: sem isto a parte refeita perto de um recorte ficava facetada
+        N = normais(V, F); na, nb = N[a], N[b]; q = ((M - V[a]) * na).sum(1)[:, None] * na + ((M - V[b]) * nb).sum(1)[:, None] * nb; u, c = np.unique(k, return_counts=True); M = M - .375 * q * (((na * nb).sum(1) > .80) & (c[np.searchsorted(u, um)] > 1))[:, None]
+    V2 = np.vstack([V, M]); pos = np.searchsorted(um, k); pos = np.clip(pos, 0, len(um) - 1); tem = um[pos] == k; m = np.where(tem, novo[pos], -1); n = tem.sum(1); O = [F[n == 0]]
     f, q = F[n == 3], m[n == 3]
     if len(f): O += [np.c_[f[:, 0], q[:, 0], q[:, 2]], np.c_[q[:, 0], f[:, 1], q[:, 1]], np.c_[q[:, 2], q[:, 1], f[:, 2]], np.c_[q[:, 0], q[:, 1], q[:, 2]]]
     s = n == 1
@@ -138,13 +142,13 @@ def _divide(V, F, marca):
     return V2, np.vstack(O)
 
 
-def corta(m, f, passo=.02, volta=3):
-    """corta a malha por uma função: f(V) < 0 fica dentro. Devolve (dentro, fora, contornos)"""
+def corta(m, f, passo=.02, volta=3, larga=False):
+    """corta a malha por uma função: f(V) < 0 fica dentro. Devolve (dentro, fora, contornos). larga: a chapa tem triângulos maiores que o recorte"""
     V, F = m
     if not len(F): return m, m, []
     for _ in range(volta):   # miúdo perto do corte, para o contorno sair redondo
         s = f(V); t = s[F]; mix = (t.min(1) < 0) & (t.max(1) >= 0) | (np.abs(t).min(1) < passo * .6)
-        L = np.linalg.norm(V[np.roll(F, -1, 1)] - V[F], axis=2); mk = mix[:, None] & (L > passo * 1.5)
+        L = np.linalg.norm(V[np.roll(F, -1, 1)] - V[F], axis=2); mix = mix | (np.abs(t).min(1) < L.max(1)) if larga else mix; mk = mix[:, None] & (L > passo * 1.5)
         if not mk.any(): break
         V, F = _divide(V, F, mk)
     s = f(V); s = np.where(np.abs(s) < 1e-7, 1e-7, s); d = s < 0; t = d[F]; n = t.sum(1); D, O = [F[n == 3]], [F[n == 0]]; mx = (n == 1) | (n == 2)

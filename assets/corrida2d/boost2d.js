@@ -118,7 +118,7 @@
       const P = S.P, L = P.L;
       c.dragF = 1; c.potF = 1; c.aeroF = 1;
       if(c.estado !== 'pista' || c.box) return cmd;
-      const verde = S.estado === 'pista' && !S.sc && !S.vsc;
+      const verde = S.estado === 'pista' && !S.sc && !S.vsc && !S.verm;
       /* vácuo e ar sujo: o carro logo à frente. A esteira de ar dele abre com a distância (colado, só
          bem atrás dele; mais longe, dá para pegar meio de lado); o arrasto cai mais quanto mais perto */
       const alc = Math.max(B.vacuo.alcance, c.v * .95);
@@ -148,19 +148,19 @@
         c.drsZona = naZona;
         /* a IA alivia (freio leve) quando passa do perfil de velocidade do carro normal; só a freada de verdade fecha */
         const limFreio = c.ia ? .5 : .1;
-        if(naZona && c.drsPode && (c.ia || cmd.boost || cmd.boostToque || c.drsAberto) && (cmd.freio || 0) < limFreio) c.drsAberto = true;
-        if((cmd.freio || 0) > limFreio || !naZona) c.drsAberto = false;
+        if(naZona && c.drsPode && (c.ia || cmd.boost || cmd.boostToque || c.drsAberto) && (cmd.freio || 0) < limFreio && !cmd.freando) c.drsAberto = true;
+        if((cmd.freio || 0) > limFreio || cmd.freando || !naZona) c.drsAberto = false;
         if(c.drsAberto) c.dragF *= .86;
       }
       /* a inovação da época */
       const reta = Math.abs(P.k[c.i] || 0) < 1 / 400, E = B.era || {};
       /* a IA segue um perfil de velocidade do carro normal: na reta, sem freada de verdade, conta como pé no fundo */
-      const acel = c.ia ? reta && (cmd.freio || 0) < .5 : (cmd.acel || 0) > .5;
+      const acel = c.ia ? reta && (cmd.freio || 0) < .5 && !cmd.freando : (cmd.acel || 0) > .5;
       const ataque = frente != null && gap < 45;
       /* duto F (2010) e aero ativa (2026): abrir na reta corta o arrasto */
       if(c.fduct || c.aero26){
         const quer = c.ia ? reta && verde : !!cmd.boost;
-        const aberto = quer && (cmd.freio || 0) < (c.ia ? .5 : .1) && (c.fduct || reta);
+        const aberto = quer && (cmd.freio || 0) < (c.ia ? .5 : .1) && !cmd.freando && (c.fduct || reta);
         if(c.fduct){ c.fductAberto = aberto; if(aberto){ c.dragF *= .93; if(!reta) c.aeroF *= .8; } }
         else { c.aeroAberto = aberto; if(aberto) c.dragF *= .86; }
       }
@@ -219,11 +219,12 @@
         if(S.t < c.attack.ate) c.potF *= A.ganho;
       }
       /* A IA guia por um perfil de velocidade feito para o carro normal: com o DRS, o KERS, o ERS, o turbo,
-         o push-to-pass, o Attack Mode, o duto F ou a aero ativa ligados na reta, ela vai de pé no fundo.
+         o push-to-pass, o Attack Mode, o duto F ou a aero ativa ligados na reta, ou no vácuo de alguém, ela vai de pé no fundo.
          Sem isso o ganho virava freada e a ferramenta não fazia diferença nenhuma. A freada de verdade
-         (para a curva, para não bater no da frente) passa de .5 e continua valendo. */
-      if(c.ia && reta && (cmd.freio || 0) < .5 && (c.drsAberto || c.fductAberto || c.aeroAberto || (c.kers && c.kers.ligado)
-        || (c.ers && c.ers.ligado) || (c.turbo && c.turbo.ligado) || (c.p2p && c.p2p.ligado) || (c.attack && S.t < c.attack.ate)))
+         (para a curva, para não bater no da frente) passa de .5 e continua valendo; e quem está freando e vira o
+         volante alivia o pedal, mas continua freando (antes ele acelerava tudo ali e acertava a traseira do outro). */
+      if(c.ia && reta && (cmd.freio || 0) < .5 && !cmd.freando && (c.drsAberto || c.fductAberto || c.aeroAberto || (c.kers && c.kers.ligado)
+        || (c.ers && c.ers.ligado) || (c.turbo && c.turbo.ligado) || (c.p2p && c.p2p.ligado) || (c.attack && S.t < c.attack.ate) || (verde && c.vacuo > .12 && cmd.livre)))
         cmd = Object.assign({}, cmd, { acel: 1, freio: 0 });
       /* energia contada */
       if(c.energia != null){
@@ -241,7 +242,7 @@
     /* a largada lançada: o pelotão segue o pace car até o líder cruzar a linha */
     lancada(S){
       const lid = S.carros.reduce((a, c) => !a || c.sTot > a.sTot ? c : a, null);
-      return lid && lid.sTot < 0;
+      return lid && lid.sTot < (S.linhaLanc || 0);
     },
 
     /* a meta de energia para o painel: quanto deveria sobrar agora */

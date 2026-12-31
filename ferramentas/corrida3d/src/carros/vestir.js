@@ -12,7 +12,7 @@ export function comPosto(c){ const k = String(c && c.pneu ? c.pneu.c != null ? c
 /* os nomes genéricos do desenho 2D (quando a corrida não diz a categoria) viram o carro certo da época */
 export function estiloReal(e, ano, sk){
   const E = C2D.Estilos, K = E.POR_CAMP, de = k => { const v = K[k] && K[k](ano); return Array.isArray(v) ? v[0] : v; }; let r = null;
-  if(sk === 'indy' && /^f1-/.test(e || '')) r = de(ano < 1956 ? 'aaa' : ano < 1979 ? 'usac' : ano < 1996 ? 'cart' : 'indy'); else if(sk === 'f1' && e === 'f1-1960' && ano < 1961) r = 'f1-1950'; else if(e === 'classe1' && ano < 2012) r = de('dtm'); else if(sk === 'indy' && e === 'indy18' && ano > 2019) r = 'indy20';
+  if(sk === 'indy' && /^f1-/.test(e || '')) r = de(ano < 1956 ? 'aaa' : ano < 1979 ? 'usac' : ano < 1996 ? 'cart' : 'indy'); else if(sk === 'f1' && e === 'f1-1960' && ano < 1961) r = 'f1-1950'; else if(e === 'classe1' && ano < 2012) r = de('dtm'); else if(sk === 'indy' && e === 'indy18' && ano > 2019) r = 'indy20'; else if(sk === 'indy' && e === 'indy12' && ano > 2014) r = 'indy15';
   if(r && E.DEF[r]) return r; if(E.DEF[e]) return e;
   r = e === 'nascar' ? de('nascar_cup') : e === 'stock' ? de(sk === 'nascar' ? 'nascar_xfinity' : 'stock_car') : e === 'lmp' ? (ano > 2020 ? 'lmp2' : ano > 2011 ? de('wec') : ano > 2003 ? 'lmp-2005' : ano > 1992 ? 'wsc-90' : de('wsc')) : e === 'f2' || e === 'f3' ? de(e) : e === 'f2-2005' ? de(ano < 2005 ? 'f3000' : 'gp2') : e === 'f4' ? de('f4_italia') : e === 'formulaFord' ? de('ff_brit') : null;
   return r && E.DEF[r] ? r : 'f1-2022';

@@ -39,7 +39,7 @@
     if(sk === 'stock') return 'stock';
     if(sk === 'dtm') return ano >= 2021 ? 'gt3' : 'classe1';
     if(sk === 'wec') return nivel >= 1 ? 'lmp' : ano >= 2021 ? 'hyper' : 'lmp';
-    if(sk === 'fe') return nivel >= 1 ? 'f4' : ano >= 2023 ? 'fe3' : ano >= 2018 ? 'fe2' : 'fe1';
+    if(sk === 'fe') return nivel >= 1 ? 'f4' : ano >= 2023 ? 'fe3' : ano >= 2019 ? 'fe2' : 'fe1';
     if(sk === 'indy'){
       if(nivel >= 1) return ano >= 2018 ? 'f3' : 'f2-2005';
       return ano >= 2018 ? 'indy18' : ano >= 2012 ? 'indy12' : ano >= 1996 ? 'f1-2000' : ano >= 1983 ? 'f1-1988' : 'f1-1975';

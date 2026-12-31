@@ -95,6 +95,19 @@
      mas quem chegou continua vendo os outros que chegaram: a fila da volta de desaceleração não entra um no outro */
   const naoConta = (c, o) => o.fantasma && !(o.estado === 'chegou' && c.estado === 'chegou');
 
+  /* de cada ponto da volta: quantos metros até a próxima freada forte, qual é ela, e para que lado a curva vira */
+  function freadas(P){
+    if(P._iaFreadas) return P._iaFreadas;
+    const n = P.n, zs = P.zonas || [], ate = new Float32Array(n).fill(1e6), qual = new Int16Array(n).fill(-1), em = new Map(zs.map((z, k) => [((z.i % n) + n) % n, k]));
+    let k = -1, d = 0;
+    for(let q = 2 * n - 1; q >= 0; q--){ const i = q % n; if(em.has(i)){ k = em.get(i); d = 0; } else d += P.ds; if(k >= 0){ ate[i] = d; qual[i] = k; } }
+    const dentro = zs.map(z => { for(let q = 0; q * P.ds < 400; q++){ const x = P.k[(((z.i + q) % n) + n) % n]; if(Math.abs(x) > 1 / 220) return x > 0 ? 1 : -1; } return 1; });
+    return P._iaFreadas = { ate, qual, dentro };
+  }
+  /* o atrevimento de agora, de 0 a 1: o jeito do piloto, menos na chuva e com o carro avariado, e mais
+     conforme ele perde a paciência atrás de alguém mais lento */
+  const ousadia = (ia, c, amb) => lim(ia.agr * (1 - .35 * ((amb && amb.w) || 0)) * (folego(c) < .95 ? .5 : 1) + Math.min(.3, (ia.preso || 0) / 40), 0, 1);
+
   /* o lado por onde se quer passar o carro o já tem dono? (alguém ali do lado, ou chegando embalado por trás) */
   function corredorOcupado(c, o, lado, lista, P){
     const alvo = o.d + lado * ((o.sp.larg + c.sp.larg) / 2 + .9), L = P.L;
@@ -144,6 +157,12 @@
     perfil: perfilIA,
     comAgua,
     folego,
+    freadas,
+    /* o jeito de cada piloto, o mesmo na carreira inteira: agr é o quanto ele arrisca, cuidado é a distância que guarda */
+    jeito(id){
+      const h = C2D.semente('jeito:' + id), a = (h % 1000) / 1000, b = (Math.floor(h / 1000) % 1000) / 1000;
+      return { agr: .15 + .75 * a, cuidado: lim(.75 - .5 * a + .3 * (b - .5), .1, .9) };
+    },
     /* opc: { ritmo (fração do limite, 0.9..1), erroFreio (m), ruido (m), semente } */
     criar(opc){
       opc = opc || {};
@@ -162,7 +181,7 @@
       const L = P.L, v = c.v, meia = P.meia, wc = c.sp.larg;
       /* o corredor por onde o carro vai passar: de onde está até onde quer ir */
       const dIr = rumo != null ? rumo : c.d, cLo = Math.min(c.d, dIr), cHi = Math.max(c.d, dIr);
-      let frente = null, gF = Infinity, naFaixa = null, gN = Infinity;
+      let frente = null, gF = Infinity, naFaixa = null, gN = Infinity, tras = null, gT = Infinity;
       /* quanto o carro anda de lado, em m/s (positivo: para a esquerda) */
       const lateral = k => { const a = C2D.ang(k.psi - P.hd[k.i]); return k.vx * Math.sin(a) + k.vy * Math.cos(a); }, vLat = lateral(c);
       for(const o of lista){
@@ -188,6 +207,8 @@
           if(g < gF){ gF = g; frente = { o, g, voltas }; }
           if(Math.abs(dd) < folgaLat + .25 && dsp > meioComp * .7 && g < gN){ gN = g; naFaixa = { o, g }; }
         }
+        /* o rival logo atrás, brigando pela posição */
+        if(dsp < -meioComp * .8 && voltas === 0 && -dsp - meioComp < gT){ gT = -dsp - meioComp; tras = o; }
         /* atrás e mais rápido: o retrovisor. Não muda de faixa na frente de quem vem embalado
            (só segura onde está; quem vem atrás é que escolhe o lado) */
         if(dsp < -meioComp * .6 && dsp > -50){
@@ -215,6 +236,15 @@
         out.vMax = v * .985;
       }
       ia.t += C2D.DT;
+      const ous = ousadia(ia, c, amb), Z = freadas(P), zq = Z.qual[c.i], dz = Z.ate[c.i], chave = zq + 1000 * c.voltas;
+      const vale = !ia.livre && !amb.semPassar && !c.box && c.estado === 'pista' && (c.teto == null || c.teto > 1e6) && zq >= 0 && out.perigo == null && !out.azul && !out.segura && c.sTot > 380;
+      /* a defesa: com um rival colado na reta, o piloto pode fechar a porta por dentro antes da freada. Uma vez
+         por reta, e só se ninguém já pôs o carro do lado; sai mais devagar da curva, e aí vem o troco */
+      if(vale && tras && !ia.lado && ia.defZ !== chave && v > 25 && dz < lim(v * 3.4, 70, 280) && dz > v * 1.1 && gT < v * (.2 + .3 * ous) && gT > 1.5 && tras.v > v - 1.5){
+        ia.defZ = chave;
+        if(ia.rnd() < .12 + .6 * ous){ ia.defLado = Z.dentro[zq]; ia.defAte = ia.t + dz / v + .5; }
+      }
+      if(vale && ia.t < (ia.defAte || 0) && !ia.lado) out.lado = ia.defLado * (meia - wc / 2 - .4) * .62;
       /* quem está lento não muda de faixa: fica previsível, e quem vem rápido escolhe o lado */
       if(out.segura && out.perigo == null){ out.lado = c.d; out.vMax = Math.min(out.vMax, Infinity); }
       if(out.perigo != null){
@@ -240,9 +270,11 @@
         const quero = (P.seco.v[c.i] * ia.ritmo / (c.k || 1));
         if(o.v < 3 && v <= 12 && g < 24 && !amb.semPassar && !c.box && c.estado !== 'chegou' && (c.teto == null || c.teto > 1e6) && o.sTot > c.sTot && contorna(ia, c, P, o, g, lista, out)) return out;
         const maisRapido = quero > o.v + .6 || v > o.v + 1.5 || lapeado;
+        /* preso atrás de alguém mais lento: a paciência vai acabando */
+        ia.preso = lim((ia.preso || 0) + (g < v * .9 && maisRapido ? 1 : -2) * C2D.DT, 0, 20);
         /* começar a ultrapassagem: com vantagem clara (embalado no vácuo, o outro bem mais lento ou uma volta
            atrás), na reta ou chegando na freada; no meio da curva ninguém se atira por dentro */
-        const reta = Math.abs(P.k[c.i]) < 1 / 260, fo = folego(o), vantagem = lapeado || v > o.v + 2.2 || o.v < quero * .86 || (fo < .95 && folego(c) > fo + .03); /* (carro avariado à frente: ninguém fica atrás dele) */
+        const reta = Math.abs(P.k[c.i]) < 1 / 260, fo = folego(o), vantagem = lapeado || v > o.v + 2.2 - 1.5 * ous || o.v < quero * (.86 + .05 * ous) || (fo < .95 && folego(c) > fo + .03); /* (carro avariado à frente: ninguém fica atrás dele) */
         if(maisRapido && vantagem && reta && !amb.semPassar && c.estado !== 'chegou' && g < 28 && (ia.lado === 0 || ia.t > ia.ladoAte)){
           let curva = 0; for(let q = 0; q < 30; q++) curva += P.linha.k[(c.i + q * 2) % P.n];
           const espE = meia - (o.d + o.sp.larg / 2), espD = (o.d - o.sp.larg / 2) + meia, preciso = wc + 1.1;
@@ -252,6 +284,21 @@
           else { const l = espE > espD ? 1 : -1; if(Math.max(espE, espD) >= preciso && !ocupado(l) && !(semAsa(P) && curvaRapida(c, P, v))) lado = l; }
           if(lado){ ia.lado = lado; ia.ladoAte = ia.t + 2.5 + ia.rnd() * 1.5; }
         }
+        /* o mergulho: colado na chegada da freada, põe o carro por dentro e freia mais tarde. Com a porta fechada, o
+           atrevido tenta por fora. Decide uma vez por freada, e nem sempre vai */
+        if(vale && !ia.lado && c.voltas + 1 > 0 && ia.merZ !== chave && v > 22 && dz < lim(v * 1.9, 45, 150) && dz > 8 && g < 3.5 + v * (.05 + .1 * ous) && v > o.v - 1.2 && (quero > o.v - .4 || ous > .55)){
+          ia.merZ = chave;
+          if(ia.rnd() < .15 + .75 * ous){
+            const dn = Z.dentro[zq], cabe = l => meia - l * o.d - o.sp.larg / 2 >= wc + .9 && !corredorOcupado(c, o, l, lista, P);
+            const l = cabe(dn) ? dn : ous > .45 && cabe(-dn) && !curvaRapida(c, P, v) ? -dn : 0;
+            if(l){ ia.lado = l; ia.ladoAte = ia.t + 2.6 + 1.6 * ous; ia.tardeAte = ia.t + dz / v + 1.6; ia.tarde = .03 + .06 * ous; ia.botes = (ia.botes || 0) + 1; }
+          }
+        }
+        /* já emparelhado quando a freada chega: quem tem coragem freia por último */
+        else if(vale && ia.lado && ia.merZ !== chave && dz < v * 1.1 && dz > 8 && g < 6){ ia.merZ = chave; if(ia.rnd() < .2 + .7 * ous){ ia.tardeAte = ia.t + dz / v + 1.4; ia.tarde = .02 + .06 * ous; ia.botes = (ia.botes || 0) + 1; } }
+        const dLat = c.d - o.d, folga = (o.sp.larg + wc) / 2;
+        /* emparelhado, ninguém desiste no meio da curva só porque o tempo da manobra acabou */
+        if(ia.lado && g < 1 && dLat * ia.lado > folga && ia.ladoAte - ia.t < .3 && v > o.v - 2.5) ia.ladoAte = ia.t + .3;
         if(ia.lado && ia.t <= ia.ladoAte && (maisRapido || g < 4)) out.lado = o.d + ia.lado * (o.sp.larg / 2 + wc / 2 + .9);
         else ia.lado = 0;
         /* enquanto a traseira dele estiver no caminho, não encosta: freia para ele */
@@ -265,9 +312,16 @@
         /* a velocidade dele daqui a pouco: se ele está freando, a conta já leva a freada */
         /* (pouco: exagerar aqui vira sanfona no pelotão, e o último da fila acaba parando na pista) */
         const vO = Math.max(o.v * .7, o.v + Math.min(0, o.ax || 0) * .2);
-        out.segue = { g: g - gapMin, v: vO };
-        if(g < gapMin) out.vMax = Math.min(out.vMax, Math.max(0, vO - (gapMin - g) * .6));
-      } else if(ia.t > ia.ladoAte) ia.lado = 0;
+        /* já está do lado (o carro inteiro fora da traseira dele): não freia mais por causa dele, só por quem estiver
+           na faixa nova. Antes quem saía para passar continuava seguindo o da frente e voltava para trás */
+        const doLado = !sc && !amb.semPassar && c.estado === 'pista' && Math.abs(dLat) > folga + .2 && (g < .5 || (ia.lado && dLat * ia.lado > 0));
+        if(!doLado){
+          out.segue = { g: g - gapMin, v: vO };
+          if(g < gapMin) out.vMax = Math.min(out.vMax, Math.max(0, vO - (gapMin - g) * .6));
+          /* colado na reta e sem espaço ainda: mostra o bico, ora de um lado, ora do outro */
+          if(vale && out.lado == null && reta && ia.preso > 1.5 && g < v * .45 && v > 30 && dz > v * 1.2) out.olha = (Math.floor(ia.t / 2.8) % 2 ? 1 : -1) * (.4 + .9 * ous);
+        }
+      } else { if(ia.t > ia.ladoAte) ia.lado = 0; ia.preso = Math.max(0, (ia.preso || 0) - 2 * C2D.DT); }
       return naMinhaFaixa(out, naFaixa, frente, c);
     },
 
@@ -311,7 +365,7 @@
       }
       if(ia.alvoD != null) alvoLado = ia.alvoD;
       const tr = C2D.IA.trafego(ia, c, P, amb, alvoLado), borda = P.meia - sp.larg / 2 - .25;
-      if(tr.lado != null) alvoLado = tr.lado;
+      if(tr.lado != null) alvoLado = tr.lado; else if(tr.olha) alvoLado = lim(alvoLado + tr.olha, -borda, borda);
       /* muda de faixa como gente: no máximo uns 4,5 m/s de lado (um desvio brusco a 250 km/h é batida certa) */
       if(!ia.livre){
         const off = alvoLado - L.e[j], passo = (!tr.desvia ? passoLateral(ia, c, P, off, w) : 4.5) * C2D.DT;
@@ -364,7 +418,7 @@
       const kk = ia.ritmo / (c.k || 1) * (1 - Math.min(.06, foraLinha * .012)) * (c.potencia != null && c.potencia < 1 ? .5 : 1) * folego(c);
       const lead = Math.max(1, Math.round(v * .05 / P.ds));
       const vAqui = Math.min(prof[(ia0 + lead) % n] * kk * Math.sqrt(c.aderPneu || 1), tr.vMax, c.teto || Infinity, ia.vBox || Infinity);
-      const capFreio = C2D.G * (sp.b0 * (1 - .18 * w) + 1.1 * sp.aero * v * v) * .9 * (1 + (ia.erroFreio || 0)) * (avaria < .98 ? .6 + .4 * avaria : 1) * (c.aqua ? C2D.Agua.roda(c.agua, v, C2D.Agua.pneu(c, P, w), c.pneu ? c.pneu.gasto : 0).g : 1);
+      const capFreio = C2D.G * (sp.b0 * (1 - .18 * w) + 1.1 * sp.aero * v * v) * .9 * (1 + (ia.erroFreio || 0) + (ia.t < (ia.tardeAte || 0) ? ia.tarde : 0)) * (avaria < .98 ? .6 + .4 * avaria : 1) * (c.aqua ? C2D.Agua.roda(c.agua, v, C2D.Agua.pneu(c, P, w), c.pneu ? c.pneu.gasto : 0).g : 1);
       let pede = 0;
       const espremido = !ia.livre && Math.abs(ia.off || 0) > 1, capLat = C2D.G * (sp.mu * (1 - .2 * w) + sp.banco) * .94 * (c.aderPneu || 1), aeroG = C2D.G * sp.aero * .94;
       const alcance = Math.min(n - 1, Math.ceil((v * v / (2 * Math.max(5, capFreio * .6)) + 10) / P.ds));
@@ -400,7 +454,9 @@
       if(solta > 1.1) acel *= .5;
       /* saindo de frente (o volante já no limite do pneu): tira o pé, o peso vai para a frente */
       if(v > 5 && Math.abs(c.af) >= sp.ap * .98 && freio === 0) acel = Math.min(acel, Math.abs(c.af) > sp.ap * 1.2 ? 0 : .15);
-      return { steer, acel, freio };
+      /* (livre: quem manda no pé é a pista, e não o carro da frente; é quando o vácuo pode empurrar.
+         freando: está numa freada de verdade, mesmo aliviando o pedal para virar) */
+      return { steer, acel, freio, livre: v < tr.vMax - .3, freando: pede > capFreio * .8 };
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

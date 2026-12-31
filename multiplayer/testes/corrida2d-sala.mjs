@@ -28,7 +28,7 @@ const media = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 /* ── o servidor ── */
 function subir(persist){
   const f = spawn(process.execPath, [WRANGLER, 'dev', '--port', String(PORTA), '--ip', '127.0.0.1', '--persist-to', persist, '--show-interactive-dev-session=false'],
-    { cwd: RAIZ, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { WRANGLER_SEND_METRICS: 'false', NO_COLOR: '1', FORCE_COLOR: '0' }) });
+    { cwd: RAIZ, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32', env: Object.assign({}, process.env, { WRANGLER_SEND_METRICS: 'false', NO_COLOR: '1', FORCE_COLOR: '0' }) });
   f.saida = ''; f.encerrou = false;
   f.stdout.on('data', d => { f.saida += d; }); f.stderr.on('data', d => { f.saida += d; });
   f.on('exit', () => { f.encerrou = true; });
@@ -37,7 +37,7 @@ function subir(persist){
 async function respondendo(){ try { await fetch(BASE + '/nada', { signal: AbortSignal.timeout(1500) }); return true; } catch(e){ return false; } }
 async function derrubar(f){
   if(!f || f.encerrou) return;
-  try { if(process.platform === 'win32') execFileSync('taskkill', ['/PID', String(f.pid), '/T', '/F'], { stdio: 'ignore' }); else process.kill(f.pid, 'SIGKILL'); } catch(e){}
+  try { if(process.platform === 'win32') execFileSync('taskkill', ['/PID', String(f.pid), '/T', '/F'], { stdio: 'ignore' }); else process.kill(-f.pid, 'SIGKILL'); } catch(e){}
 }
 
 /* ── a rede de mentira: em ordem; um pacote perdido chega 200–300 ms depois e segura os de trás ── */
@@ -94,6 +94,7 @@ const persist = fs.mkdtempSync(path.join(os.tmpdir(), 'volante-mp2d-'));
 let srv = null;
 try {
   console.log(`\nCorrida 2D na sala (wrangler dev) · atraso ${ATRASO} ms ±${VARIA} ms · perda ${(PERDA * 100).toFixed(1)}% · ${DURA} s de prova`);
+  if(await respondendo()) throw new Error('já existe um servidor na porta ' + PORTA + ': feche-o antes');
   srv = subir(persist);
   const limite = Date.now() + 90000;
   while(!(await respondendo())){ if(srv.encerrou || Date.now() > limite) throw new Error('o wrangler dev não subiu:\n' + srv.saida.slice(-1500)); await dormir(400); }

@@ -21,7 +21,7 @@ let servidor = null;
 function subir(persist){
   const filho = spawn(process.execPath, [WRANGLER, 'dev', '--port', String(PORTA), '--ip', '127.0.0.1',
     '--persist-to', persist, '--show-interactive-dev-session=false'], {
-    cwd: RAIZ, stdio: ['ignore', 'pipe', 'pipe'],
+    cwd: RAIZ, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32',
     env: Object.assign({}, process.env, { WRANGLER_SEND_METRICS: 'false', NO_COLOR: '1', FORCE_COLOR: '0' })
   });
   filho.saida = '';
@@ -53,7 +53,8 @@ async function derrubar(filho){
   if(!filho || filho.encerrou) return;
   try{
     if(process.platform === 'win32') execFileSync('taskkill', ['/PID', String(filho.pid), '/T', '/F'], { stdio: 'ignore' });
-    else process.kill(filho.pid, 'SIGKILL');
+    /* o wrangler roda dentro de um segundo processo: sem derrubar o grupo todo, o servidor de verdade continua na porta */
+    else process.kill(-filho.pid, 'SIGKILL');
   }catch(e){ /* já tinha saído */ }
   const limite = Date.now() + 15000;
   while(Date.now() < limite && (await respondendo())) await dormir(300);
@@ -74,6 +75,7 @@ async function main(){
     const { VERSAO_JOGO } = await import(pathToFileURL(path.join(RAIZ, 'src', 'gerado', 'motor-jogo.js')).href);
     const ctx = { base: BASE, versao: VERSAO_JOGO, estado: {} };
 
+    if(await respondendo()) throw new Error(`já existe um servidor na porta ${PORTA}: feche-o antes de rodar os testes`);
     console.log(`Subindo o wrangler dev em ${BASE} (storage em ${persist})`);
     servidor = subir(persist);
     await esperarPronto(servidor);
@@ -104,5 +106,5 @@ async function main(){
   process.exit(placar.falhas ? 1 : 0);
 }
 
-process.on('SIGINT', () => { derrubar(servidor).then(() => process.exit(130)); });
+for(const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { derrubar(servidor).then(() => process.exit(130)); });
 main();

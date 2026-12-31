@@ -9,8 +9,6 @@ import { deF3V, selos3 } from './_f3v.js';
 import { deGB3, selosGB } from './_gb3v.js';
 export const SERIE = { estilos: ['f2-2018', 'f2-2024', 'f3-2019', 'f3-2025', 'tatuus-t318', 'f4-t421', 'msv-016', 'msv-022', 'msv-025'], anos: [2016, 2026] };
 const FICHAS = { f2n: f2n(), f3n: f3n(), f3v: f3v(), regn: regn(), f4n: f4n(), f2v: f2v(), f2v13: f2v({ o13: 1 }), gb16: gb16(), gb22: gb22(), gb25: gb25() };
-/* a aleta em cima da roda dianteira é só da F1 de 2022 a 2025 */
-for(const F of Object.values(FICHAS)) if(F.susp) F.susp = Object.assign({}, F.susp, { aleta: 0 });
 export const ficha = id => FICHAS[id];
 /* régua de comprimentos: onde cada ponto do carro da F2 cai no da F3, corpo por corpo; plTZ e plDZ = alturas das placas das asas */
 const F2F3 = { casco: [[-1.412, -1.06], [-1.19, -.86], [-.27, -.20], [.25, .28], [.77, .74], [1.3, 1.3], [1.635, 1.645], [2.0, 1.95], [2.83, 2.58], [3.26, 2.98]], capo: [[1.5, 1.52], [1.635, 1.645], [2.36, 2.27], [2.813, 2.61], [3.15, 2.90]], pod: [[.80, .72], [1.06, .96], [1.5, 1.42], [2.13, 2.03], [2.31, 2.11], [2.75, 2.46], [2.96, 2.70]], plT: [[3.38, 3.19], [3.81, 3.64]], plTZ: [[.33, .27], [.60, .62], [.876, .915]], plD: [[-1.135, -.905], [-.41, -.365]], plDZ: [[.046, .046], [.44, .345]] };

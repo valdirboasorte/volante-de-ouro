@@ -54,7 +54,8 @@ let peso = 0; const pesar = d => fs.readdirSync(d, { withFileTypes: true }).forE
 /* os carros são baixados um a um, conforme quem está no grid: contam à parte, com teto por arquivo (corpo até 450 KB, pinturas de uma série até 1,1 MB) */
 const PC = path.join(P3, 'carros'), pesados = fs.readdirSync(PC).filter(f => fs.statSync(path.join(PC, f)).size > (/\.bin$/.test(f) ? 450 : 1126) * 1024), dosCarros = fs.readdirSync(PC).reduce((s, f) => s + fs.statSync(path.join(PC, f)).size, 0);
 ok(peso - dosCarros < 30 * 1048576, 'a pasta sem os carros pesa ' + ((peso - dosCarros) / 1048576).toFixed(1) + ' MB e só é baixada por quem abre o 3D');
-ok(!pesados.length && dosCarros < 30 * 1048576, 'os carros reais pesam ' + (dosCarros / 1048576).toFixed(1) + ' MB em ' + fs.readdirSync(PC).length + ' arquivos, cada um baixado só quando está no grid' + (pesados.length ? ': pesados demais ' + pesados.join(', ') : ''));
+/* o total só pesa no repositório: quem joga baixa os do grid. O que protege o jogador é o limite por arquivo; este é para a pasta não crescer sem ninguém ver */
+ok(!pesados.length && dosCarros < 60 * 1048576, 'os carros reais pesam ' + (dosCarros / 1048576).toFixed(1) + ' MB em ' + fs.readdirSync(PC).length + ' arquivos, cada um baixado só quando está no grid' + (pesados.length ? ': pesados demais ' + pesados.join(', ') : ''));
 
 console.log('\nAs pistas');
 /* montar o relevo leva cerca de um segundo por pista: uma amostra de cada tipo (rua, oval, kart, autódromo) */

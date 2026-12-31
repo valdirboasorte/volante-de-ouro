@@ -41,7 +41,7 @@ def extra(C, o, q):
     if fino:
         zc = makima(np.array(o['trilhos']['v'])[:, 0], np.array(o['trilhos']['v'])[:, 2])
         for y, d in o['pinos']: z = float(zc(d)[0]) - .02 * (y > .4); C.poe(tubo([[d, y, z - .004], [d, y, z + .016]], .006, 6), 'ALU'); C.poe(caixa([d, y, z + .008], [.034, .008, .008], .002, 1), 'ALU')
-        C.poe(caixa([.435, .52, .893], [.075, .13, .006], .002, 1), 'PRETO'); C.poe(tubo([[1.68, .32, 1.342], [1.69, .32, 1.45]], .003, 4), 'PRETO', so='E')
+        C.poe(caixa([.435, .52, .893], [.075, .13, .006], .002, 1), 'PRETO')
     if medio: C.poe(tubo([[1.290, .02, 1.300], [1.290, .02, 1.352]], .034, 10), 'PRETO', so='E')
 
 

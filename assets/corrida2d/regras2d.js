@@ -62,10 +62,10 @@
   /* os níveis dos rivais: competência (ritmo no limite, erros, desvio da linha), nunca o carro do jogador */
   C2D.NIVEIS = {
     /* (erros: a chance por volta de passar do ponto numa freada; um piloto de corrida erra pouco) */
-    facil:   { n: 'Fácil',   ritmo: .952, faixa: .022, erros: .04, ruido: .65, erroFreio: -.06 },
-    medio:   { n: 'Médio',   ritmo: .97,  faixa: .018, erros: .025, ruido: .45, erroFreio: -.03 },
-    dificil: { n: 'Difícil', ritmo: .984, faixa: .014, erros: .015, ruido: .3, erroFreio: 0 },
-    lenda:   { n: 'Lenda',   ritmo: .995, faixa: .009, erros: .008, ruido: .18, erroFreio: 0 }
+    facil:   { n: 'Fácil',   ritmo: .952, faixa: .022, erros: .04, ruido: .65, erroFreio: -.06, ousadia: .6 },
+    medio:   { n: 'Médio',   ritmo: .97,  faixa: .018, erros: .025, ruido: .45, erroFreio: -.03, ousadia: .85 },
+    dificil: { n: 'Difícil', ritmo: .984, faixa: .014, erros: .015, ruido: .3, erroFreio: 0, ousadia: 1 },
+    lenda:   { n: 'Lenda',   ritmo: .995, faixa: .009, erros: .008, ruido: .18, erroFreio: 0, ousadia: 1.1 }
   };
   /* da dificuldade da carreira para o nível padrão dos rivais na pista */
   C2D.nivelPadrao = () => {
@@ -91,7 +91,7 @@
         const cons = c.cons != null ? c.cons : 60;
         const o = { id: c.id, nome: c.nome, cor: c.cor, eq: c.eq, me: !!(c.me || c.ctrl), grid: c.grid || k + 1, cc: c.cc };
         if(!o.me) o.ia = { ritmo: nv.ritmo + nv.faixa * (nota - .5) * 2, erros: nv.erros * (1.4 - cons / 100), ruido: nv.ruido,
-                           erroFreio: nv.erroFreio, agr: c.agr != null ? c.agr : .5, cuidado: .5 };
+                           erroFreio: nv.erroFreio, agr: (c.agr != null ? c.agr : C2D.IA.jeito(c.id).agr) * nv.ousadia, cuidado: C2D.IA.jeito(c.id).cuidado };
         if(c.fora && !(o.me && c.fora === 'ACID')) o.destino = { tipo: c.fora, volta: Math.max(1, Math.min(N, Math.ceil((c.fracFora != null ? c.fracFora : .5) * N))) };
         return o;
       });
@@ -265,7 +265,7 @@
         prj.push({ c, ritmo, tfin: S.t + t, nParadas });
       }
       const jaTem = S.carros.some(c => c.estado === 'chegou');
-      if(!prj.length && !jaTem){ S.bandeira = 'quadriculada'; S.tFim = S.t; S.acabou = true; S.sc = null; S.vsc = null; return S; }
+      if(!prj.length && !jaTem){ S.bandeira = 'quadriculada'; S.tFim = S.t; S.acabou = true; S.sc = null; S.vsc = null; S.verm = null; return S; }
       const tLider = S.bandeira === 'quadriculada' && S.tFim != null ? S.tFim : Math.min(...prj.map(q => q.tfin));
       if(S.bandeira !== 'quadriculada'){
         const lid = prj.find(q => q.tfin === tLider);
@@ -292,7 +292,7 @@
         c.voltas = voltas; c.voltaFeita = voltas; c.fim = fim; c.estado = 'chegou'; c.fantasma = true; c.sTot = voltas * L; c.v = 0;
         S.eventos.push({ t: fim, tipo: 'chegada', a: c.id, pos: null });
       }
-      S.sc = null; S.vsc = null;
+      S.sc = null; S.vsc = null; S.verm = null;
       S.acabou = true;
       S.ordem = C2D.Corrida.ordem(S);
       S.ordem.forEach((c, k) => c.pos = k + 1);

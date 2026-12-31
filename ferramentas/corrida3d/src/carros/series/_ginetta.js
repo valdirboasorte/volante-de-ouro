@@ -1,0 +1,62 @@
+/* Ginetta G60-LT-P1: o azul e branco da CEFC TRSM (2018-19) e o preto de fibra com laranja da Team LNT (2019-20). Desenhos medidos nas fotos de Le Mans 2018 e Silverstone 2019. */
+import { W, risco, ret, chapa, banho, miAsa, forma, iv, ivs } from './_p1.js';
+const PT = '#17191d', AZ = '#1c5cc0', AC = '#3f9be2', AE = '#173a8c', BC = '#eef1f3', VM = '#d3202a', LR = '#ee6a1c', TX = '#17181b';
+const gin = (p, c, d, v, l, cor = W, op = {}) => p.solto(c, d, v, op, g => { p._texto(g, 'GINETTA', l, { h: l * .150, cor, it: 1, peso: 900, larg: 'expanded' }); g.fillStyle = cor; g.save(); g.transform(1, 0, -.2, 1, 0, 0); g.fillRect(-l * .52, -l * .115, l * .30, l * .022); g.restore(); });
+const comum = p => { p.base(PT, 'staE', 'staD', 'sta', 'saiE', 'saiD', 'pleE', 'pleD'); };
+const escape = p => p.solto('lam', 2.260, .235, {}, g => { ret(g, '#8d9196', 0, 0, .32, .13); for(const x of [-.030, .032]){ g.fillStyle = '#c4c8cc'; g.beginPath(); g.ellipse(x, 0, .044, .040, 0, 0, 7); g.fill(); g.fillStyle = '#0b0b0c'; g.beginPath(); g.ellipse(x, 0, .034, .031, 0, 0, 7); g.fill(); } });
+const bocal = (p, d, z) => p.solto('cab', d, z, {}, g => { for(const [r, c] of [[.074, '#24262a'], [.060, '#b9a98a'], [.040, '#1a1b1e'], [.020, '#c9ccd1']]){ g.fillStyle = c; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); } });
+/* visor escuro em volta do para-brisa */
+const visor = p => p.topo('#111215', [[.420, 0], [.430, .10], [.500, .20], [.585, .295], [.660, .375], [.740, .400], [.735, .345], [.665, .250], [.605, .150], [.590, 0]]);
+function cefc(p){
+  const n = p.num; banho(p, AZ); comum(p); p.base(AZ, 'intE', 'intD', 'funE', 'funD', 'canE', 'canD');
+  /* para-lama da frente: azul claro em cima, a linha branca e o preto embaixo */
+  p.topo({ de: [-.5, .7, AC], ate: [.4, .7, AZ] }, [[-.70, .59], [-.70, 1], [.60, 1], [.60, .59]]); p.frente(BC, [[.58, 0], [.58, .232], [.98, .262], [.98, 0]]).frente(PT, [[.58, 0], [.58, .206], [.98, .236], [.98, 0]]).lado(BC, [[-.75, 0], [-.75, .225], [-.55, .232], [-.33, .292], [-.33, 0]]).lado(PT, [[-.75, 0], [-.75, .198], [-.55, .206], [-.33, .264], [-.33, 0]]);
+  p.pol('int', BC, ivs([[-.75, .1], [-.75, .335], [-.50, .405], [-.20, .470], [.20, .560], [.5, .60], [.5, .1]])).pol('int', PT, ivs([[-.75, .1], [-.75, .310], [-.50, .380], [-.20, .445], [.20, .535], [.5, .57], [.5, .1]]));
+  /* bico: cunha azul com as duas faixas brancas; abas pretas com o filete branco */
+  p.topo(PT, [[-1, .165], [-.76, .190], [-.62, .225], [-.45, .275], [-.28, .330], [-.10, .390], [.06, .432], [.20, .45], [.40, .46], [.40, .60], [-1, .60]]).topo(BC, [[-1, .148], [-.76, .172], [-.62, .205], [-.45, .252], [-.28, .306], [-.10, .366], [.06, .410], [.20, .43], [.20, .455], [.06, .436], [-.10, .394], [-.28, .334], [-.45, .280], [-.62, .232], [-.76, .198], [-1, .174]]);
+  p.pol('cab', PT, [[-1, 0], [-1, .345], [-.62, .375], [-.45, .420], [-.28, .470], [-.10, .520], [.06, .560], [.28, .60], [.28, 0]]).pol('cab', BC, [[-1, .335], [-.62, .370], [-.45, .415], [-.28, .465], [-.10, .515], [.06, .555], [.06, .580], [-.10, .540], [-.28, .492], [-.45, .444], [-.62, .398], [-1, .365]]); p.topo(PT, [[-1, .56], [-.60, .60], [-.55, .60], [-.55, .555], [.20, .54], [.20, .50], [-.60, .50]]);
+  for(const s of [1, -1]) p.topo(BC, [[-1, .062], [.02, .062], [.02, .148], [-1, .148]], { so: s > 0 ? 'E' : 'D' }); p.solto('topo', -.330, 0, { um: 1 }, g => { ret(g, AZ, 0, 0, .52, .048); p._texto(g, 'RICHARD MILLE', .44, { h: .032, cor: W, peso: 500, larg: 'expanded' }); });
+  p.topo(VM, [[.005, -.20], [.005, .20], [.130, .20], [.130, -.20]]); p.solto('topo', .068, 0, { um: 1 }, g => p._texto(g, n, .10, { h: .095, cor: W, f: 'helv', peso: 800 })); p.solto('topo', .070, -.265, { um: 1 }, g => { ret(g, W, 0, 0, .10, .10); p._logo(g, 'wec', .08, { cor: TX }); });
+  p.solto('topo', -.795, 0, { um: 1 }, g => { ret(g, '#0c0d0f', 0, 0, .115, .030); p._texto(g, 'G', .020, { h: .022, cor: LR, larg: 'expanded', peso: 900 }); }).solto('topo', -.690, 0, { um: 1 }, g => { g.strokeStyle = W; g.lineWidth = .005; for(let i = 0; i < 5; i++){ g.beginPath(); g.arc(Math.cos(i * 1.257) * .014, Math.sin(i * 1.257) * .014, .012, 0, 7); g.stroke(); } });
+  p.solto('topo', -.470, -.440, { rot: 6 }, g => { forma(g, VM, [[-.075, -.030], [.080, -.044], [.070, .020], [-.065, .034]]); }).solto('topo', -.590, -.420, { rot: 6 }, g => { ret(g, W, 0, 0, .24, .060); p._logo(g, 'wec', .11, { cor: TX }); }).solto('topo', -.380, .440, { rot: -8 }, g => { ret(g, W, 0, 0, .125, .085); p._texto(g, 'P1', .090, { h: .062, cor: VM, f: 'helv', peso: 700 }); });
+  p.solto('lado', -.435, .330, {}, g => p._linhas(g, ['BAXI'], .11, { cor: W, peso: 800, h: .042 }));
+  /* cabine azul, testeira branca */
+  p.topo(BC, [[.590, 0], [.605, .15], [.665, .25], [.745, .345], [.86, .345], [.93, .20], [.95, 0]]).pol('cab', BC, [[.690, .77], [.740, .865], [.800, .905], [.86, .922], [1.44, .922], [1.42, .946], [1.10, .956], [.93, .985], [.80, .985], [.70, .95], [.66, .88]]); visor(p);
+  /* lateral: azul por cima, preto embaixo, o filete branco no vinco */
+  p.topo({ de: [.70, .7, PT], ate: [1.9, .7, '#22252a'] }, [[.72, .44], [.72, 1], [1.95, 1], [2.00, .60], [2.00, .44]]).topo(BC, [[.72, .455], [1.30, .500], [1.62, .505], [1.62, .478], [1.30, .470], [.72, .430]]);
+  p.lado(PT, [[.36, 0], [.36, .455], [1.10, .490], [1.90, .490], [2.62, .505], [2.62, 0]]).lado(BC, [[1.88, .478], [2.62, .495], [2.62, .520], [1.90, .505]]); p.base(PT, 'lamE', 'lamD'); p.pol('lam', BC, [[.38, .437], [.62, .480], [.62, .460], [.38, .415]]).pol('lam', AZ, [[.62, .455], [.62, .50], [1.02, .50], [1.02, .455]]);
+  p.lado({ de: [1.95, .6, AC], ate: [2.7, .6, AE] }, [[1.70, .508], [1.95, .506], [2.62, .522], [2.62, .80], [1.70, .80]]).lado({ de: [2.7, .6, AE], ate: [3.7, .6, AC] }, [[2.60, .02], [2.60, .80], [3.80, .80], [3.80, .02]]);
+  p.pol('cab', AZ, [[1.47, .30], [1.47, 1.2], [3.6, 1.2], [3.6, .30]]);if(p.d.pil) p.texto(String(p.d.pil).toUpperCase(), 'cab', 1.620, .900, .19, { h: .024, cor: W, larg: 'expanded', peso: 700 }); bocal(p, 1.640, .636);
+  p.solto('lado', 2.290, .600, {}, g => p._texto(g, 'RICHARD MILLE', .52, { h: .058, cor: W, peso: 600 })); gin(p, 'lam', 2.200, .400, .60, W); escape(p); p.texto('ONROAK', 'can', 3.40, .35, .12, { h: .022, cor: W, peso: 600 });
+  chapa(p, { reg: 'lam', n: [.680, .285], alt: .270, larg: .270, fundo: VM, p1: [.915, .340] }); p.solto('lam', .980, .185, {}, g => { ret(g, W, 0, 0, .22, .080); p._logo(g, 'wec', .14, { cor: TX }); });
+  /* tomada e barbatana brancas com a faixa azul */
+  p.base(BC, 'tomE', 'tomD', 'barbE', 'barbD').topo(AZ, [[.90, 0], [.90, .045], [1.90, .02], [1.90, 0]]).pol('barb', AZ, [[2.560, 1.2], [2.760, 1.2], [2.330, .60], [1.90, .60], [2.17, .82]]).pol('barb', BC, [[1.5, .4], [1.5, 1.2], [2.1, 1.2], [1.95, .4]]); p.solto('barb', 2.560, 1.050, {}, g => p._texto(g, '#JB17', .17, { h: .050, cor: W, peso: 600 }));
+  p.solto('ple', 3.500, .960, {}, g => p._linhas(g, ['CFD', 'B.A.R.'], .14, { cor: '#c9ccd1', peso: 700, h: .032 })); miAsa(p);
+}
+function lnt(p){
+  const n = p.num, C2 = '#202226'; banho(p, C2); comum(p); p.base(C2, 'intE', 'intD', 'funE', 'funD', 'canE', 'canD');
+  /* bico: quadro do número, o friso e o nome na beira da cunha */
+  p.topo(VM, [[-.150, -.19], [-.150, .19], [.120, .19], [.120, -.19]]); p.solto('topo', -.015, 0, { um: 1 }, g => p._texto(g, n, .14, { h: .19, cor: W, f: 'helv', peso: 800 })); p.topo(W, [[.140, -.13], [.140, .13], [.235, .13], [.235, -.13]]); p.solto('topo', .188, 0, { um: 1 }, g => p._logo(g, 'wec', .16, { cor: TX }));
+  for(const [c, a, b] of [[LR, 0, .020], [W, .025, .036]]) p.topo(c, [[.22, .235 + a], [-.05, .230 + a], [-.30, .200 + a], [-.55, .155 + a], [-.80, .085 + a], [-.80, .085 + b], [-.55, .155 + b], [-.30, .200 + b], [-.05, .230 + b], [.22, .235 + b]]);
+  for(const s of [1, -1]) p.solto('topo', -.450, .105 * s, { rot: 90 + 13 * s }, g => { p._texto(g, 'GINETTA', .46, { h: .072, cor: W, it: 1, peso: 900, larg: 'expanded' }); });
+  p.solto('topo', -.380, .440, { rot: -8 }, g => { ret(g, W, 0, 0, .125, .085); p._texto(g, 'P1', .090, { h: .062, cor: VM, f: 'helv', peso: 700 }); });
+  /* cabine: arco branco por cima do vidro */
+  visor(p); p.topo(W, [[.600, 0], [.615, .15], [.690, .255], [.770, .345], [.795, .345], [.712, .240], [.640, .14], [.625, 0]]).pol('cab', W, [[.70, .78], [.765, .905], [.86, .935], [1.48, .925], [1.48, .905], [.87, .912], [.785, .885], [.725, .78]]);
+  p.pol('cab', LR, [[1.255, .640], [1.310, .640], [1.450, .48], [1.450, .40], [1.340, .50]]).pol('cab', W, [[1.232, .640], [1.248, .640], [1.335, .50], [1.440, .40], [1.420, .40], [1.315, .50]]).topo(LR, [[1.40, .46], [1.40, .50], [1.74, .66], [1.74, .61]]).topo(W, [[1.38, .46], [1.38, .485], [1.72, .69], [1.74, .675]]);
+  p.pol('cab', LR, [[.590, .62], [.630, .62], [.625, .52], [.590, .52]]).pol('cab', W, [[.565, .62], [.582, .62], [.582, .52], [.565, .52]]);
+  p.solto('cab', 1.900, .770, {}, g => { g.save(); g.translate(-.150, 0); g.strokeStyle = W; g.fillStyle = W; g.beginPath(); g.ellipse(0, 0, .110, .068, 0, 0, 7); g.fill(); p._texto(g, 'AER', .175, { h: .070, cor: C2, it: 1, peso: 900 }); g.restore(); g.save(); g.translate(.135, 0); p._linhas(g, ['Advanced', 'Engine', 'Research'], .22, { cor: W, peso: 500, h: .038 }); g.restore(); }); bocal(p, 1.640, .636);
+  if(p.d.pil) p.solto('cab', 1.190, .952, {}, g => p._texto(g, String(p.d.pil), .22, { h: .030, cor: W, peso: 700 }));
+  /* lateral: o friso laranja e branco que vira ponta na frente */
+  p.pol('lam', LR, [[2.62, .372], [1.150, .362], [1.170, .318], [1.28, .302], [2.62, .322]]).pol('lam', W, [[2.62, .314], [1.27, .294], [1.23, .284], [2.62, .288]]).pol('lam', LR, [[.82, .322], [.82, .362], [1.115, .362], [1.105, .322]]).pol('lam', W, [[.82, .288], [.82, .312], [1.10, .312], [1.09, .288]]); gin(p, 'lam', 2.220, .424, .56, W); escape(p);
+  p.solto('lado', 2.500, .595, {}, g => { ret(g, W, 0, 0, .155, .150); g.strokeStyle = VM; g.lineWidth = .007; g.strokeRect(-.071, -.068, .142, .136); p._texto(g, 'P1', .112, { h: .098, cor: VM, f: 'helv', peso: 700 }); }); chapa(p, { reg: 'lam', n: [.680, .285], alt: .270, larg: .270, fundo: VM });
+  /* tomada e barbatana: a bandeira britânica em laranja */
+  p.pol('tom', LR, [[.86, .9], [.86, 1.2], [.925, 1.2], [.925, .9]]).pol('tom', W, [[.945, .9], [.945, 1.2], [.975, 1.2], [.975, .9]]).pol('tom', LR, [[.990, .9], [.990, 1.2], [1.030, 1.2], [1.030, .9]]);
+  const B = (c, P) => p.pol('barb', c, P); B(W, [[2.42, 1.2], [2.42, .5], [2.76, .5], [2.76, 1.2]]); B(C2, [[2.455, 1.2], [2.455, .5], [2.735, .5], [2.735, 1.2]]); B(LR, [[2.475, 1.2], [2.475, .5], [2.705, .5], [2.705, 1.2]]);
+  for(const [c, e] of [[W, .050], [C2, .030], [LR, .012]]) B(c, [[2.71, .985 + e], [2.95, .945 + e], [3.15, .955 + e], [3.35, 1.035 + e], [3.56, 1.06 + e], [3.56, .985 - e], [3.40, .875 - e], [3.20, .775 - e], [3.0, .765 - e], [2.71, .835 - e]]);
+  for(const [c, a, b] of [[W, .135, .015], [LR, .110, .040]]) B(c, [[2.735, .60 + a], [2.95, .555 + a], [3.15, .565 + a], [3.41, .63 + a], [3.41, .63 + b], [3.15, .565 + b], [2.95, .555 + b], [2.735, .60 + b]]); for(const [c, e] of [[W, .034], [LR, .016]]) B(c, [[2.735, 1.02 + e], [2.90, 1.13 + e], [3.02, 1.13], [2.735, 1.02 - e]]); for(const [c, e] of [[W, .040], [LR, .022]]) B(c, [[2.455, .93 + e], [2.25, 1.00 + e], [1.90, 1.12], [2.05, 1.12], [2.30, .985 - e], [2.455, .93 - e]]);
+  p.solto('barb', 3.085, .880, { rot: 4 }, g => { p._texto(g, 'GINETTA', .60, { h: .100, cor: W, it: 1, peso: 900, larg: 'expanded' }); }); p.recorte('barb', [[1.60, 1.12], [2.45, 1.12], [2.45, .72], [1.60, .72]], g => { for(let i = 0; i < 46; i++) for(let k = 0; k < 7; k++){ const x = 1.72 + i * .016, r = .0062 * Math.max(0, (i - 4) / 42) * (1 - k / 8); g.fillStyle = k < 4 ? W : LR; g.beginPath(); g.arc(x + (k % 2) * .008, -(1.070 - k * .015 - (i / 46) * .13), r, 0, 7); g.fill(); } });
+  /* placas da asa */
+  p.pol('ple', LR, [[3.42, 1.12], [3.67, 1.12], [3.67, 1.03], [3.52, .76], [3.40, .76], [3.55, 1.0]]).pol('ple', LR, [[3.56, 1.12], [3.68, 1.12], [3.68, .80]]); for(let i = 0; i < 4; i++) p.pol('ple', W, [[3.665 - i * .035, .765], [3.680 - i * .035, .765], [3.680, .765 + i * .055], [3.680, .795 + i * .055]]); p.solto('ple', 3.475, .945, { rot: 62 }, g => p._texto(g, 'GINETTA', .30, { h: .050, cor: W, it: 1, peso: 900, larg: 'expanded' })); miAsa(p);
+}
+const L = (f, c, aro) => ({ c, aro, f });
+export const GINETTA = { gincefc: L(cefc, [AZ, AC, BC], '#1c1d20'), ginlnt: L(lnt, ['#202226', LR, W], '#1c1d20') };

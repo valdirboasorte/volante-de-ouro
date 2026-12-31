@@ -481,7 +481,9 @@
       MP.corridaAndar(t, c.passo);
       MP.cor.aberta = true;
       UI.limparFila(); UI.close();
-      AoVivo.abrir(c.ent, { serie: c.serie, chefe: c.chefe, R: t.R, mp: MP.adaptador(t) }, () => MP.corridaFechou());
+      /* a vista (mapa, pista 2D ou 3D) é de cada tela. Quem nunca escolheu vê em 3D, se o aparelho der conta */
+      let vista; try { if(!localStorage.getItem('vdo_vista') && MP.vista3d()) vista = '3d'; } catch(e){}
+      AoVivo.abrir(c.ent, { serie: c.serie, chefe: c.chefe, R: t.R, vista, mp: MP.adaptador(t) }, () => MP.corridaFechou());
       MP.barra();
     },
     corridaEntrada(t, e){
@@ -691,7 +693,7 @@
         const nome = typeof S !== 'undefined' && S && S.driver ? S.driver.name : null;
         const carros = d.carros.map(o => o.dono === String(eu) ? Object.assign({}, o, { me: true, mods, nome: nome || o.nome }) : o);
         C2D.Tela.abrirCorrida({ trkId: d.trkId, ano: d.ano, sk: d.sk, nivel: d.nivel, cat: d.cat, voltas: d.N, carros, w: d.w, clima: d.clima, boxes: d.boxes,
-          titulo: 'Corrida', gp: d.gp, nivelRivais: d.nivelIA, textoConcluir: 'Ver o resultado', textoSair: 'Abandonar a corrida',
+          tres: MP.vista3d(), titulo: 'Corrida', gp: d.gp, nivelRivais: d.nivelIA, textoConcluir: 'Ver o resultado', textoSair: 'Abandonar a corrida',
           rede: MP.adaptador2d(t, R) });
       }).catch(e => {
         console.error(e);
@@ -700,15 +702,23 @@
         MP.barra();
       });
     },
+    /* o visual da corrida pilotada nesta tela: cada jogador escolhe o seu, e a corrida é a mesma. Sem escolha
+       feita, 3D no computador e 2D no celular (dá para mudar na sala ou no menu da corrida) */
+    vista3d(v){
+      const pode = typeof Corrida2D !== 'undefined' && Corrida2D.tem3d && Corrida2D.tem3d();
+      if(v === '3d' || v === '2d') try { localStorage.setItem('vdo_mp_vista', v); } catch(e){}
+      let q = null; try { q = localStorage.getItem('vdo_mp_vista'); } catch(e){}
+      if(q !== '3d' && q !== '2d'){ let toque = false; try { toque = matchMedia('(pointer: coarse)').matches; } catch(e){} q = toque ? '2d' : '3d'; }
+      return pode && q === '3d';
+    },
     /* o que a tela da 2D pede no multiplayer (C2D.Tela com opc.rede) */
     adaptador2d(t, R){
       const k = t.k;
       return {
-        sessao(carrosTela){
-          const S2 = R.sessao(carrosTela);
-          MP.enviar('corrida', { k, tipo: 'pronto2d', dados: {} });
-          return S2;
-        },
+        sessao(carrosTela){ return R.sessao(carrosTela); },
+        /* a tela montou a pista (em 3D leva mais tempo): a largada pode contar com ela */
+        pronto(){ MP.enviar('corrida', { k, tipo: 'pronto2d', dados: {} }); },
+        vista(v){ MP.vista3d(v); },
         relogio: R.relogio,
         aviso(){
           if(MP.con !== 'conectado') return 'Sem conexão com a sala: reconectando…';
@@ -744,7 +754,7 @@
     configCorridasPiloto(s, souAnf){
       const cfg = s.config || {}, ligado = MP.con === 'conectado' ? '' : ' disabled';
       const modo = cfg.aoVivo === false ? 'rapida' : cfg.corrida2d ? '2d' : 'vivo';
-      const MODOS_C = [['2d', 'Pilotando (2D)', '{ aoVivo: true, corrida2d: true }'], ['vivo', 'Ao vivo', '{ aoVivo: true, corrida2d: false }'], ['rapida', 'Rápidas', '{ aoVivo: false, corrida2d: false }']];
+      const MODOS_C = [['2d', 'Pilotando', '{ aoVivo: true, corrida2d: true }'], ['vivo', 'Ao vivo', '{ aoVivo: true, corrida2d: false }'], ['rapida', 'Rápidas', '{ aoVivo: false, corrida2d: false }']];
       const DESC = { '2d': 'Cada um pilota o próprio carro na mesma pista, contra a IA nos outros carros. A largada espera todos no grid.',
                      vivo: 'Todos assistem e comandam a mesma corrida, no relógio da sala.', rapida: 'A corrida é calculada na hora, sem transmissão.' };
       const DIST = [[0.1, 'Sprint (10%)'], [0.2, 'Curta (20%)'], [0.35, 'Média (35%)'], [0.5, 'Longa (50%)'], [1, 'Completa (100%)']];
@@ -755,10 +765,13 @@
           ${souAnf ? `<div class="mp-vels">${MODOS_C.map(([k, n, c]) => `<button class="btn btn-sm ${k === modo ? 'btn-primary' : 'btn-ghost'}" onclick="MP.configurar(${c})"${ligado}>${n}</button>`).join('')}</div>`
                    : `<b>${nomeDe(MODOS_C, modo)}</b>`}
           <span class="sv-desc">${DESC[modo]}</span></div></div>
-        ${modo === '2d' ? `<div class="sv-item"><div class="sv-tx"><span class="sv-modo">Distância na 2D</span>
+        ${modo === '2d' ? `<div class="sv-item"><div class="sv-tx"><span class="sv-modo">Distância da corrida</span>
           ${souAnf ? `<div class="mp-vels">${DIST.map(([v, n]) => `<button class="btn btn-sm ${v === dist ? 'btn-primary' : 'btn-ghost'}" onclick="MP.configurar({ dist2d: ${v} })"${ligado}>${n}</button>`).join('')}</div>` : `<b>${nomeDe(DIST, dist)}</b>`}</div></div>
         <div class="sv-item"><div class="sv-tx"><span class="sv-modo">Rivais na pista</span>
-          ${souAnf ? `<div class="mp-vels">${NIV.map(([v, n]) => `<button class="btn btn-sm ${v === ia ? 'btn-primary' : 'btn-ghost'}" onclick="MP.configurar({ ia2d: '${v}' })"${ligado}>${n}</button>`).join('')}</div>` : `<b>${nomeDe(NIV, ia)}</b>`}</div></div>` : ''}`;
+          ${souAnf ? `<div class="mp-vels">${NIV.map(([v, n]) => `<button class="btn btn-sm ${v === ia ? 'btn-primary' : 'btn-ghost'}" onclick="MP.configurar({ ia2d: '${v}' })"${ligado}>${n}</button>`).join('')}</div>` : `<b>${nomeDe(NIV, ia)}</b>`}</div></div>
+        ${typeof Corrida2D !== 'undefined' && Corrida2D.tem3d && Corrida2D.tem3d() ? `<div class="sv-item"><div class="sv-tx"><span class="sv-modo">Visual da corrida</span>
+          <div class="mp-vels">${[['3d', '3D'], ['2d', '2D, vista de cima']].map(([v, n]) => `<button class="btn btn-sm ${(v === '3d') === MP.vista3d() ? 'btn-primary' : 'btn-ghost'}" onclick="MP.vista3d('${v}');MP.desenhar()">${n}</button>`).join('')}</div>
+          <span class="sv-desc">Vale só para a sua tela. Cada um escolhe o seu.</span></div></div>` : ''}` : ''}`;
     },
     ordemCorrida(t, tipo, dados){
       MP.enviar('corrida', { k: t.k, tipo, dados }).then(r => { if(r.erro && r.erro !== 'fim') UI.toast(erroTxt(r.erro)); });
@@ -1527,9 +1540,9 @@
     /* o botão fica fora do bloco "Continuar", que some quando o aparelho não tem save do jogo solo */
     const b = el('btnMP');
     if(b){
-      /* o botão grande da abertura, ao lado de "Chefe de equipe", leva à tela do multiplayer */
+      /* o botão grande da abertura, depois dos outros modos, leva à tela do multiplayer */
       b.hidden = true;
-      const chefe = document.querySelector('.ini-acoes .btn-contorno');
+      const chefe = el('abDono') || document.querySelector('.ini-acoes .btn-contorno');
       if(chefe && !el('abMP')){
         const nb = document.createElement('button');
         nb.className = 'btn btn-contorno btn-lg'; nb.id = 'abMP';

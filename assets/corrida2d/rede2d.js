@@ -410,8 +410,10 @@
       }
       if(m.t !== 'c2dQ') return;
       R.medidas.quadros++;
+      /* enquanto as telas carregam, o relógio da sala fica parado: o que se mediu ali não serve. Sem isto a
+         tela pulava para a frente todo o tempo que tinha esperado no grid (e o 3D demora mais para abrir) */
+      if(m.ini && !R.iniciou){ R.iniciou = true; R.theta = R.thetaAlvo = null; R.amostras.length = 0; }
       R.sincronizar(m, emMs);
-      if(m.ini) R.iniciou = true;
       R.g = m.g || R.g;
       if(Array.isArray(m.ev)) for(const e of m.ev){
         /* os meus avisos de limites já nascem na minha tela */

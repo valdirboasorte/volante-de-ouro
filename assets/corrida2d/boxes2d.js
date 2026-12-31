@@ -30,7 +30,7 @@
       S.amb.pista = opc.pista || 30;
       /* o tanque em voltas da corrida 2D: o stint planejado e uma pequena folga */
       S.tanque = regras.tanque < Infinity ? (p2 > 0 ? stint2d * 1.12 + .6 : S.N + 1.5) : Infinity;
-      S.sc = null; S.vsc = null; S.incidentes = [];
+      S.sc = null; S.vsc = null; S.verm = null; S.verms = 0; S.incidentes = [];
       const B = P.box;
       /* a garagem de cada equipe: a mesma ordem do desenho dos boxes (as equipes na ordem do grid,
          uma garagem de 10 m a cada 14 m); sem prédio dos boxes, as vagas se espalham pela pit lane */
@@ -263,7 +263,8 @@
       if(S.bandeira || !S.regras) return;
       const P = S.P, ad = Math.abs(c.d), naPista = ad < P.meia + 1.5, perto = ad < P.meia + 6;
       const rnd = C2D.rng(C2D.semente('sc:' + c.id + ':' + Math.floor(S.t) + ':' + S.semente));
-      if(S.sc || S.vsc || S.lider && S.lider.voltas >= S.N - 1) return;
+      if(S.verm || S.sc || S.vsc || S.lider && S.lider.voltas >= S.N - 1) return;
+      if(!det && C2D.Vermelha.batida(S, c, naPista, rnd)) return;
       /* (a corrida 2D encurtada tem os abandonos da prova inteira em poucas voltas: cada incidente pesa
          menos, para que a corrida curta não tenha safety car toda hora) */
       const curta = lim(.25 + .75 * Math.min(1, (S.N || 1) / Math.max(1, S.Ncl || S.N || 1)), .25, 1);
@@ -280,12 +281,14 @@
       }
     },
     controle(S){
+      C2D.Vermelha.controle(S);
       if(S.sc && S.lider && S.lider.voltas >= S.sc.ateVolta){ S.sc = null; S.eventos.push({ t: S.t, tipo: 'verde' }); }
       if(S.vsc && S.t > S.vsc.ate){ S.vsc = null; S.eventos.push({ t: S.t, tipo: 'verde' }); }
     },
     /* o teto de velocidade sob safety car (para a IA; o jogador é vigiado na ultrapassagem) */
     tetoSC(S, c){
       const P = S.P, vRef = P.seco.v[c.i];
+      if(S.verm) return vRef * .5;
       if(S.vsc) return vRef * .7;
       if(!S.sc) return Infinity;
       if(c === S.lider) return Math.min(vRef * .62, 42);
@@ -293,4 +296,85 @@
     }
   };
   const lim2 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+
+  /* ── a bandeira vermelha ──
+     Batida grave ou chuva demais param a corrida (as chances e a água de cada categoria e época estão
+     em Gp.regras). Na pista: uns segundos devagar, sem passar, e a sessão para. A volta em que a corrida
+     parou conta como completa; todos trocam os pneus e consertam o carro, e a corrida recomeça na ordem
+     da hora da bandeira: do grid, com as luzes, ou lançada (na chuva, nos ovais e onde a regra é assim).
+     S.verm: { fase: 'aviso' | 'parada', motivo, id, desde, ordem, atras }. Com S.vermUI a tela mostra a
+     parada e chama recomecar; sem ela (simulação, piloto automático) recomeça sozinha. */
+  C2D.Vermelha = {
+    AVISO: 6.5,
+    pode(S){ return !!(S.tipo === 'corrida' && S.regras && S.regras.verm && !S.rede && !S.bandeira && !S.verm && S.estado === 'pista' && S.lider && S.N - S.lider.voltas >= 2); },
+    batida(S, c, naPista, rnd){
+      if(!C2D.Vermelha.pode(S) || c === S.eu) return false;
+      const v = S.regras.verm, epoca = Math.min(1, v.acid / .14);
+      /* a pancada forte, o fogo e o carro parado no meio da pista pesam mais */
+      const p = (v.acid * (naPista ? 1.3 : .8) + epoca * ((c.grave || 0) > C2D.Risco.LIMIAR ? .22 : 0) + epoca * (c.risco ? .45 : 0)) * (S.verms ? .35 : 1);
+      if(rnd() >= p) return false;
+      C2D.Vermelha.abrir(S, 'batida', c.id); return true;
+    },
+    abrir(S, motivo, id){
+      const L = S.P.L, ord = S.ordem.filter(c => c.estado === 'pista'), lid = ord[0]; if(!lid) return;
+      S.sc = S.vsc = null;
+      S.verm = { fase: 'aviso', motivo, id: id || null, desde: S.t, ordem: ord.map(c => c.id), atras: {} };
+      for(const c of ord){ S.verm.atras[c.id] = Math.max(0, Math.floor((lid.sTot - c.sTot) / L)); c.pedirBox = false; c.chamado = false; }
+      S.verms = (S.verms || 0) + 1;
+      S.eventos.push({ t: S.t, tipo: 'vermelha', a: id || null, motivo });
+    },
+    controle(S){
+      if(!S.verm){
+        if(S.clima && S.amb.w > .5 && !S.sc && !S.vsc && C2D.Vermelha.pode(S) && S.lider.voltas >= 1 && S.amb.w > S.regras.verm.chuva && Gp.chuvaEm({ clima: S.clima }, S.t / (S.fracao || 1)) >= .9) C2D.Vermelha.abrir(S, 'chuva');
+        return;
+      }
+      if(S.verm.fase !== 'aviso' || S.t - S.verm.desde < C2D.Vermelha.AVISO) return;
+      if(S.vermUI && S.eu.estado === 'pista' && !S.eu.autopiloto) S.verm.fase = 'parada';
+      else C2D.Vermelha.recomecar(S);
+    },
+    lancada(S){ return !S.regras.verm.grid || S.amb.w > .45 || !!(S.boost && S.boost.lancada); },
+    pneuDe(S, c){ return C2D.Boxes.pneuParaBox(S, c); },
+    /* pneuEu: o que o jogador escolheu (undefined: a equipe escolhe; null: fica com o que está) */
+    recomecar(S, pneuEu){
+      const P = S.P, L = P.L, v = S.verm; if(!v) return;
+      /* a chuva que parou a corrida abrandou */
+      if(S.clima && Gp.chuvaEm({ clima: S.clima }, S.t / (S.fracao || 1)) >= .9){
+        const tt = S.t / (S.fracao || 1);
+        S.clima = Object.assign({}, S.clima, { fases: [[0, .45]].concat(S.clima.fases.filter(f => f[0] > tt && f[1] < .9)) });
+      }
+      if(v.motivo === 'chuva') S.amb.w = Math.min(S.amb.w, .6);
+      /* quem estava parando com o carro quebrado não volta */
+      for(const c of S.carros) if(c.estado === 'pista' && ((c.potencia != null && c.potencia < 1 && c.destino && c.destino.feito) || c.destruido)) C2D.Corrida.abandonar(S, c, c.destruido ? 'ACID' : 'MEC');
+      const por = new Map(S.carros.map(c => [c.id, c])), fila = v.ordem.map(id => por.get(id)).filter(c => c && c.estado === 'pista');
+      S.verm = null; S.sc = S.vsc = null;
+      if(!fila.length) return;
+      const lanc = C2D.Vermelha.lancada(S), Vn = Math.min(S.N - 1, Math.max(...fila.map(c => c.voltas)) + 1), recuo = lanc ? 260 : 0;
+      const rnd = C2D.rng(C2D.semente('verm:' + S.semente + ':' + S.verms));
+      fila.forEach((c, k) => {
+        const vg = C2D.Pista.vaga(P, k + 1), atr = S.regras.desdobra ? 0 : Math.min(Vn, v.atras[c.id] || 0);
+        C2D.Carro.posicionar(c, P, vg.s - recuo, vg.d); c.dLargada = vg.d;
+        const volta = Vn - atr; c.sTot += volta * L;
+        c.voltas = c.voltaFeita = volta; c.ini = null; c.tSetor = null; c.setores = [null, null, null]; c.invalida = false;
+        c.v = 0; c.marcha = 1; c.parado = 0; c.tFora = 0; c.batida = 0; c.deslize = 0; c.vacuo = 0; c.fantasma = false; c.retorno = null; c.re = false;
+        c.box = null; c.pedirBox = false; c.boxPneu = null; c.chamado = false; c.segurandoSC = null;
+        if(c.ia){ c.ia.alvoD = null; c.ia.errandoAte = 0; c.ia.tardeAte = 0; c.ia.defAte = 0; c.ia.preso = 0; }
+        c.atraso = c.me ? 0 : .17 + rnd() * .13;
+        /* conserto e pneus novos, sem perder tempo; a parada que viria logo já está feita */
+        if(C2D.Dano) C2D.Dano.reparar(c, true); c.dano = 0; c.furo = null;
+        const novo = c === S.eu && pneuEu !== undefined ? pneuEu : C2D.Vermelha.pneuDe(S, c);
+        if(novo){ c.pneu = { c: novo, gasto: 0, voltas: 0 }; c.pneus.push(novo); c.aderPneu = 1; if(c.plano && c.plano.length) c.plano.shift(); }
+        c.comb = 1;
+        if(c.destino && !c.destino.feito && c.destino.volta <= volta + 1){ c.destino.volta = volta + 2; if(c.destino.volta > S.N) c.destino = null; }
+        if(lanc) c.vx = c.v = C2D.Boost ? C2D.Boost.vPace(S, c) : 25;
+      });
+      /* a pista limpa: os carros batidos e as peças foram recolhidos */
+      for(const c of S.carros) if(c.estado === 'fora'){ c.recolhido = true; c.v = c.vx = c.vy = c.r = 0; }
+      if(S.detritos) S.detritos.length = 0;
+      if(S.gravacao && C2D.Replay && C2D.Replay.cortar) C2D.Replay.cortar(S);
+      if(lanc){ S.estado = 'lancada'; S.linhaLanc = Vn * L; }
+      else { S.estado = 'luzes'; S.tLuzes = 0; S.apagarEm = null; S.luzes = 0; S.verdeEm = null; }
+      S.ordem = C2D.Corrida.ordem(S); S.ordem.forEach((c, k) => c.pos = k + 1); S.lider = S.ordem[0];
+      S.eventos.push({ t: S.t, tipo: 'relargada', grid: !lanc });
+    }
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

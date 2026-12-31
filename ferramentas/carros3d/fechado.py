@@ -17,9 +17,10 @@ def parede(l, v):
 
 SENT = -1   # na metade esquerda, a conta da face aponta para dentro
 def carroceria(id, o, q=1.):
+    CURVA[0] = bool(o.get('larga'))
     C = Carro(id, q); fino = q > .8; medio = q > .4; T = [[k, o['trilhos'][k]] for k in o.get('ordem', 'cvfpsmibo')]; ps = o.get('passo', .06)
     G, ix = casca(T, o.get('div', [4, 3, 3, 3, 5, 5, 3, 2]), o.get('duro'), da=o['da'], db=o['db'], passo=ps, q=q, junto=o.get('junto', ()))
-    fr = rosto(G[0], o['perfil'], o.get('nfr', 13), q, n=o.get('nf', 3.4), reto=o.get('reto', False)); corpo = junta(grade(G, True), grade(fr))
+    fr = rosto(G[0], o['perfil'], o.get('nfr', 13), q, n=o.get('nf', 3.4), reto=o.get('reto', False)); corpo = junta(grade(G, True), grade(fr) if not o.get('labio') else grade(np.array([G[0] + v for v in np.array(o['labio'], float)[::-1]] + [G[0]]), True))   # labio: a borda da frente só dobra para baixo e para trás, e o vão entre o bico e os para-lamas fica aberto
     if o.get('cauda'): corpo = junta(corpo, grade(rosto(G[-1], o['cauda'], o.get('ntr', 11), q, n=o.get('nt', 3.4), reto=o.get('retoT', o.get('reto', False))), True))
     corpo = limpa(*corpo)
     for i, (d, y, D, w) in enumerate(o['rodas']):
@@ -33,7 +34,7 @@ def carroceria(id, o, q=1.):
     pele = {'corpo': corpo, 'cab': None}
     def corte(onde, pl, pts, r, mat, fundo=0, aro=0, dir=(1, 0, 0), beira='PRETO', reg=None, dentro=(), d=None, y=None, z=None, passo=.022, lisa=False, liso=38):
         """tira um pedaço da pele e o devolve em outro material, afundado; dentro: pedaços dele em outros materiais"""
-        P, pele[onde], L = corta(pele[onde], alvo(pl, pts, r, d=d, y=y, z=z, lisa=lisa), passo / max(.4, q))
+        P, pele[onde], L = corta(pele[onde], alvo(pl, pts, r, d=d, y=y, z=z, lisa=lisa), passo / max(.4, q), **(dict(volta=5, larga=True) if o.get('larga') else {}))
         if not len(P[1]): return
         v = np.array(dir, float) * fundo
         if medio:
@@ -50,7 +51,7 @@ def carroceria(id, o, q=1.):
             V, F = pele['corpo']; m = V[F].mean(1); n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); n /= np.maximum(1e-12, np.linalg.norm(n, axis=1))[:, None]; s = (abs(n[:, 0]) > .8) & (m[:, 0] > o['meio'][0]) & (m[:, 0] < o['meio'][1])
             if s.any(): C.poe(enxuga(V, F[s]), 'PINT', '#fun', liso=o.get('liso', 34), peca='corpo'); pele['corpo'] = enxuga(V, F[~s])
         if o.get('soleira'):   # o pé da porta, escondido atrás do para-lama: pinta com a cabine, não com o para-lama que passa na frente dele
-            d0, d1, y1 = o['soleira']; V, F = pele['corpo']; m = V[F].mean(1); n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); n /= np.maximum(1e-12, np.linalg.norm(n, axis=1))[:, None]; s = (m[:, 0] > d0) & (m[:, 0] < d1) & (m[:, 1] < y1) & (n[:, 1] * SENT > abs(n[:, 2]) * .4)
+            d0, d1, y1, kn = (*o['soleira'], .4)[:4]; V, F = pele['corpo']; m = V[F].mean(1); n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); n /= np.maximum(1e-12, np.linalg.norm(n, axis=1))[:, None]; s = (m[:, 0] > d0) & (m[:, 0] < d1) & (m[:, 1] < y1) & (n[:, 1] * SENT > abs(n[:, 2]) * kn)
             if s.any(): C.poe(enxuga(V, F[s]), 'PINT', '#cab', liso=o.get('liso', 34), peca='corpo'); pele['corpo'] = enxuga(V, F[~s])
         if o.get('ladoInt') is not None:   # a parede de dentro dos para-lamas também tem lugar próprio: ela olha para o meio do carro e não pode receber a pintura do outro lado
             V, F = pele['corpo']; m = V[F].mean(1); n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); n /= np.maximum(1e-12, np.linalg.norm(n, axis=1))[:, None]; s = (m[:, 1] > o['ladoInt']) & (abs(n[:, 0]) <= .8) & (n[:, 1] * SENT < -abs(n[:, 2]) * .56)
@@ -80,10 +81,10 @@ def carroceria(id, o, q=1.):
         for pts, r in o['janelas']: janela(alvo('lado', pts, r, y=[o.get('yjan', .40), None]))
         for c in o.get('ccortes', ()): corte('cab', *c[:4], **(c[4] if len(c) > 4 else {}))
         if o.get('ladoCab') is not None:   # a lateral da cabine atrás de d ganha lugar próprio na pintura: o adesivo do para-lama não aparece nela
-            V, F = pele['cab']; m = V[F].mean(1); n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); n /= np.maximum(1e-12, np.linalg.norm(n, axis=1))[:, None]; s = (m[:, 0] > o['ladoCab']) & (abs(n[:, 0]) <= .8) & (abs(n[:, 1]) > abs(n[:, 2]) * .56)
+            V, F = pele['cab']; m = V[F].mean(1); n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); n /= np.maximum(1e-12, np.linalg.norm(n, axis=1))[:, None]; s = (m[:, 0] > o['ladoCab']) & (abs(n[:, 0]) <= .8) & (abs(n[:, 1]) > abs(n[:, 2]) * o.get('cabK', .56))
             C.poe(enxuga(V, F[s]), 'PINT', '#cab', liso=40, peca='cabine'); C.poe(enxuga(V, F[~s]), 'PINT', liso=40, peca='cabine', nome='cabine')
         else: C.poe(pele['cab'], 'PINT', liso=40, peca='cabine', nome='cabine')
-        C.poe((pele['cab'][0] * [1, .972, 1] - [0, 0, .013], pele['cab'][1][:, ::-1]), 'ESPUMA')
+        fc = o.get('forroCab', (.972, .013)); C.poe((pele['cab'][0] * [1, fc[0], 1] - [0, 0, fc[1]], pele['cab'][1][:, ::-1]), 'ESPUMA')   # forroCab: mais folga, para o forro não furar a chapa nas malhas simplificadas
         for V, F in vid: C.poe((V * [1, .994, 1] - [0, 0, .003], F), 'vidro')
         for plano, pts, r, so, lim in o.get('selos', ()):   # adesivo colado no vidro (número do carro, nome do piloto): recebe a pintura do corpo no mesmo lugar
             f = alvo(plano, pts, r, **lim)
@@ -100,8 +101,12 @@ def carroceria(id, o, q=1.):
                 for (a, za), (b, zb) in zip(l, l[1:]):
                     if 1 < b - a < 22:
                         for k in range(a + 1, b): teto[(f, k) if eixo == 0 else (k, f)] = min(za, zb)
-        m = V[F].mean(1); s = np.array([min(teto.get((i + a, j + b), -9) for a in (-2, 0, 2) for b in (-2, 0, 2)) > z + o['sob'] for i, j, z in zip(np.round(m[:, 0] / e).astype(int).tolist(), np.round(m[:, 1] / e).astype(int).tolist(), m[:, 2].tolist())], bool)
-        if s.any(): C.poe(enxuga(V, F[s]), 'PRETO', liso=40); pele['corpo'] = enxuga(V, F[~s])
+        m = V[F].mean(1); s = np.array([min(teto.get((i + a, abs(j + b)), -9) for a in (-2, 0, 2) for b in (-2, 0, 2)) > z + o['sob'] for i, j, z in zip(np.round(m[:, 0] / e).astype(int).tolist(), np.round(m[:, 1] / e).astype(int).tolist(), m[:, 2].tolist())], bool)
+        if o.get('sobfino') and medio:   # carro claro: o forro é cortado bem na linha em que o vidro encosta na chapa, sem o serrilhado dos triângulos inteiros
+            from scipy.interpolate import LinearNDInterpolator
+            _, u = np.unique(np.round(T.reshape(-1, 3)[:, :2], 4), axis=0, return_index=True); P = T.reshape(-1, 3)[u]; h = LinearNDInterpolator(P[:, :2], P[:, 2], fill_value=-9.); D, pele['corpo'], _ = corta((V, F), lambda v: np.clip(v[:, 2] + o['sob'] * .2 - h(v[:, 0], np.abs(v[:, 1])), -.2, .2), .024 / q)
+            if len(D[1]): C.poe(D, 'PRETO', liso=40)
+        elif s.any(): C.poe(enxuga(V, F[s]), 'PRETO', liso=40); pele['corpo'] = enxuga(V, F[~s])
         poeCorpo()
     # ── por baixo ──
     if 'assoalho' in o: p, z = o['assoalho']; C.poe(placa(p, 'cima', z, .016, fino=.5), 'PRETO', liso=25)

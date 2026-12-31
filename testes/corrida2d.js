@@ -107,7 +107,7 @@ ok(suz.n === 1 && suz.niveis === 0 && suz.mesmo === 1 && suz.reta === 0, 'o viad
 
 /* 4. as ajudas: quem só vira e acelera, sem nunca frear, completa as voltas com o freio
    assistido (e o controle de estabilidade), e sem ele sai da pista */
-for(const [trk, sk, ano, ajuda] of [['br_int', 'f1', 2024, true], ['mc', 'f1', 2024, true], ['us_lbh', 'indy', 2024, true], ['br_int', 'f1', 2024, false]]){
+for(const [trk, sk, ano, ajuda] of [['br_int', 'f1', 2024, true], ['mc', 'f1', 2024, true], ['us_lbh', 'indy', 2024, true], ['br_int', 'f1', 2024, 2], ['br_int', 'f1', 2024, 1], ['br_int', 'f1', 2024, false]]){
   const r = J.run(`(() => {
     const S = C2D.Sessao.criar({ trkId: '${trk}', ano: ${ano}, sk: '${sk}', nivel: 0, tipo: 'treino', semLargada: true,
       carros: [{ id: 'ME', me: true, assist: { freioAuto: ${ajuda} } }] });
@@ -120,8 +120,9 @@ for(const [trk, sk, ano, ajuda] of [['br_int', 'f1', 2024, true], ['mc', 'f1', 2
     }
     return { voltas: c.voltas, muro, melhor: c.melhor, Tref: S.P.Tref };
   })()`);
-  if(ajuda) ok(r.voltas >= 3 && r.muro === 0 && r.melhor < r.Tref * 1.15, `${trk}: com o freio assistido, só acelerando, ${r.voltas} voltas e ${r.muro} batidas (melhor ${r.melhor && r.melhor.toFixed(2)})`);
-  else ok(r.muro > 0 || r.voltas < 3, `${trk}: sem o freio assistido, só acelerando, o carro devia sair da pista`);
+  /* no nível leve (1) quem freia é o jogador: só acelerando ele também sai */
+  if(ajuda && ajuda !== 1) ok(r.voltas >= 3 && r.muro === 0 && r.melhor < r.Tref * 1.15, `${trk}: com o freio assistido, só acelerando, ${r.voltas} voltas e ${r.muro} batidas (melhor ${r.melhor && r.melhor.toFixed(2)})`);
+  else ok(r.muro > 0 || r.voltas < 3, `${trk}: ${ajuda ? 'com a ajuda leve' : 'sem o freio assistido'}, só acelerando, o carro devia sair da pista`);
 }
 
 /* 5. limites de pista: no tolerante a zebra é pista e um toque rápido na grama não conta;

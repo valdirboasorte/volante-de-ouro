@@ -23,6 +23,7 @@ const testes = [
   ['regulamento do fim de semana', 'regulamento.js'],
   ['resultados com estados explícitos', 'resultados.js'],
   ['safety car agrupa o pelotão', 'safety-car.js'],
+  ['bandeira vermelha', 'bandeira-vermelha.js'],
   ['idade e caminho de entrada por época', 'entrada-epoca.js'],
   ['idade real de cada piloto por época', 'idades.js'],
   ['nacionalidade na imprensa', 'nacionalidade.js'],

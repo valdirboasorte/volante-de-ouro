@@ -2,7 +2,10 @@
    - freio assistido: quando o carro chega rápido demais na curva, ele freia o que falta,
      com a mesma conta que a IA usa (velocidade possível mais adiante, freio que o carro
      tem) e uma margem de segurança. O jogador continua virando e acelerando; pode frear
-     antes, nunca depois do que a ajuda deixa.
+     antes, nunca depois do que a ajuda deixa. São três níveis:
+       leve: quem freia é o jogador; se ele passar do ponto, a ajuda põe um terço do pedal;
+       médio: a ajuda freia tudo o que falta, mas só no último momento, perto do limite do carro;
+       alto: ela freia sozinha, com folga, e dá para fazer a volta só acelerando e virando.
    - linha de trajetória: as cores da linha à frente dizem acelerar, aliviar ou frear
      (a render2d desenha; a conta é esta aqui). */
 (function(raiz){
@@ -10,7 +13,15 @@
   const { lim } = C2D;
   const G = 9.81;
 
+  /* folga: quanto da margem de segurança cada nível usa; gatilho: a partir de que fração do freio do carro
+     ele entra; teto: o máximo de pedal que ele põe */
+  const NIVEL = [null, { folga: 1.1, gatilho: 1.12, teto: .35 }, { folga: 1.03, gatilho: .98, teto: 1 }, { folga: 1, gatilho: .9, teto: 1 }];
+  const NOMES = ['desligado', 'leve', 'medio', 'alto'];
+
   C2D.Assist = {
+    NOMES,
+    /* o nível em número, de 0 (desligado) a 3 (alto). Antes a opção era só ligada ou desligada: ligada é o alto */
+    nivel(x){ return x === true ? 3 : typeof x === 'number' ? lim(Math.round(x), 0, 3) : Math.max(0, NOMES.indexOf(x)); },
     /* a velocidade que a ajuda aceita em cada ponto (com margem, e menos fora da linha ideal) */
     fator(S, c){
       const P = S.P;
@@ -21,10 +32,10 @@
     },
     capFreio(c, v, w){ const sp = c.sp; return G * (sp.b0 * (1 - .18 * w) + 1.1 * sp.aero * v * v) * .86; },
     /* quanto é preciso frear agora (0 a 1) para chegar a cada ponto à frente na velocidade possível */
-    freioNecessario(S, c){
-      const P = S.P, n = P.n, v = c.v, w = S.amb.w || 0;
-      if(v < 7) return 0;
-      const prof = C2D.IA.comAgua(P, w > .3 ? P.molhado.v : P.seco.v, c, w), kk = C2D.Assist.fator(S, c), cap = C2D.Assist.capFreio(c, v, w);
+    freioNecessario(S, c, nivel){
+      const P = S.P, n = P.n, v = c.v, w = S.amb.w || 0, N = NIVEL[nivel == null ? 3 : nivel];
+      if(v < 7 || !N) return 0;
+      const prof = C2D.IA.comAgua(P, w > .3 ? P.molhado.v : P.seco.v, c, w), kk = C2D.Assist.fator(S, c) * N.folga, cap = C2D.Assist.capFreio(c, v, w);
       let pede = 0;
       const alcance = Math.min(n - 1, Math.ceil((v * v / (2 * Math.max(5, cap * .6)) + 12) / P.ds));
       const E = P.linha.e;
@@ -50,7 +61,7 @@
       }
       const vAqui = prof[(c.i + 1) % n] * kk;
       let f = 0;
-      if(pede > cap * .9) f = lim((pede / cap - .9) * 5 + .45, 0, 1);
+      if(pede > cap * N.gatilho) f = lim((pede / cap - N.gatilho) * 5 + .45, 0, 1);
       else if(v > vAqui * 1.03 + .3) f = lim((v - vAqui * 1.03) * .3, 0, .8);
       if(f > 0){
         /* freada e curva dividem o pneu: virando forte, freia menos para não rodar */
@@ -58,11 +69,11 @@
         const uso = Math.min(.95, Math.abs(c.ay) / Math.max(1, latCap));
         f = Math.min(f, Math.sqrt(1 - uso * uso) + .1);
       }
-      return f;
+      return Math.min(f, N.teto);
     },
     /* o comando do jogador com a ajuda */
     freio(S, c, cmd){
-      const f = C2D.Assist.freioNecessario(S, c);
+      const f = C2D.Assist.freioNecessario(S, c, C2D.Assist.nivel(c.assist.freioAuto));
       c.assistindo = f > (cmd.freio || 0) + .05;
       if(!c.assistindo) return cmd;
       return Object.assign({}, cmd, { freio: Math.max(cmd.freio || 0, f), acel: f > .15 ? 0 : (cmd.acel || 0) * (1 - f) });

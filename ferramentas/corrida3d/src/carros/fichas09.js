@@ -3,7 +3,7 @@
    e curto com a ponta de polegar (2015 e 2016). */
 import { M } from './kit.js';
 import { RODA } from './aros.js';
-import { fatias, n3, mais, cam, antena, asinha, chifre, lateral, tampa } from './fichas02.js';
+import { fatias, n3, mais, cam, asinha, chifre, lateral, tampa } from './fichas02.js';
 
 /* ── bicos: [d, base, topo, meia largura] até perto do eixo ── */
 const BICO = {
@@ -52,7 +52,7 @@ export function mono09(o){
     capo, pod, piso: { plan: [[.62, .16], [.98 + s, .24], [n3(a + .02), .45], [n3(a + .12), .64], [n3(a + .24), .698], [n3(ee - .50), .698], [n3(ee - .40), .50], [n3(ee + .06), .48]], z: .044, dif: [n3(ee + .0), n3(ee + .36), .50, o.dif || .19, 3] },
     asaD: frente09(da, Object.assign({ zn }, o.asaD)), asaT: tras09(n3(dT), Object.assign(velho ? {} : { viga: 0, ap: 1 }, o.asaT)),
     susp: { mat: M.CARB, r: [.026, .006], f: velho ? { a: [-.10, .600, .38, .610], b: [-.08, .410, .40, .390], emp: [.12, .600, 1], dir: [-.03, .550] } : { a: [-.10, .530, .38, .555], b: [-.08, .360, .40, .335], emp: [.12, .570, 1], dir: [-.03, .490] } }, tras: { d: n3(ee + .30), z: .29, w: .070, h: .16, luz: .30 }, esp: Object.assign({ d: n3(1.02 + s), y: .390, z: .725, w: .140, h: .050, p: .060, mat: M.C1, pe: [n3(1.04 + s), .265, .05] }, o.esp),
-    det: [...cam(n3(dt + .05), n3(tc + .060), o.cam), antena(.40, velho ? .655 : .635), ...vira(a, o.vira), ...frestas(n3(dT), .372), ...(velho ? [] : [['tubo', [[ee - .15, 0, .440], [ee + .12, 0, .430], [ee + .30, 0, .420]], .056, M.ESCAPE, 0, 1]]), ...(o.det ? o.det(ee, s, a, tc, dt) : [])] }, o.so || {}); }
+    det: [...cam(n3(dt + .05), n3(tc + .060), o.cam), ...vira(a, o.vira), ...frestas(n3(dT), .372), ...(velho ? [] : [['tubo', [[ee - .15, 0, .440], [ee + .12, 0, .430], [ee + .30, 0, .420]], .056, M.ESCAPE, 0, 1]]), ...(o.det ? o.det(ee, s, a, tc, dt) : [])] }, o.so || {}); }
 
 /* barbatana de 2009 e 2010, que ia da tomada de ar até a asa traseira (na McLaren e na Ferrari de 2010, com o duto F) */
 const barbatana = (ee, o = {}) => ({ fin: { c: [[ee - 1.50, .860], [ee - 1.36, .922], [ee - .70, o.z || .905], [ee + .02, o.z1 || .880], [ee + (o.f || .13), o.z2 || .840], [ee + .02, .640], [ee - .50, .620]], e: .008 } });
