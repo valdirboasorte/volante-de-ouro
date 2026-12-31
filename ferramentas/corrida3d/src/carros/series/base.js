@@ -1,13 +1,16 @@
 /* As categorias de base: Fórmula 2 e Fórmula 3, com o carro e a pintura de cada equipe. */
-import { f2n, f2v, f3n, f3v, regn, f4n, levar } from './_base.js';
+import { f2n, f2v, f3n, f3v, regn, f4n, gb16, gb22, gb25, levar } from './_base.js';
 import { F2 } from './_f2.js';
 import { F3 } from './_f3.js';
 import { REG, casa } from './_reg.js';
 import { F4, academia, selosF4 } from './_f4.js';
 import { deF2V, selosV } from './_f2v.js';
 import { deF3V, selos3 } from './_f3v.js';
-export const SERIE = { estilos: ['f2-2018', 'f2-2024', 'f3-2019', 'f3-2025', 'tatuus-t318', 'f4-t421'], anos: [2018, 2026] };
-const FICHAS = { f2n: f2n(), f3n: f3n(), f3v: f3v(), regn: regn(), f4n: f4n(), f2v: f2v(), f2v13: f2v({ o13: 1 }) };
+import { deGB3, selosGB } from './_gb3v.js';
+export const SERIE = { estilos: ['f2-2018', 'f2-2024', 'f3-2019', 'f3-2025', 'tatuus-t318', 'f4-t421', 'msv-016', 'msv-022', 'msv-025'], anos: [2016, 2026] };
+const FICHAS = { f2n: f2n(), f3n: f3n(), f3v: f3v(), regn: regn(), f4n: f4n(), f2v: f2v(), f2v13: f2v({ o13: 1 }), gb16: gb16(), gb22: gb22(), gb25: gb25() };
+/* a aleta em cima da roda dianteira é só da F1 de 2022 a 2025 */
+for(const F of Object.values(FICHAS)) if(F.susp) F.susp = Object.assign({}, F.susp, { aleta: 0 });
 export const ficha = id => FICHAS[id];
 /* régua de comprimentos: onde cada ponto do carro da F2 cai no da F3, corpo por corpo; plTZ e plDZ = alturas das placas das asas */
 const F2F3 = { casco: [[-1.412, -1.06], [-1.19, -.86], [-.27, -.20], [.25, .28], [.77, .74], [1.3, 1.3], [1.635, 1.645], [2.0, 1.95], [2.83, 2.58], [3.26, 2.98]], capo: [[1.5, 1.52], [1.635, 1.645], [2.36, 2.27], [2.813, 2.61], [3.15, 2.90]], pod: [[.80, .72], [1.06, .96], [1.5, 1.42], [2.13, 2.03], [2.31, 2.11], [2.75, 2.46], [2.96, 2.70]], plT: [[3.38, 3.19], [3.81, 3.64]], plTZ: [[.33, .27], [.60, .62], [.876, .915]], plD: [[-1.135, -.905], [-.41, -.365]], plDZ: [[.046, .046], [.44, .345]] };
@@ -40,6 +43,12 @@ function formula3(c, ano, n, eq){
   const cs = (c.pintura && c.pintura.c || [c.cor || '#c8202c', '#f0f1f3', '#111317']).slice(0, 3);
   return L([cs[0], '#e2321e', '#17181b'], p => { p.reg = { pneu: 'PIRELLI', alpine: false, selos: o => selos3(p, o) }; return casa(levar(p, FICHAS.regn, FICHAS.f3v, RGF3), cs, eq, soma(eq)); });
 }
+/* GB3: o desenho de cada equipe; quem não foi fotografado no carro novo leva a pintura de 2024, e as outras usam as cores do jogo */
+const RGGB = { casco: [[-1.165, -1.02], [-.985, -.87], [-.62, -.56], [-.22, -.20], [.24, .22], [.79, .77], [1.3, 1.25], [1.665, 1.60], [2.0, 1.94], [2.72, 2.62], [3.06, 3.04]], capo: [[1.53, 1.46], [1.665, 1.60], [2.02, 1.96], [2.44, 2.38], [2.95, 2.92], [3.06, 3.09]], capoZ: [[0, 0], [.6, .58], [.985, .845]], pod: [[.83, .72], [1.06, .94], [1.5, 1.40], [2.10, 1.98], [2.50, 2.38], [2.66, 2.52]], plT: [[3.30, 3.15], [3.69, 3.62]], plTZ: [[.27, .31], [.55, .56], [.824, .885]], plD: [[-1.02, -.965], [-.455, -.40]], plDZ: [[.046, .046], [.36, .32]] };
+const GB25 = { casco: [[-1.02, -1.262], [-.60, -.76], [-.274, -.32], [.2, .2], [.85, .90], [1.3, 1.31], [1.6, 1.63], [2.0, 2.05], [2.52, 2.55], [3.04, 3.14]], capo: [[1.46, 1.48], [1.575, 1.59], [2.05, 2.08], [2.5, 2.60], [3.095, 3.30]], capoZ: [[0, 0], [.6, .6], [.835, .826]], pod: [[.72, .80], [.85, .94], [1.4, 1.45], [2.0, 2.02], [2.52, 2.50]], plT: [[3.10, 3.27], [3.66, 3.81]], plTZ: [[.30, .35], [.60, .60], [.89, .87]], plD: [[-.965, -.915], [-.40, -.43]], plDZ: [[.046, .058], [.32, .31]] };
+function gb3(c, ano, n, eq, est){ const novo = est === 'msv-025', r = deGB3(eq, ano, n, novo), id = novo ? 'gb25' : est === 'msv-016' ? 'gb16' : 'gb22', L = (k, f, tcam) => ({ ficha: id, pneu: 'PIRELLI', librea: { c: k, tcam, aro: '#c9ccd1', calota: '#17181b', f: p => { p.gv = novo ? 25 : est === 'msv-016' ? 16 : 22; return f(p); } } }), pra25 = (p, de) => { const l = levar(p, FICHAS[de], FICHAS.gb25, GB25); l.gbo = p; return l; };
+  if(r) return L(r.c, p => r.f(r.leva ? pra25(p, 'gb22') : p), r.tcam); const cs = (c.pintura && c.pintura.c || [c.cor || '#c8202c', '#f0f1f3', '#111317']).slice(0, 3);
+  return L([cs[0], '#17181b', cs[0]], p => { const q = novo ? pra25(p, 'gb22') : p, k = levar(q, FICHAS.regn, FICHAS.gb22, RGGB); k.reg = { pneu: 'PIRELLI', alpine: false, selos: o => selosGB(p, o) }; casa(k, cs, eq, soma(eq)); if(p.tem('plCE')) p.tudo('#17181b', 'plC'); return p; }, CAM4[n % 4]); }
 const CAM4 = ['#17181b', '#e8d21c', '#17181b', '#ff6a1a'];
 function formula4(c, ano, n, eq, sk){
   const o = { tcam: CAM4[n % 4], aro: '#eceef0', calota: '#17181b' }, L = (k, f) => ({ ficha: 'f4n', pneu: 'PIRELLI', librea: Object.assign(o, { c: k, f: p => { p.f4 = { sk, ano }; return f(p); } }) });
@@ -57,6 +66,7 @@ const T3 = [[/dams/i, 'dams'], [/prema/i, 'prema'], [/campos/i, 'campos'], [/^mp
 const CF = { dams: ['#0c1430', '#0c1430', '#1697e0'], dams1: ['#f07cc8', '#f07cc8', '#17224f'], prema: ['#17181b', '#e0121d', '#ff8a12'], prema2: ['#e0121d', '#e0121d', '#eef0f4'], campos: ['#f0f1f3', '#e01a22', '#e01a22'], campos3: ['#12151d', '#1a1c22', '#f6a516'], mp: ['#12151d', '#1a1c22', '#f6a516'], mp2: ['#f2571b', '#181a22', '#181a22'], mp3: ['#1163d6', '#121318', '#eef0f2'], art: ['#17181b', '#d3131d', '#d3131d'], hitech: ['#a9adb6', '#a9adb6', '#e2141e'], hitech1: ['#ff8a12', '#1a1b1e', '#1a1b1e'], aix: ['#4b2b1e', '#12df3c', '#12df3c'], rodin: ['#0d0e12', '#eef0f2', '#eef0f2'], tri: ['#151b55', '#e41a2c', '#e41a2c'], vara: ['#0e1015', '#0e1015', '#ff4a12'] };
 export function daGaragem(c, ano, est, onde){ const n = +c.num || 0, eq = c.eq || '';
   if(est === 'f3-2025'){ const i = trio(n), k = (T3.find(l => l[0].test(eq)) || [0, 'rodin'])[1], cor = CF[k + (i + 1)] || CF[k]; return { ficha: 'f3n', librea: { c: cor, tcam: ['#17181b', '#d6f01e', '#e02418'][i], aro: '#1d1e21', calota: '#17181b', f: p => F3(p, levar(p, FICHAS.f2n, FICHAS.f3n, F2F3))[k + (i + 1)]() } }; }
+  if(/^msv-0/.test(est)) return gb3(c, ano, n, eq, est);
   if(est === 'f3-2019') return formula3(c, ano, n, eq);
   if(est === 'tatuus-t318') return regional(c, ano, n, eq, onde && (onde.camp || onde.sk) || '');
   if(est === 'f2-2018') return formula2(c, ano, n, eq);

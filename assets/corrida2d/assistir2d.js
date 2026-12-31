@@ -39,6 +39,8 @@
       S.estado = R.t > 0 ? 'pista' : 'luzes'; S.luzes = 0; S.sc = S.vsc = null;
       const ord = C2D.Assistir.posicionar(V, 0, true);
       S.eu = por[C2D.Assistir.dirigir(V, ord, performance.now()).i];
+      /* os momentos para rever no meio da corrida (replay2d.js) */
+      if(C2D.Replay) C2D.Replay.comecar(S, { assistir: true });
       return V;
     },
     criar(cv, mini, opc){
@@ -64,6 +66,35 @@
       if(V.mini && V.mini.getBoundingClientRect().width > 0) V.M = C2D.Render.minimapa(V.mini, V.P);
     },
 
+    /* ── o acidente ──
+       o motor da corrida só diz que o carro bateu. A partir daí quem leva o carro é a física da corrida
+       pilotada: ele perde a traseira, sai para o lado que o motor sorteou, acerta o que houver no
+       caminho e larga peças (e nas épocas perigosas pode pegar fogo, C2D.Risco). O resultado não muda */
+    soltar(V, c, s){
+      const P = V.P, S = V.S, rnd = C2D.rng(C2D.semente('bate:' + (V.R.ent.seed || 7) + ':' + s.i)), lado = Math.sign(s.foraLado) || 1, v = Math.max(8, c.v || s.v);
+      c.solto = { resto: 0, lado, esterco: lado * (.25 + rnd() * .5), solta: .5 + rnd() * .7, t: 0 };
+      c.psi = P.hd[c.i] + lado * (.1 + rnd() * .16); c.vx = v; c.vy = 0; c.r = lado * (.5 + rnd() * 1.6); c.delta = 0; c.af = c.ar = 0; c.ax = 0; c.batida = 0; c.fantasma = true; c.foraTipo = 'ACID'; c.estado = 'fora'; c.foraT = S.t; c.grave = 0;
+      c.assist = Object.assign({}, c.assist, { estab: false, abs: false });
+    },
+    /* a física do carro acidentado e das peças soltas, em passos fixos */
+    acidentes(V, dt){
+      const S = V.S, P = V.P, l = S.carros.filter(c => c.solto && !c.recolhido); if(!(dt > 0) || (!l.length && !(S.detritos && S.detritos.length))) return;
+      V.restoAc = Math.min(1.5, (V.restoAc || 0) + dt); const h = 1 / 90, t1 = S.t;
+      while(V.restoAc >= h){
+        V.restoAc -= h; S.t = t1 - V.restoAc;
+        for(const c of l){
+          const z = c.solto; z.t += h;
+          if(c.v > .3){ C2D.Carro.passo(c, P, { steer: z.esterco, acel: 0, freio: z.t > z.solta ? .7 : 0 }, h, S.amb); if(c.batida > (z.pico || 0)) z.pico = c.batida; }
+          else { c.px = c.x; c.py = c.y; c.ppsi = c.psi; c.v = c.vx = c.vy = c.r = 0; c.batida = 0; if(z.parou == null) z.parou = S.t; if(S.t - z.parou > 5 && c.parouEm == null) c.parouEm = S.t; if(S.t - z.parou > (c.risco ? 55 : 9)) c.recolhido = true; }
+          if(c.impactos && c.impactos.length){ for(const m of c.impactos) C2D.Dano.impacto(S, c, m.lx, m.ly, m.imp, m.nlx, m.nly); c.impactos.length = 0; }
+          if(c.grave > C2D.Risco.LIMIAR) C2D.Risco.bateu(S, c); if(c.risco) C2D.Risco.andar(S, c);
+        }
+        /* (as peças são só para ver: não atrapalham os carros que o motor leva) */
+        if(S.detritos){ for(const p of S.detritos) p.vista = true; C2D.Dano.detritos(S, h); }
+      }
+      S.t = t1; for(const c of l) if(c.solto.pico){ c.batida = c.solto.pico; c.solto.pico = 0; }
+    },
+
     /* cada carro no lugar do instante da transmissão, entre os dois últimos passos do motor */
     posicionar(V, dtSim, ja){
       const { A, R, P, S, por, kL } = V, L = P.L, n = P.n, DT = Gp.DT;
@@ -80,6 +111,8 @@
       /* 1. onde cada um está ao longo da volta */
       for(const s of R.carros){
         const c = por[s.i];
+        if(c.solto) continue;
+        if(s.estado === 3 && s.foraTipo === 'ACID' && !ja && c.estado === 'pista' && !c.box && s.v > 9 && C2D.Risco){ C2D.Assistir.soltar(V, c, s); continue; }
         const s0 = s.sAnt == null ? s.s : s.sAnt, s1 = s.s, v0 = s.vAnt == null ? s.v : s.vAnt, dS = s1 - s0;
         /* curva suave entre os passos (a velocidade não dá degraus de 0,25 s), sem passar do ponto */
         const m0 = Math.min(Math.max(0, v0) * DT, 3 * Math.max(0, dS)), m1 = Math.min(Math.max(0, s.v) * DT, 3 * Math.max(0, dS));
@@ -100,7 +133,7 @@
           sTot += Math.min(q2, qF + 60) - q;
         }
         const fase = s.estado === 1 ? 'entrando' : s.estado === 2 ? 'parado' : s.estado === 5 ? 'saindo' : null;
-        if(fase){ if(!c.box || c.box.fase !== fase) c.box = { fase, desde: tA, ate: s.boxAte || tA + 3 }; if(fase === 'parado') c.box.ate = s.boxAte; }
+        if(fase){ if(!c.box || c.box.fase !== fase) c.box = { fase, desde: tA, ate: s.boxAte || tA + 3 }; if(fase === 'parado'){ c.box.ate = s.boxAte; if(!c.parada || c.parada.ate !== s.boxAte) c.parada = { ate: s.boxAte, dura: Math.max(0, s.boxAte - R.t), de: c.pneu.c }; } }
         else if(c.box) c.box = null;
         c.dTot = sTot - (c.sTot || 0);
         c.sTot = sTot; c.s = mod(sTot, L); c.i = Math.floor(c.s / P.ds) % n;
@@ -163,6 +196,7 @@
 
       /* 5. a posição no mundo: o desvio da trajetória muda aos poucos, e o carro aponta para onde vai */
       for(const s of R.carros){
+        if(por[s.i].solto) continue;
         const c = por[s.i], w = 1 - c.wGrid, base = c.naPit ? 0 : c.dLinha * w, alvo = c.dA - base;
         if(ja || c.naPit !== c.naPitAnt){ c.off = c.naPit === c.naPitAnt || ja ? alvo : c.d - base; if(ja) c.off = alvo; }
         const antes = c.off;
@@ -179,6 +213,7 @@
         let psi = p.hd + Math.atan(c.incl);
         /* quem bateu roda até parar; quem quebrou só encosta, soltando fumaça */
         if(s.estado === 3){
+          c.foraTipo = s.foraTipo;
           if(c.vFora == null){ c.vFora = Math.max(5, s.v); c.sentido = (s.i % 2 ? 1 : -1) * (1.6 + (s.i % 5) * .5); }
           const k = 1 - lim(s.v / c.vFora, 0, 1);
           if(s.foraTipo === 'ACID') c.giro = c.sentido * suave(k * 1.25);
@@ -195,6 +230,7 @@
         c.px = c.x = p.x; c.py = c.y = p.y; c.ppsi = c.psi = psi;
         c.delta = P.k ? lim(P.k[i] * c.sp.L * 1.4, -.35, .35) : 0;
       }
+      C2D.Assistir.acidentes(V, dtSim);
       const ord = Gp.ordem(R); S.ordem = ord.map(s => por[s.i]); S.lider = por[ord[0].i]; S.ordem.forEach((c, k) => { if(c) c.pos = k + 1; });
       return ord;
     },
@@ -209,6 +245,11 @@
       /* a corrida acabou: a imagem final é a do vencedor, e não a do último carro que abandonou */
       if(R.fim && ord[0] && !por[ord[0].i].recolhido){ V.tvEv = R.eventos.length; V.tv = ord[0].i; return ord[0]; }
       const atual = V.tv != null ? R.carros[V.tv] : null;
+      /* um carro seu nos boxes: a imagem fica com ele da entrada até sair da vaga (o que já está parado primeiro) */
+      let meuBox = null; for(const s of R.carros) if(A.eMeu(s) && (s.estado === 1 || s.estado === 2 || (s.estado === 5 && por[s.i].box && V.S.t - por[s.i].box.desde < 2.5)) && (!meuBox || s.estado === 2)) meuBox = s;
+      /* só uma batida tira a imagem dele, e nunca com ele parado na vaga */
+      if(meuBox && meuBox.estado !== 2) for(let k = V.tvEv; k < R.eventos.length; k++) if(R.eventos[k].tipo === 'batida' && !A.eMeu(R.carros[R.eventos[k].a] || meuBox)) V.tvBat = agora + 7000;
+      if(meuBox && (meuBox.estado === 2 || agora >= (V.tvBat || 0))){ V.tvEv = R.eventos.length; V.tv = meuBox.i; V.tvAte = agora + 1500; return meuBox; }
       /* o que acabou de acontecer: a câmera corre para lá */
       for(; V.tvEv < R.eventos.length; V.tvEv++){
         const ev = R.eventos[V.tvEv], s = ev.a != null ? R.carros[ev.a] : null;
@@ -232,8 +273,13 @@
     /* a transmissão em 3D troca de câmera sozinha: quase sempre as da beira da pista, e de vez em
        quando o helicóptero ou uma câmera a bordo, como na televisão */
     cortar3(V, foco, agora, novo){
-      if(V.camera !== 'auto' || (!novo && agora < (V.camAte || 0))) return;
-      const rd = V.rd, parado = foco.estado === 'fora' || foco.naPit || foco.v < 12 || V.S.estado === 'luzes';
+      if(V.camera !== 'auto') return;
+      /* chegando na vaga, a câmera da parada; ela fica até o carro sair */
+      const bx = foco.box, noBox = bx && foco.vagaEf != null && (bx.fase === 'parado' || (bx.fase === 'entrando' && Math.abs(((foco.s - foco.vagaEf) % V.P.L + V.P.L * 1.5) % V.P.L - V.P.L / 2) < 26) || (bx.fase === 'saindo' && V.S.t - bx.desde < 1.6));
+      if(noBox){ if(V.rd.modo !== 'box') V.rd.usarCamera('box'); V.camAte = 0; return; }
+      if(!novo && agora < (V.camAte || 0)) return;
+      const rd = V.rd;
+      const parado = foco.estado === 'fora' || foco.naPit || foco.v < 12 || V.S.estado === 'luzes';
       let id = 'tv', dura = 9000 + Math.random() * 6000;
       if(!parado && (novo ? Math.random() < .3 : rd.modo === 'tv')){
         const l = V.P.oval ? ['heli', 'camt', 'tras', 'lateral'] : ['heli', 'camt', 'tras', 'piloto', 'lateral', 'heli', 'camt'];
@@ -252,6 +298,7 @@
       const anda = !(A.pausa || A._largada || R.pergunta || R.fim);
       const dtSim = anda ? Math.min(dt * vel, 1.2) : 0;
       const ord = C2D.Assistir.posicionar(V, dtSim);
+      if(anda && dtSim > 0 && S.gravacao) C2D.Replay.gravar(S);
       const s = C2D.Assistir.dirigir(V, ord, agora), foco = por[s.i];
       const mudou = foco !== V.foco;
       if(mudou){

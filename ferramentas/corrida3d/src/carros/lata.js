@@ -8,6 +8,8 @@ import { caminho } from './kit.js';
 /* as peças com lugar próprio entram pelo nome: p.pol('barb', …), p.logo(id, 'ple', …) em (d, z); 'asa' em (d, y) */
 const DE_CIMA = { topo: 'T', asa: 'asa', sta: 'sta' }, vistas = c => V[c] || (c in DE_CIMA ? [[c, 'E', -1, -1], [c, 'D', -1, 1]] : [[c + 'E', 'E', 1, 1], [c + 'D', 'D', -1, 1]]), deLado = c => c === 'lado' || !V[c] && !(c in DE_CIMA);
 const V = { lado: [['L', 'E', 1, 1], ['R', 'D', -1, 1]], topo: [['T', 'E', -1, -1], ['T', 'D', -1, 1]], frente: [['F', 'E', 1, 1], ['F', 'D', -1, 1]], tras: [['B', 'E', -1, 1], ['B', 'D', 1, 1]] };
+/* os desenhos lidos de foto vêm em letras: cada uma vale um número de 0 a 63 */
+const NUM = (t, i) => { const q = t.charCodeAt(i); return q === 45 ? 62 : q === 95 ? 63 : q < 58 ? q - 48 : q < 91 ? q - 55 : q - 61; };
 export class Lata extends Pincel {
   constructor(m, cv, lado, d){ super(m, cv, lado, d); this.mt = m.info.X(0); this.f = m.info.ficha; }
   /* f(g, lado) desenhando em (d, −z) ou (d, y), com o avesso já desvirado */
@@ -23,9 +25,17 @@ export class Lata extends Pincel {
     return this.vista(c, op.so, g => { this._traco(g, c, pts, op); let t = cor; if(typeof cor === 'object'){ const { de, ate, meio } = cor; t = g.createLinearGradient(de[0], k * de[1], ate[0], k * ate[1]); t.addColorStop(0, de[2]); if(meio) for(const [u, q] of meio) t.addColorStop(u, q); t.addColorStop(1, ate[2]); } if(op.linha){ g.strokeStyle = t; g.lineWidth = op.linha; g.lineJoin = op.junta || 'round'; g.lineCap = op.ponta || 'butt'; g.stroke(); } else { g.fillStyle = t; g.fill(op.regra || 'nonzero'); } });
   }
   /* desenho lido das fotos (ferramentas/carros3d/foto/traca.py): 'k,a0,b1;' (pixels por metro e canto de cima) e um trecho por polígono: a letra da cor,
-     o primeiro ponto (dois sinais por número) e os passos até os outros (um sinal por número). pal: { letra: cor }; letra sem cor fica de fora */
-  traco(c, txt, pal, op = {}){ const [cab, ...T] = txt.split(';'), [k, a0, b1] = cab.split(',').map(Number), s = c in DE_CIMA ? 1 : -1, n = (t, i) => { const q = t.charCodeAt(i); return q === 45 ? 62 : q === 95 ? 63 : q < 58 ? q - 48 : q < 91 ? q - 55 : q - 61; };
-    return this.vista(c, op.so, g => { g.lineJoin = 'round'; g.lineWidth = 1.6 / k; for(const t of T){ const cor = pal[t[0]]; if(!cor) continue; let x = n(t, 1) * 64 + n(t, 2), y = n(t, 3) * 64 + n(t, 4); g.beginPath(); g.moveTo(a0 + x / k, s * (b1 - y / k)); for(let i = 5; i < t.length; i += 2){ x += n(t, i) - 32; y += n(t, i + 1) - 32; g.lineTo(a0 + x / k, s * (b1 - y / k)); } g.closePath(); g.fillStyle = g.strokeStyle = cor; g.fill(); g.stroke(); } }); }
+     o primeiro ponto (dois sinais por número) e os passos até os outros (um sinal por número). pal: { letra: cor }; letra sem cor fica de fora.
+     op.esp: desenho lido de foto do outro lado (o que é de cima e de frente entra trocado de lado) */
+  traco(c, txt, pal, op = {}){ const [cab, ...T] = txt.split(';'), [k, a0, b1] = cab.split(',').map(Number), s = (c in DE_CIMA ? 1 : -1) * (op.esp && c in DE_CIMA ? -1 : 1), ex = op.esp && c === 'frente' ? -1 : 1, n = NUM;
+    const pinta = g => { g.lineJoin = 'round'; g.lineWidth = 1.6 / k; for(const t of T){ const cor = pal[t[0]]; if(!cor) continue; let x = n(t, 1) * 64 + n(t, 2), y = n(t, 3) * 64 + n(t, 4); g.beginPath(); g.moveTo(ex * (a0 + x / k), s * (b1 - y / k)); for(let i = 5; i < t.length; i += 2){ x += n(t, i) - 32; y += n(t, i + 1) - 32; g.lineTo(ex * (a0 + x / k), s * (b1 - y / k)); } g.closePath(); g.fillStyle = g.strokeStyle = cor; g.fill(); g.stroke(); } };
+    /* op.vira: caixas [d0, d1, z0, z1] com letreiro; no lado direito, que sai espelhado, o que está dentro de cada uma é redesenhado ao contrário para se ler certo */
+    return this.vista(c, op.so, (g, L) => { pinta(g); if(L === (op.ladoV || 'D') && op.vira) for(const [d0, d1, z0, z1, m = 0] of op.vira){ const u = m * (d1 - d0) / 2, S = d0 + d1; g.save(); g.beginPath(); for(const [x, y] of [[d0, z0 - u], [d1, z0 + u], [d1, z1 + u], [d0, z1 - u]]) g.lineTo(x, s * y); g.clip(); g.transform(-1, -2 * m * s, 0, 1, S, m * S * s); pinta(g); g.restore(); } }); }
+  /* um número ou letreiro recortado de um desenho lido de foto ('k,larg,alt;' + polígonos em letras), levado para outro lugar do carro: larg = largura nova,
+     op.alt = altura máxima; em pal, 'z' é a cor do lugar novo (o fundo que aparece dentro das letras) */
+  pedaco(c, d, v, txt, pal, larg, op = {}){ const [cab, ...T] = txt.split(';'), [k, w, h] = cab.split(',').map(Number), s = Math.min(larg / w, op.alt ? op.alt / h : 9), L = [];
+    for(const t of T){ let x = NUM(t, 1) * 64 + NUM(t, 2), y = NUM(t, 3) * 64 + NUM(t, 4); const P = [[x, y]]; for(let i = 5; i < t.length; i += 2) P.push([x += NUM(t, i) - 32, y += NUM(t, i + 1) - 32]); L.push([pal[t[0]], P]); }
+    return this.solto(c, d, v, op, g => { g.lineJoin = 'round'; g.lineWidth = 1.2 / k * s; for(const [cor, P] of L){ if(!cor) continue; g.beginPath(); for(const q of P) g.lineTo((q[0] / k - w / 2) * s, (q[1] / k - h / 2) * s); g.closePath(); g.fillStyle = g.strokeStyle = cor; g.fill(); g.stroke(); } }); }
   lado(cor, pts, op){ return this.pol('lado', cor, pts, op); }
   topo(cor, pts, op){ return this.pol('topo', cor, pts, op); }
   frente(cor, pts, op){ return this.pol('frente', cor, pts, op); }

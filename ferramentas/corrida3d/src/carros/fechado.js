@@ -2,7 +2,7 @@
    O corpo é uma pele contínua por seções; rodas, vidros, grade e faróis são recortados nela. */
 import { M, Obra, PARTE, lim, mist, suave, pchip, casco, cortar, tubo, barra, torno, caixa, placa, lamina, asa, caminho, dois, espelha, muda, move, inverte, gira, grade } from './kit.js';
 import { piloto } from './piloto.js';
-import { painelTela, chaves, relogios, retrovisor } from './cabine.js';
+import { painelTela, vaoDaTela, chaves, relogios, retrovisor } from './cabine.js';
 const PI = Math.PI;
 /* junta uma obra pronta dentro de outra, deslocada */
 export function junta(O, T, dx = 0, dy = 0, dz = 0){ const k = O.nova(); for(let i = 0; i < T.p.length; i += 3) O.p.push(T.p[i] + dx, T.p[i + 1] + dy, T.p[i + 2] + dz); const b = O.m.length; for(let i = 0; i < T.m.length; i++){ O.m.push(T.m[i]); O.c.push(T.c[i]); O.k.push(T.k[i] + k * 1000); O.r.push(T.r[i]); O.pt.push(T.pt[i] || O.parte || 0); } for(const u in T.uv) O.uv[b + +u] = T.uv[u]; return O; }
@@ -54,8 +54,8 @@ export function fechado(est, D, q){
   /* cabine: buraco no corpo e a estufa por cima */
   const belt = topo, zR = p.teto, rr = p.reta ? .055 : .095, alt = x => { if(x >= xw) return belt(xw); if(x <= xr) return belt(xr); return ZT(x); };
   /* o piloto: onde senta e onde fica o volante (a câmera do cockpit usa os mesmos números) */
-  const dir = /supercars|btc|ngtc|jgtc|gt500|super-touring/.test(est) ? -1 : 1, velho = !!(p.reta || p.cromo || p.cara === 'cromo' || est === 'cup-aero'), mad = /^(jalopy|carretera|cup-1950|turismo-60|sportsman)$/.test(est), Vx = Math.min(mist(c0, Math.max(c1, c0 - 1.0), .42) + .48, xw - .50), xS = Vx - .57, zH = Math.min(zR - .20, p.cint + .16), ys = dir * h * .38;
-  const VOL = { x: Vx, y: ys, z: p.cint - .085, inc: 20, r: mad ? .20 : .168, tipo: mad ? 'madeira' : velho || p.seca === 'nascar' ? 'gt' : 'gtm' };
+  const dir = /supercars|btc|ngtc|jgtc|gt500|super-touring/.test(est) ? -1 : 1, velho = !!(p.reta || p.cromo || p.cara === 'cromo' || est === 'cup-aero'), ponteiro = velho || /^(imsa-gt|cup-1985|cup-1995|cup-cot|supercars-90|porsche-old|omega|jgtc)$/.test(est), mad = /^(jalopy|carretera|cup-1950|turismo-60|sportsman)$/.test(est), Vx = Math.min(mist(c0, Math.max(c1, c0 - 1.0), .42) + .48, xw - .50), xS = Vx - .57, zH = Math.min(zR - .20, p.cint + .16), ys = dir * h * .38;
+  const VOL = { x: Vx, y: ys, z: p.cint - .085, inc: 20, r: mad ? .20 : .168, tipo: mad ? 'madeira' : ponteiro || p.seca === 'nascar' ? 'gt' : 'gtm' };
   const zc = belt(xw), zd = belt(xr), ZT = pchip([xw, mist(xw, c0, .5), c0 + .02, mist(c0, c1, .38), c1, mist(c1, xr, .5), xr].map((x, i) => x - i * 1e-4), [zc, mist(zc, zR, p.reta ? .52 : .60), zR - .035, zR, zR - (p.hatch ? .045 : .03), mist(zR, zd, p.p911 ? .40 : p.picape ? .5 : .46), zd]);
   const wW = z => { const t = lim((z - p.cint) / (zR - p.cint), 0, 1); return mist(wB, wR, Math.pow(t, 1.12)); }, linhasE = []; const nE = [xw, xw - .02, xw - .06, mist(xw, c0, .25), mist(xw, c0, .5), mist(xw, c0, .75), c0 + .08, c0, c0 - .1, mist(c0, c1, .5), c1 + .1, c1, mist(c1, xr, .25), mist(c1, xr, .5), mist(c1, xr, .75), xr + .06, xr + .02, xr].sort((a, b) => b - a);
   const rE = x => { const zt = alt(x), zb = belt(x) - .025, zm = Math.max(zb + .008, zt - Math.min(rr, (zt - zb) * .55)), wm = wW(zm) + .002, afun = x > c0 || x < c1; return [x, zb, zm, zt, wB, wm, Math.max(.05, wm - Math.min(rr * 1.35, (zt - zb) * .8 + .02)), 1, 2.1, Math.min(.03, (zt - zb) * .12)]; };
@@ -87,7 +87,7 @@ export function fechado(est, D, q){
   O.partir(PARTE.paraF, (x, y, z) => Math.max(xa1 - x, z - zF), { so: pele }); O.partir(PARTE.paraT, (x, y, z) => Math.max(x - xa0, z - zT), { so: pele }); O.partir([PARTE.latE, PARTE.latD], (x, y, z) => Math.max(x - xl1, xl0 - x, z - zL, s0 + .02 - z, (soltos ? hB * .80 : h * .66) - Math.abs(y)), { so: pele });
   /* onde vai a pintura: emendas de painel, número e a caixa do habitáculo */
   const zp = z => z, cost = { L: [], T: [] }; if(p.seca !== 'nascar' || !/late|cup-(1985|1995|cot|gen5|nextgen)|xfinity|arca|truck/.test(est)){ const x0 = xw - .16, x1 = xB - .01; cost.L.push([[x0, p.cint], [x0 + .02, .45], [x0 - .03, s0 + .10], [x1, s0 + .10], [x1 - .02, p.cint]]); if(!p.gt && !p.picape && (c0 - c1) > .9 && !p.hatch) cost.L.push([[x1 - .02, p.cint], [x1, s0 + .1], [xT + Ra + .12, s0 + .10], [xT + Ra * .82, .62], [mist(c1, xr, .4), p.cint]]); } cost.T.push([[xw + .06, -wB * .96], [F - .34, -h * .66], [F - .24, 0], [F - .34, h * .66], [xw + .06, wB * .96]]); if(!p.hatch && !p.picape) cost.T.push([[xr - .05, -wB * .86], [-F + .16, -h * .70], [-F + .16, h * .70], [xr - .05, wB * .86], [xr - .05, -wB * .86]]);
-  return { dentro: { fechado: true, F, h, xF, xT, Ra, zF, zT, zL, s0, xl0, xl1, xa0, xa1, wB, tras: !!p.p911, cup: p.seca === 'nascar' }, obra: O, vidro, rodas, tipoRoda: p.roda, sulcos: false, era: p.reta ? 2 : 6, cabeca: [xS, ys, zH], volante: VOL, escala: [1, 1, 1], fechado: true, tela: !velho, costuras: cost, num: { porta: [mist(xw - .2, xT + Ra, .46), mist(s0 + .12, p.cint, .52), .46], teto: [mist(c0, c1, .5), 0, Math.min(.62, (c0 - c1) * .7)], capo: p.capoNum ? [mist(xF, xw, .3), 0, .5] : null }, cab: { c0, c1, xw, xr, wB, wR, zR, cint: p.cint }, luzT: [-F + .02, m1 - .16], nome: est };
+  return { dentro: { fechado: true, F, h, xF, xT, Ra, zF, zT, zL, s0, xl0, xl1, xa0, xa1, wB, tras: !!p.p911, cup: p.seca === 'nascar' }, obra: O, vidro, rodas, tipoRoda: p.roda, sulcos: false, era: p.reta ? 2 : 6, cabeca: [xS, ys, zH], volante: VOL, escala: [1, 1, 1], fechado: true, tela: !ponteiro, costuras: cost, num: { porta: [mist(xw - .2, xT + Ra, .46), mist(s0 + .12, p.cint, .52), .46], teto: [mist(c0, c1, .5), 0, Math.min(.62, (c0 - c1) * .7)], capo: p.capoNum ? [mist(xF, xw, .3), 0, .5] : null }, cab: { c0, c1, xw, xr, wB, wR, zR, cint: p.cint }, luzT: [-F + .02, m1 - .16], nome: est };
 
   function frenteDe(){
     const fr = p.farois, zl = k0 - (p.reta ? .13 : .075), cr = p.cara, ff = F - .55, simp = q < .4;
@@ -124,7 +124,7 @@ export function fechado(est, D, q){
   /* o painel na frente do piloto: tela viva nos novos, relógios redondos nos antigos; e o retrovisor de dentro */
   function painelDe(){
     const xp = xw - .435, zp = p.cint - .07, perto = q > .8; if(!soltos) retrovisor(O, c0 - .012, ys * .35, zR - .125, p.seca === 'nascar' ? .40 : .23, zR - .03, perto);
-    if(velho) relogios(O, xp, ys, zp, perto, mad ? M.C1 : M.ALU); else { painelTela(O, xp, ys, zp, perto); if(perto) chaves(O, xp, ys - dir * .33, zp); }
+    if(ponteiro) relogios(O, xp, ys, zp, perto, mad ? M.C1 : M.ALU); else { const [zt, kt] = VOL.tipo === 'gtm' ? vaoDaTela(VOL, xS, zH, xp) : [zp, 1]; painelTela(O, xp, ys, zt, perto, kt); if(perto) chaves(O, xp, ys - dir * .33, zp); }
   }
   /* a rede da janela do piloto (NASCAR): fitas de 2,5 cm, em xadrez */
   function rede(){

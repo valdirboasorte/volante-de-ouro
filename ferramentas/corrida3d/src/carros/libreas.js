@@ -1,6 +1,7 @@
 /* Corrida 3D: as pinturas dos carros reais, uma por equipe e temporada. p é o Pincel (librea.js).
    As cores e os lugares dos adesivos vêm de fotos dos próprios carros (lista em CREDITOS.md). */
 import { claro } from './claro.js';
+import { junta } from './junta.js';
 import { L80 } from './libreas80.js';
 import { L90 } from './libreas90.js';
 import { L95 } from './libreas95.js';
@@ -164,4 +165,4 @@ export const LIBREAS = {
     p.faixaAsa('asaT', am, .30, .372); for(const y of [-.27, .27]) p.naAsa('asaT', 'MICHELIN', y, .337, .42, { t: 1, cor: az, peso: 900 }); p.tudo(vm, 'plT'); p.solto('plT', 3.285, .835, {}, g => { g.fillStyle = am; g.fillRect(-.2, -.022, .4, .046); p._texto(g, 'MICHELIN', .33, { cor: az, peso: 900, h: .030 }); }); p.solto('plT', 3.30, .725, {}, g => p._agipF(g, .22));
   } }
 };
-Object.assign(LIBREAS, L50, L60, L70, LPQ, L80, L90, L95, L02, L09, L17, L22);
+Object.assign(LIBREAS, junta('pinturas', LIBREAS, L50, L60, L70, LPQ, L80, L90, L95, L02, L09, L17, L22));

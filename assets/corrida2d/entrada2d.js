@@ -11,7 +11,7 @@
     ArrowLeft: 'esq', KeyA: 'esq', ArrowRight: 'dir', KeyD: 'dir',
     ArrowUp: 'acel', KeyW: 'acel', ArrowDown: 'freio', KeyS: 'freio',
     ShiftLeft: 'boost', ShiftRight: 'boost', KeyE: 'boost', KeyQ: 'ers', KeyK: 'ers',
-    KeyP: 'pausa', Escape: 'pausa', KeyR: 'reset', KeyC: 'camera', KeyB: 'box', KeyV: 'tras',
+    KeyP: 'pausa', Escape: 'pausa', KeyR: 'reset', KeyC: 'camera', KeyB: 'box', KeyV: 'tras', KeyT: 'replay', KeyX: 'marchaMais', KeyZ: 'marchaMenos',
     Equal: 'zoomMais', NumpadAdd: 'zoomMais', Minus: 'zoomMenos', NumpadSubtract: 'zoomMenos'
   };
 
@@ -22,7 +22,7 @@
       E.baixo = ev => {
         const a = TECLAS[ev.code]; if(!a) return;
         ev.preventDefault(); ev.stopPropagation();
-        if(!E.tec[a] && (a === 'pausa' || a === 'reset' || a === 'camera' || a === 'box' || a === 'boost' || a === 'zoomMais' || a === 'zoomMenos')){ E.uma[a] = true; if(E.aoUma) E.aoUma(a); }
+        if(!E.tec[a] && (a === 'pausa' || a === 'reset' || a === 'camera' || a === 'box' || a === 'boost' || a === 'replay' || a === 'marchaMais' || a === 'marchaMenos' || a === 'zoomMais' || a === 'zoomMenos')){ E.uma[a] = true; if(E.aoUma) E.aoUma(a); }
         E.tec[a] = true;
       };
       E.cima = ev => { const a = TECLAS[ev.code]; if(!a) return; ev.preventDefault(); ev.stopPropagation(); E.tec[a] = false; };
@@ -63,34 +63,79 @@
       el.addEventListener('pointerup', fim); el.addEventListener('pointercancel', fim);
     },
 
-    /* o comando deste passo */
-    ler(E, dt, v){
-      /* controle */
-      let pad = null;
-      if(typeof navigator !== 'undefined' && navigator.getGamepads){
-        const lista = navigator.getGamepads() || [];
-        for(const g of lista) if(g && g.connected){ pad = g; break; }
+    /* ── a vibração do controle ──
+       O motor grave treme na pancada; o agudo conta o que o pneu faz: zebra, grama, roda travada, tração
+       perdida e o carro flutuando na água. Depende do aparelho e do navegador (Chrome e Edge com a
+       maioria dos controles). A Gamepad API não dá força no volante: num volante de corrida, só o que
+       ele tiver de vibração. sente(E, c) roda a cada passo; tremer(E), uma vez por quadro */
+    sente(E, c){
+      const z = E.trem || (E.trem = { forte: 0, leve: 0, ate: 0 }), v = c.v, PISO = C2D.PISO || {};
+      if(c.batida > 1.5) z.forte = Math.max(z.forte, lim(c.batida / 22, .15, 1));
+      if(c.toqueT != null && c.toqueT !== E.toqueT){ E.toqueT = c.toqueT; z.forte = Math.max(z.forte, lim(c.toqueV / 14, .2, 1)); }
+      if(v > 4){
+        const chao = p => p === PISO.ZEB ? .45 : p === PISO.GRAMA ? .5 : p === PISO.BRITA ? .7 : 0;
+        z.leve = Math.max(z.leve, Math.max(chao(c.pisoF), chao(c.pisoR)) * lim(v / 25, .3, 1), c.travF ? .6 : 0, c.patinaR ? .4 : 0, (c.aqua || 0) * .45);
       }
+    },
+    tremer(E, ligada){
+      const z = E.trem, g = E.padObj, agora = Date.now(); if(!z) return;
+      const f = z.forte, l = z.leve;
+      if(!ligada || !g || !E.usouPad || (f < .05 && l < .05)){ z.forte = z.leve = 0; return; }
+      /* a pancada interrompe o que estiver tocando; o resto se renova em pulsos curtos */
+      if(agora < z.ate && f < (z.agora || 0) + .1) { z.leve = 0; return; }
+      z.forte = z.leve = 0; const ms = f > .05 ? 120 + 160 * f : 90; z.ate = agora + ms - 20; z.agora = f;
+      const a = g.vibrationActuator;
+      try {
+        if(a && a.playEffect){ const p = a.playEffect('dual-rumble', { startDelay: 0, duration: ms, weakMagnitude: Math.max(l, f * .6), strongMagnitude: f }); if(p && p.catch) p.catch(() => {}); }
+        else if(g.hapticActuators && g.hapticActuators[0] && g.hapticActuators[0].pulse) g.hapticActuators[0].pulse(Math.max(f, l * .6), ms);
+      } catch(e){}
+    },
+
+    /* o controle comum: a alavanca com folga no centro e resposta progressiva, e os gatilhos */
+    padLigado(){
+      if(typeof navigator === 'undefined' || !navigator.getGamepads) return null;
+      let pad = null;
+      /* o controle já mapeado pelo navegador tem preferência sobre um aparelho qualquer */
+      for(const g of navigator.getGamepads() || []) if(g && g.connected && (!pad || (g.mapping === 'standard' && pad.mapping !== 'standard'))) pad = g;
+      return pad;
+    },
+    doPad(E, pad){
+      pad = pad || C2D.Entrada.padLigado(); if(!pad) return null;
+      const q = C2D.Controle ? C2D.Controle.conf() : null, zona = q ? q.zona : .12, x = pad.axes[0] || 0, b = i => pad.buttons[i] ? pad.buttons[i].value : 0;
+      return { steer: Math.abs(x) > zona ? -Math.sign(x) * Math.pow((Math.abs(x) - zona) / (1 - zona), q ? q.curva : 1.4) : 0, acel: b(7), freio: b(6) };
+    },
+    /* o que o volante faz ao apertar: os mesmos nomes de ação do teclado */
+    VOLANTE: { sobe: 'marchaMais', desce: 'marchaMenos', boost: 'boost', camera: 'camera', box: 'box', pausa: 'pausa' },
+
+    /* o comando deste passo (sp: o carro, para o giro do volante) */
+    ler(E, dt, v, sp){
+      const vol = C2D.Controle ? C2D.Controle.volante(E, sp) : null;
+      if(vol) return C2D.Entrada.doVolante(E, vol, dt);
+      const pad = C2D.Entrada.padLigado();
+      E.padObj = pad;
       const t = E.tec, q = E.toque;
       const esq = t.esq || q.esq, dir = t.dir || q.dir;
       let alvoS = (esq ? 1 : 0) - (dir ? 1 : 0);
       let alvoA = t.acel || q.acel ? 1 : 0, alvoF = t.freio || q.freio ? 1 : 0;
       let analogico = false;
       if(pad){
-        const ax = pad.axes[0] || 0, zona = .12;
-        const rt = pad.buttons[7] ? pad.buttons[7].value : 0, lt = pad.buttons[6] ? pad.buttons[6].value : 0;
-        if(Math.abs(ax) > zona){ alvoS = -Math.sign(ax) * Math.pow((Math.abs(ax) - zona) / (1 - zona), 1.4); analogico = true; E.usouPad = true; }
+        const { steer: ps, acel: rt, freio: lt } = C2D.Entrada.doPad(E, pad);
+        if(ps){ alvoS = ps; analogico = true; E.usouPad = true; }
         if(rt > .04){ alvoA = Math.max(alvoA, rt); E.usouPad = true; }
         if(lt > .04){ alvoF = Math.max(alvoF, lt); E.usouPad = true; }
         const bt = i => pad.buttons[i] && pad.buttons[i].pressed;
         const antes = E.pad || {};
-        const agora = { a: bt(0), x: bt(2), y: bt(3), st: bt(9), sel: bt(8), ers: bt(5) || bt(1), tras: bt(4) || bt(11) };
+        const agora = { a: bt(0), x: bt(2), y: bt(3), st: bt(9), sel: bt(8), rep: bt(12), ers: (!E.manual && bt(5)) || bt(1), tras: (!E.manual && bt(4)) || bt(11), mais: E.manual && bt(5), menos: E.manual && bt(4) };
+        /* no câmbio manual, RB sobe e LB reduz (o ERS fica no B e olhar para trás, na alavanca direita) */
+        if(agora.mais && !antes.mais && E.aoUma) E.aoUma('marchaMais');
+        if(agora.menos && !antes.menos && E.aoUma) E.aoUma('marchaMenos');
+        E.pad = agora;
         if(agora.a && !antes.a){ E.uma.boost = true; if(E.aoUma) E.aoUma('boost'); }
         if(agora.st && !antes.st){ E.uma.pausa = true; if(E.aoUma) E.aoUma('pausa'); }
         if(agora.y && !antes.y){ E.uma.reset = true; if(E.aoUma) E.aoUma('reset'); }
         if(agora.sel && !antes.sel){ E.uma.camera = true; if(E.aoUma) E.aoUma('camera'); }
+        if(agora.rep && !antes.rep && E.aoUma) E.aoUma('replay');
         if(agora.x && !antes.x){ E.uma.box = true; if(E.aoUma) E.aoUma('box'); }
-        E.pad = agora;
       }
       if(E.volante != null){ alvoS = E.volante; analogico = true; }
       /* rampas: analógico vai direto (suavizado); tecla anda depressa e volta mais depressa */
@@ -103,6 +148,18 @@
       /* boost (Shift, E, botão A): DRS, push-to-pass, duto F, aero ativa; ers (Q, K, botão RB ou B): KERS, ERS, turbo */
       const p = E.pad || {};
       return { steer: E.steer, acel: E.acel, freio: E.freio, boost: !!(t.boost || q.boost || (pad && p.a)), ers: !!(t.ers || q.ers || (pad && p.ers)), uma };
+    },
+    /* volante e pedais de verdade: sem rampa nem suavização, a mão do jogador é que manda. O teclado continua
+       valendo para os botões (e para os pedais, se alguém pilotar só com o volante) */
+    doVolante(E, vol, dt){
+      const t = E.tec, b = vol.botoes, antes = E.volBt || {}; E.padObj = vol.g; E.usouPad = true; E.pad = { tras: b.tras };
+      /* (guarda antes de avisar: a pausa lê os comandos de novo, e o mesmo toque valeria duas vezes) */
+      const nomes = C2D.Entrada.VOLANTE; E.volBt = b;
+      for(const k in nomes) if(b[k] && !antes[k]){ E.uma[nomes[k]] = true; if(E.aoUma) E.aoUma(nomes[k]); }
+      E.steer = vol.steer;
+      E.acel = t.acel ? rampa(E.acel, 1, 7, dt) : vol.acel; E.freio = t.freio ? rampa(E.freio, 1, 9, dt) : vol.freio;
+      const uma = E.uma; E.uma = {};
+      return { steer: E.steer, acel: E.acel, freio: E.freio, direto: true, boost: !!(t.boost || b.boost), ers: !!(t.ers || b.ers), uma };
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

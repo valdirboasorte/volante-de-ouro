@@ -10,12 +10,14 @@
     /* opc: { trkId, ano, sk, nivel, tipo: 'treino'|'classificacao'|'corrida', carros: [{ id, nome, cor, me, k, ia, assist, grid }] } */
     criar(opc){
       const P = opc.P || C2D.Pista.criar(opc.trkId, opc.ano, { sk: opc.sk, nivel: opc.nivel || 0 });
-      const S = { P, tipo: opc.tipo || 'treino', t: 0, passos: 0, amb: { w: opc.w || 0 }, carros: [], eu: null,
+      const S = { P, ano: opc.ano, sk: opc.sk, tipo: opc.tipo || 'treino', t: 0, passos: 0, amb: { w: opc.w || 0 }, carros: [], eu: null,
                   estado: opc.semLargada ? 'pista' : 'luzes', luzes: 0, verdeEm: null, eventos: [], semente: opc.semente || 1 };
       /* o campeonato (Fórmula Regional Europeia, Eurocup-3...): o 3D usa para os selos e a marca do pneu */
       try { if(opc.cat && typeof campDaCat === 'function') S.camp = campDaCat(opc.cat, opc.ano) || null; } catch(e){}
       S.rnd = C2D.rng(S.semente);
       (opc.carros || [{ id: 'ME', me: true }]).forEach((o, k) => {
+        /* o número de verdade daquele piloto naquele ano, para quem veio sem (a pintura e a carroceria dependem dele) */
+        if(o.num == null && S.camp && C2D.Estilos && C2D.Estilos.numeroDe){ const n = C2D.Estilos.numeroDe(S.camp, opc.ano, o.nome, o.eq); if(n != null) o = Object.assign({}, o, { num: n }); }
         const c = C2D.Carro.criar(P, Object.assign({ sk: opc.sk, ano: opc.ano, nivel: opc.nivel || 0, cat: opc.cat }, o));
         const vg = C2D.Pista.vaga(P, o.grid || k + 1);
         C2D.Carro.posicionar(c, P, vg.s, vg.d); c.dLargada = vg.d;
@@ -91,10 +93,11 @@
         if(c.estado === 'fora' && c.v < .3){
           c.px = c.x; c.py = c.y; c.ppsi = c.psi;
           if(c.parouEm == null) c.parouEm = S.t;
-          if(!c.recolhido && c !== S.eu && S.t - c.parouEm > 1.5) c.recolhido = true;
+          if(!c.recolhido && c !== S.eu && S.t - c.parouEm > (c.risco ? 55 : 1.5)) c.recolhido = true;
           continue;
         }
-        if(c.estado === 'fora' && !c.recolhido && c !== S.eu && c.foraT != null && S.t - c.foraT > 8){ c.recolhido = true; c.v = c.vx = c.vy = c.r = 0; c.parouEm = c.parouEm != null ? c.parouEm : S.t; continue; }
+        /* (o carro em chamas fica onde parou até apagarem o fogo) */
+        if(c.estado === 'fora' && !c.recolhido && !c.risco && c !== S.eu && c.foraT != null && S.t - c.foraT > 8){ c.recolhido = true; c.v = c.vx = c.vy = c.r = 0; c.parouEm = c.parouEm != null ? c.parouEm : S.t; continue; }
         if(c.recolhido) continue;
         const s0 = c.sTot;
         let cmd;
@@ -112,7 +115,7 @@
         }
         if(c.retorno) C2D.Sessao.retorno(S, c);
         /* antes da luz verde o carro fica no freio (o acelerador só faz barulho) */
-        if(!largou) cmd = { steer: cmd.steer, acel: 0, freio: 1, giro: cmd.acel };
+        if(!largou) cmd = { steer: cmd.steer, acel: 0, freio: 1, giro: cmd.acel, direto: cmd.direto };
         else if(corrida){
           if(c === S.eu && inp && inp.uma && inp.uma.boost) cmd = Object.assign({}, cmd, { boostToque: true });
           cmd = C2D.Corrida.comando(S, c, cmd);
@@ -134,6 +137,7 @@
       if(corrida && S.pun) C2D.Punicoes.antesDosToques(S);
       const toques = C2D.Carro.colisoes(S.carros, S.P);
       for(const t of toques){
+        if(t.v > 2) for(const c of S.carros) if(c.id === t.a || c.id === t.b){ c.toqueT = S.t + dt; c.toqueV = t.v; }
         const k = t.a < t.b ? t.a + '|' + t.b : t.b + '|' + t.a;
         S.ultToque = S.ultToque || {};
         if(t.v > 3.5 && !(S.ultToque[k] > S.t - 1.5)){
@@ -145,6 +149,8 @@
       if(C2D.Dano) C2D.Dano.processar(S, dt);
       S.t += dt; S.passos++;
       if(corrida){ C2D.Corrida.depois(S, dt); if(S.regras) C2D.Boxes.controle(S); }
+      /* a corrida que está na tela guarda os últimos segundos para o replay (só lê o estado) */
+      if(S.gravacao) C2D.Replay.gravar(S);
       if(S.rede && S.rede.depois) S.rede.depois(S, dt);
     },
 

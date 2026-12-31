@@ -19,15 +19,17 @@ SENT = -1   # na metade esquerda, a conta da face aponta para dentro
 def carroceria(id, o, q=1.):
     C = Carro(id, q); fino = q > .8; medio = q > .4; T = [[k, o['trilhos'][k]] for k in o.get('ordem', 'cvfpsmibo')]; ps = o.get('passo', .06)
     G, ix = casca(T, o.get('div', [4, 3, 3, 3, 5, 5, 3, 2]), o.get('duro'), da=o['da'], db=o['db'], passo=ps, q=q, junto=o.get('junto', ()))
-    fr = rosto(G[0], o['perfil'], o.get('nfr', 13), q, n=o.get('nf', 3.4)); corpo = junta(grade(G, True), grade(fr))
-    if o.get('cauda'): corpo = junta(corpo, grade(rosto(G[-1], o['cauda'], o.get('ntr', 11), q, n=o.get('nt', 3.4)), True))
+    fr = rosto(G[0], o['perfil'], o.get('nfr', 13), q, n=o.get('nf', 3.4), reto=o.get('reto', False)); corpo = junta(grade(G, True), grade(fr))
+    if o.get('cauda'): corpo = junta(corpo, grade(rosto(G[-1], o['cauda'], o.get('ntr', 11), q, n=o.get('nt', 3.4), reto=o.get('retoT', o.get('reto', False))), True))
     corpo = limpa(*corpo)
     for i, (d, y, D, w) in enumerate(o['rodas']):
-        r = o['arcos'][i]; R = D / 2; yi = y - w / 2 - o.get('folgaRoda', .045); f = lambda V: np.maximum(np.hypot(V[:, 0] - d, V[:, 2] - R) - r, yi - V[:, 1]); _, corpo, L = corta(corpo, f, .030 / max(.35, q)); zb = min([p[2] for l in L for p in l] or [.1]) + .012; yo = max([p[1] for l in L for p in l] or [y]) - .012
+        r = o['arcos'][i]; R = D / 2; yi = y - w / 2 - o.get('folgaRoda', .045); kz = o.get('arcoz', (1, 1))[i]; f = lambda V: np.maximum(np.hypot(V[:, 0] - d, np.where(V[:, 2] > R, (V[:, 2] - R) * kz, V[:, 2] - R)) - r, yi - V[:, 1]); _, corpo, L = corta(corpo, f, .030 / max(.35, q)); zb = min([p[2] for l in L for p in l] or [.1]) + .012; yo = max([p[1] for l in L for p in l] or [y]) - .012
         for l in L:
             l = l[l[:, 2] > zb]
             if len(l) > 8 and medio: l = l[::2] if len(l) > 40 else l; b = l.copy(); b[:, 1] -= .030; C.poe(parede(l, np.array([0, -.030, 0])), 'PRETO', liso=50)
-        fr_ = r + o.get('forro', .010); C.poe(torno([[fr_, yo - .02], [fr_, yi], [.05, yi]], max(14, int(28 * q)), d, R, -.55, PI + .55, True), 'PRETO', liso=50)
+        fr_ = r + o.get('forro', .010); T = torno([[fr_, yo - .02], [fr_, yi], [.05, yi]], max(14, int(28 * q)), d, R, -.55, PI + .55, True); TV = np.array(T[0], float)
+        if kz != 1: TV[:, 2] = np.where(TV[:, 2] > R, R + (TV[:, 2] - R) / kz, TV[:, 2])
+        C.poe((TV, *T[1:]), 'PRETO', liso=50)
     pele = {'corpo': corpo, 'cab': None}
     def corte(onde, pl, pts, r, mat, fundo=0, aro=0, dir=(1, 0, 0), beira='PRETO', reg=None, dentro=(), d=None, y=None, z=None, passo=.022, lisa=False, liso=38):
         """tira um pedaço da pele e o devolve em outro material, afundado; dentro: pedaços dele em outros materiais"""
@@ -61,7 +63,7 @@ def carroceria(id, o, q=1.):
     if not o.get('sob'): poeCorpo()
     # ── cabine ──
     if 'cabine' in o:
-        K = [[k, o['cabine'][k]] for k in o.get('cordem', 'cxtjn')]; H, jx = casca(K, o.get('cdiv', [4, 4, 4, 4]), o.get('cduro', {'t': [[.6, .75], [1.2, .5], [2.4, .5], [3.2, .7]], 'x': .05}), da=o['cda'], db=o['cdb'], passo=.065, q=q); pele['cab'] = limpa(*grade(H, True)); vid = []; tt = np.array(o['cabine']['t']); ty = makima(tt[:, 0], tt[:, 1])
+        K = [[k, o['cabine'][k]] for k in o.get('cordem', 'cxtjn')]; H, jx = casca(K, o.get('cdiv', [4, 4, 4, 4]), o.get('cduro', {'t': [[.6, .75], [1.2, .5], [2.4, .5], [3.2, .7]], 'x': .05}), da=o['cda'], db=o['cdb'], passo=.065, q=q, extra=o.get('cextra', ()), junto=o.get('cjunto', ())); pele['cab'] = limpa(*grade(H, True)); vid = []; tt = np.array(o['cabine']['t']); ty = makima(tt[:, 0], tt[:, 1])
         def janela(f, aro=.0055, faixa=None):
             D, pele['cab'], L = corta(pele['cab'], f, .024 / max(.4, q))
             if faixa and len(D[1]): fa, D, _ = corta(D, faixa, .03 / q); C.poe(fa, o['pb'].get('faixaM', 'PINT'), liso=40, peca='faixa')
@@ -70,9 +72,11 @@ def carroceria(id, o, q=1.):
                 for l in L:
                     if len(l) > 6: C.poe(tubo(np.vstack([l[:-1:2], l[-1:]]) if len(l) > 14 else l, aro, 4, False, False), 'PRETO')
         pb = o['pb']; W = pb.get('meia', .6); fx = pb.get('faixa')
-        if 'lado' in pb: janela(alvo('lado', pb['lado'], pb.get('r', .01)), faixa=alvo('lado', fx, .001) if fx else None)
+        if 'cima' in pb: janela(alvo('cima', pb['cima'], pb.get('r', .01), z=pb.get('z')))
+        elif 'lado' in pb: janela(alvo('lado', pb['lado'], pb.get('r', .01)), faixa=alvo('lado', fx, .001) if fx else None)
         else: janela(lambda V: np.maximum.reduce([V[:, 1] - (ty(V[:, 0]) - pb['folga']), pb['d0'] + pb.get('k0', .2) * np.minimum(V[:, 1] / W, 1.2) ** 2 - V[:, 0], V[:, 0] - (pb['d1'] + pb.get('k1', .1) * (V[:, 1] / W) ** 2)]), faixa=(lambda V: pb['faixa'] + pb.get('k1', .1) * (V[:, 1] / W) ** 2 - V[:, 0]) if 'faixa' in pb else None)
         if o.get('vt'): vt = o['vt']; janela(lambda V: np.maximum.reduce([V[:, 1] - np.minimum(ty(V[:, 0]) - vt['folga'], vt.get('ymax', 9)), vt['d0'] + vt.get('k0', .03) * (V[:, 1] / W) ** 2 - V[:, 0], V[:, 0] - vt['d1'] - vt.get('k1', 0) * (V[:, 1] / W) ** 2]))
+        for pts, r, lim in o.get('jfrente', ()): janela(alvo('frente', pts, r, **lim))   # vidro em pé, como o de trás de uma picape
         for pts, r in o['janelas']: janela(alvo('lado', pts, r, y=[o.get('yjan', .40), None]))
         for c in o.get('ccortes', ()): corte('cab', *c[:4], **(c[4] if len(c) > 4 else {}))
         if o.get('ladoCab') is not None:   # a lateral da cabine atrás de d ganha lugar próprio na pintura: o adesivo do para-lama não aparece nela
@@ -81,9 +85,21 @@ def carroceria(id, o, q=1.):
         else: C.poe(pele['cab'], 'PINT', liso=40, peca='cabine', nome='cabine')
         C.poe((pele['cab'][0] * [1, .972, 1] - [0, 0, .013], pele['cab'][1][:, ::-1]), 'ESPUMA')
         for V, F in vid: C.poe((V * [1, .994, 1] - [0, 0, .003], F), 'vidro')
+        for plano, pts, r, so, lim in o.get('selos', ()):   # adesivo colado no vidro (número do carro, nome do piloto): recebe a pintura do corpo no mesmo lugar
+            f = alvo(plano, pts, r, **lim)
+            for V, F in vid:
+                if len(F): D, _, _ = corta((V, F), f, .02 / max(.4, q)); len(D[1]) and C.poe((D[0] + normais(*D) * .002, D[1]), 'PINT', liso=40, peca='faixa', so=so)
     if o.get('sob'):   # a parte do corpo que fica embaixo da cabine é forro escuro: pelos vidros não se vê a pintura do teto no chão
         V, F = pele['corpo']; T = np.concatenate([v[g] for v, g in [pele['cab']] + vid if len(g)]); e = .02; u = np.array([[i, j] for i in range(9) for j in range(9 - i)]) / 8; Q = np.einsum('kc,tcx->tkx', np.c_[u, 1 - u.sum(1)], T).reshape(-1, 3); teto = {}
         for i, j, z in zip(np.round(Q[:, 0] / e).astype(int).tolist(), np.round(Q[:, 1] / e).astype(int).tolist(), Q[:, 2].tolist()): teto[i, j] = max(z, teto.get((i, j), -9))
+        for eixo in (0, 1):   # a testeira e outras peças recortadas do teto deixam buracos no mapa: fecham com a altura dos vizinhos
+            L = {}
+            for c, z in teto.items(): L.setdefault(c[eixo], []).append((c[1 - eixo], z))
+            for f, l in L.items():
+                l.sort()
+                for (a, za), (b, zb) in zip(l, l[1:]):
+                    if 1 < b - a < 22:
+                        for k in range(a + 1, b): teto[(f, k) if eixo == 0 else (k, f)] = min(za, zb)
         m = V[F].mean(1); s = np.array([min(teto.get((i + a, j + b), -9) for a in (-2, 0, 2) for b in (-2, 0, 2)) > z + o['sob'] for i, j, z in zip(np.round(m[:, 0] / e).astype(int).tolist(), np.round(m[:, 1] / e).astype(int).tolist(), m[:, 2].tolist())], bool)
         if s.any(): C.poe(enxuga(V, F[s]), 'PRETO', liso=40); pele['corpo'] = enxuga(V, F[~s])
         poeCorpo()

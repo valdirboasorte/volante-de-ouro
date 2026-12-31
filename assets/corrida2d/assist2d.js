@@ -24,7 +24,7 @@
     freioNecessario(S, c){
       const P = S.P, n = P.n, v = c.v, w = S.amb.w || 0;
       if(v < 7) return 0;
-      const prof = w > .3 ? P.molhado.v : P.seco.v, kk = C2D.Assist.fator(S, c), cap = C2D.Assist.capFreio(c, v, w);
+      const prof = C2D.IA.comAgua(P, w > .3 ? P.molhado.v : P.seco.v, c, w), kk = C2D.Assist.fator(S, c), cap = C2D.Assist.capFreio(c, v, w);
       let pede = 0;
       const alcance = Math.min(n - 1, Math.ceil((v * v / (2 * Math.max(5, cap * .6)) + 12) / P.ds));
       const E = P.linha.e;
@@ -71,7 +71,7 @@
     /* a cor de cada trecho da linha à frente: 0 acelerar, 1 aliviar, 2 frear */
     cores(S, c, pontos){
       const P = S.P, n = P.n, v = Math.max(c.v, 1), w = S.amb.w || 0;
-      const prof = w > .3 ? P.molhado.v : P.seco.v, kk = C2D.Assist.fator(S, c), cap = C2D.Assist.capFreio(c, v, w);
+      const prof = C2D.IA.comAgua(P, w > .3 ? P.molhado.v : P.seco.v, c, w), kk = C2D.Assist.fator(S, c), cap = C2D.Assist.capFreio(c, v, w);
       const out = new Uint8Array(pontos);
       let pior = 0;
       for(let q = 1; q <= pontos; q++){

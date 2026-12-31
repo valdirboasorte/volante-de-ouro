@@ -661,6 +661,10 @@ window.VDO_LOCALES.es = {
       "Un accidente acabó con tu carrera."
     ],
     [
+      "Você morreu no acidente.",
+      "Moriste en el accidente."
+    ],
+    [
       "O dinheiro acabou antes do talento.",
       "El dinero se acabó antes que el talento."
     ],

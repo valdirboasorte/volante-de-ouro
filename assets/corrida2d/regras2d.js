@@ -9,6 +9,56 @@
   const { lim } = C2D;
   const K = 16;   /* marcas por volta para as diferenças */
 
+  /* ── acidente grave: fogo e explosão ──
+     Uma batida muito forte pode acender o carro. A chance vem da força (c.grave, em m/s: a pancada
+     contra o muro mais parte da velocidade ao longo dele) e, acima de tudo, da época: comum nos anos
+     50 e 60, com o tanque de alumínio em volta do piloto; cada vez menos depois da célula de
+     combustível; quase nunca hoje. Até os anos 80 parte dos incêndios termina em explosão.
+     Nada na tela anuncia isso. O sorteio é da semente da corrida e do carro: não mexe no resto. */
+  const entre = (tab, x) => { if(x <= tab[0][0]) return tab[0][1]; for(let k = 1; k < tab.length; k++) if(x <= tab[k][0]){ const a = tab[k - 1], b = tab[k]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return tab[tab.length - 1][1]; };
+  const FOGO = [[1950, .62], [1962, .62], [1970, .54], [1978, .42], [1985, .2], [1994, .07], [2003, .02], [2012, .007], [2022, .004]];
+  const EXPLODE = [[1950, .42], [1970, .34], [1978, .2], [1985, .05], [1992, 0]];
+  C2D.Risco = {
+    LIMIAR: 40,
+    /* a chance de pegar fogo numa batida de força g, naquele ano; e a parte que explode */
+    fogo(ano, g){ return entre(FOGO, ano || 1990) * Math.pow(lim((g - C2D.Risco.LIMIAR) / 38, 0, 1), 1.2); },
+    explode(ano, g){ return entre(EXPLODE, ano || 1990) * lim((g - 48) / 26, 0, 1); },
+    /* uma pancada nova, mais forte que a anterior, sorteia só a chance que ela acrescenta: bater primeiro
+       de leve e depois em cheio dá a mesma chance de uma batida só */
+    bateu(S, c){
+      const g = c.grave || 0;
+      if(c.risco || g <= C2D.Risco.LIMIAR || g <= (c.riscoG || 0) + .5) return;
+      c.riscoG = g;
+      if(c.fam === 'kart' || c.remoto || S.rede) return;
+      const p = C2D.Risco.fogo(S.ano, g), p0 = c.riscoP || 0; c.riscoP = Math.max(p, p0);
+      if(p <= p0) return;
+      const rnd = C2D.rng(C2D.semente('fogo:' + S.semente + ':' + c.id + ':' + Math.round(g * 10)));
+      if(rnd() >= (p - p0) / (1 - p0)) return;
+      const exp = rnd() < C2D.Risco.explode(S.ano, g), acende = S.t + .15 + rnd() * .9;
+      c.risco = { tipo: exp ? 'EXP' : 'INC', acende, explode: exp ? acende + .5 + rnd() * 2.2 : null };
+      c.destruido = true;
+      if(C2D.Corrida && c.estado === 'pista') C2D.Corrida.abandonar(S, c, 'ACID');
+    },
+    /* o fogo pega um instante depois da pancada; a explosão, um pouco mais tarde */
+    andar(S, c){
+      const r = c.risco; if(!r) return;
+      if(!c.fogo && S.t >= r.acende){ c.fogo = 'INC'; c.fogoT = S.t; S.eventos.push({ t: S.t, tipo: 'fogo', a: c.id, fogo: 'INC' }); }
+      if(r.explode && c.fogo === 'INC' && S.t >= r.explode) C2D.Risco.explodir(S, c);
+    },
+    explodir(S, c){
+      c.fogo = 'EXP'; c.explodiuT = S.t; S.eventos.push({ t: S.t, tipo: 'fogo', a: c.id, fogo: 'EXP' });
+      /* as peças que ainda estavam presas voam, menos uma ou outra roda */
+      if(!c.partes || !C2D.Dano) return;
+      const rnd = C2D.rng(C2D.semente('explode:' + S.semente + ':' + c.id));
+      for(const k of Object.keys(c.partes)){
+        if(c.partes[k].solta || (C2D.Dano.PECA[k].roda && rnd() < .4)) continue;
+        const a = rnd() * 6.283; C2D.Dano.soltar(S, c, k, 0, 0, Math.cos(a), Math.sin(a), 16 + rnd() * 12, rnd);
+      }
+      for(let q = 0; q < 14; q++){ const a = rnd() * 6.283; C2D.Dano.lascar(S, c, (rnd() - .5) * c.sp.comp, (rnd() - .5) * c.sp.larg, Math.cos(a), Math.sin(a), 18 + rnd() * 16, rnd); }
+      C2D.Dano.recalcular(c);
+    }
+  };
+
   /* os níveis dos rivais: competência (ritmo no limite, erros, desvio da linha), nunca o carro do jogador */
   C2D.NIVEIS = {
     /* (erros: a chance por volta de passar do ponto numa freada; um piloto de corrida erra pouco) */
@@ -106,6 +156,9 @@
     depois(S, dt){
       const P = S.P, L = P.L;
       for(const c of S.carros){
+        /* a pancada forte pode acender o carro (mesmo o que já abandonou por causa dela) */
+        if(c.grave > C2D.Risco.LIMIAR) C2D.Risco.bateu(S, c);
+        if(c.risco) C2D.Risco.andar(S, c);
         if(c.estado === 'fora') continue;
         /* marcas da volta (as diferenças da torre saem delas) */
         if(c.sTot > 0){
@@ -306,7 +359,9 @@
       return {
         ordem: ord.map(c => ({ id: c.id, fora: c.estado === 'fora' ? (c.foraTipo || 'MEC') : null, voltas: c.voltas,
           fim: c.fim != null ? c.fim + c.penal : null, paradas: c.paradas || 0, penal: c.penal, melhor: isFinite(c.melhor) ? c.melhor : null,
-          pneus: c.pneus || ['M'], fracFora: c.estado === 'fora' ? Math.min(.99, (c.foraVolta || 1) / S.N) : null })),
+          pneus: c.pneus || ['M'], fracFora: c.estado === 'fora' ? Math.min(.99, (c.foraVolta || 1) / S.N) : null,
+          /* a batida mais forte (m/s) e o fogo, se houve: o motor da carreira sorteia a lesão com isso */
+          grav: c.grave ? +c.grave.toFixed(1) : 0, fogo: c.risco ? c.risco.tipo : null })),
         flId: fl ? fl.id : null, fl: fl ? { nome: fl.nome, t: S.fl.t, volta: S.fl.volta } : null,
         sc: !!S.houveSC, N: S.N, condensada: !!S.condensada, tv: lider && lider.fim != null ? lider.fim + lider.penal : S.t,
         eventos: S.eventos.slice(), choveu: !!S.choveu, ordemEquipe: null, modo: '2d',

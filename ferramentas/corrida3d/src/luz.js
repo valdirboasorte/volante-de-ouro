@@ -119,6 +119,8 @@ varying vec3 vObj, vNObj;
 uniform samplerCube uCubo; uniform float uCuboLod;
 #endif
 uniform float uAoCarro;
+/* a face do triângulo na tela; de quina a conta dá zero, e dividir por zero deixava um ponto inválido que manchava de preto o reflexo de todos os carros */
+vec3 planoTela(vec3 p){ vec3 q = cross(dFdx(p), dFdy(p)); float l = dot(q, q); return l > 1e-24 ? q * inversesqrt(l) : vec3(0., 1., 0.); }
 vec2 velocidade(){ return (vCA.xy / vCA.w - vCB.xy / vCB.w) * .5; }
 ` + COMUM + `
 float satRefl = 1.; /* peças pretas refletem o céu e a grama quase sem cor, como nas fotos; as pintadas, com a cor inteira */
@@ -166,6 +168,7 @@ const F_FIM = `
   float fi = clamp(dot(ind, vec3(.3, .6, .1)) / max(1e-4, dot(outgoingLight, vec3(.3, .6, .1))), 0., 1.);
   FIM_EXTRA
   outgoingLight = porNevoa(outgoingLight, vMundo);
+  if(any(isnan(outgoingLight)) || any(isinf(outgoingLight))) outgoingLight = vec3(0.);
   #ifdef TRANSPARENTE
   gl_FragColor = vec4(outgoingLight * PREMULT, diffuseColor.a); pc_vel = vec4(0.);
   #else

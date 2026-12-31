@@ -5,9 +5,14 @@ import { mostra, mostrador, botao, chave, rotativo, parafuso } from './volantes.
 const PI = Math.PI;
 const disco = (O, x, y, z, perfil, n, m) => O.add(muda(torno(perfil, n), (u, v, w) => [x + v, y + u, z + w]), m);
 /* a tela viva (marcha, velocidade, posição, volta) numa caixa de carbono com pestana */
-export function painelTela(O, x, y, z, perto){
-  O.add(caixa(x + .035, y, z + .012, .11, .265, .150, .022, 3), M.CARB); O.add(caixa(x + .03, y, z + .092, .13, .285, .016, .008, 2), M.ESPUMA); if(!perto) return; const a = .098, b = .054, f = x - .0215;
-  O.add(caixa(x - .018, y, z, .006, .216, .124, .008, 2), M.PRETO); mostra(O, f, y, z, 2 * a, 2 * b, 'tela', M.TELA);
+export function painelTela(O, x, y, z, perto, k = 1){
+  O.add(caixa(x + .035, y, z + .012 * k, .11, .265 * k, .150 * k, .022 * k, 3), M.CARB); O.add(caixa(x + .03, y, z + .092 * k, .13, .285 * k, .016, .008, 2), M.ESPUMA); if(!perto) return; const a = .098 * k, b = .054 * k, f = x - .0215;
+  O.add(caixa(x - .018, y, z, .006, .216 * k, .124 * k, .008, 2), M.PRETO); mostra(O, f, y, z, 2 * a, 2 * b, 'tela', M.TELA);
+}
+/* onde pôr a tela para o piloto ver ela inteira: no vão entre o miolo do volante e o aro de cima. Devolve a altura e o tamanho */
+export function vaoDaTela(V, xS, zH, x){
+  const g = V.inc * PI / 180, ex = xS + .13, ez = zH + .03, hz = V.r * .80, p = t => { const px = V.x + t * Math.sin(g), pz = V.z + t * Math.cos(g); return ez + (pz - ez) * (x - .0215 - ex) / (px - ex); }, a = p(hz * .36 + .002), b = p(hz - .0155);
+  return [(a + b) / 2, lim((b - a) / .114, .6, 1)];
 }
 /* chaves e botões no meio do carro */
 export function chaves(O, x, y, z){

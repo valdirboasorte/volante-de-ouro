@@ -1,0 +1,20 @@
+/* O que as categorias da NASCAR com lataria própria usam em comum (picapes, Xfinity e ARCA): cores, pilha de adesivos, os algarismos da Young's,
+   as faixas curvas e o arco da Goodyear. As medidas de cada carro ficam na série dele. */
+import { caminho } from '../kit.js';
+export const P = '#101114', B = '#f2f2ef', CZ = '#a9adb3', AM = '#ffd21e', VM = '#d3222c';
+export const claro = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 150; };
+/* pilha de adesivos: [texto, fundo, letra, opções] de cima para baixo */
+export const pilha = (p, d, z, w, h, L) => L.forEach(([t, c, k, o], i) => t && p.caixa('lado', d, z - i * h, w, h - .006, { cor: c, r: .003 }).texto(t, 'lado', d, z - i * h, Math.min(w * .86, .030 * t.length), Object.assign({ cor: k, peso: 900 }, o)));
+/* os algarismos de pontas abertas da Young's (0, 1, 2 e 4; os outros saem na letra comum), em caixa de altura 1 */
+export const FLAR = { 0: [.74, 'M0,.05Q.18,0 .37,0Q.56,0 .72,.05L.64,.17Q.60,.50 .66,.83L.76,.96Q.56,1 .38,1Q.20,1 .06,.95L.11,.83Q.14,.50 .09,.18ZM.31,.20L.36,.80L.45,.80L.42,.20Z'], 1: [.50, 'M.06,.05Q.20,0 .44,.02L.41,.14L.44,.86L.52,.97Q.30,1 .08,.97L.15,.86L.14,.24L0,.24Z'], 2: [.74, 'M.02,.06Q.18,0 .37,0Q.58,0 .72,.05L.66,.16L.67,.46L.33,.60L.33,.77L.55,.77L.55,.68L.66,.63L.75,.97Q.40,1 .06,.97L.10,.85L.10,.49L.44,.36L.43,.20L.31,.20L.31,.34L.08,.34L.09,.17Z'], 4: [.80, 'M.30,.02L.66,.02L.62,.60L.74,.60L.80,.80L.62,.79L.64,.87L.74,.98Q.54,1 .34,.98L.42,.87L.42,.79L0,.79L.02,.60ZM.43,.24L.23,.60L.42,.60Z'] };
+export function flar(g, s, h, op){ const e = .055, W = [...s].reduce((a, c) => a + FLAR[c][0] + e, -e), an = op.an || 1.08; g.save(); g.scale(h * an, h); g.translate(-W / 2, -.5); g.lineJoin = 'miter'; g.miterLimit = 2; const cada = f => { let x = 0; for(const c of s){ const k = new Path2D(); k.addPath(new Path2D(FLAR[c][1]), new DOMMatrix([1, 0, 0, 1, x, 0])); f(k); x += FLAR[c][0] + e; } }; for(const [c, w] of op.borda || []) cada(k => { g.strokeStyle = c; g.lineWidth = 2 * w / h; g.stroke(k); }); cada(k => { g.fillStyle = op.cor; g.fill(k, 'evenodd'); }); g.restore(); }
+/* o que começa na ponta do bico (d < -1.15) dá a volta e pinta também a frente, na mesma altura */
+export const q = (p, cor, pts, op) => { const z = pts.filter(a => a[0] <= -1.15).map(a => a[1]); if(z.length > 1){ const a = Math.min(...z), b = Math.max(...z); p.frente(cor, [[0, a], [1.1, a], [1.1, b], [0, b]]); } return p.lado(cor, pts, Object.assign({ s: 0 }, op)); };
+/* faixa curva entre duas bordas, cada uma passando macia pelos seus pontos */
+export const macio = L => L.length < 3 ? L : caminho(L.map(([d, z]) => [d, z, 0]), L.length * 9, false).map(a => [a[0], a[1]]);
+export const fx = (p, cor, A, B) => q(p, cor, [...macio(A), ...macio(B).reverse()]);
+export const fio = (p, cor, L, e = .014) => p.lado(cor, [...L.map(([d, z]) => [d, z + e / 2]), ...L.slice().reverse().map(([d, z]) => [d, z - e / 2])], { s: 0 });
+export const semente = s => { let h = 7; for(const c of String(s)) h = h * 31 + c.charCodeAt(0) >>> 0; return h; };
+export const curto = s => String(s || '').split(/\s*\/\s*/)[0].replace(/\b(team|motorsports?|racing|enterprises?|technologies)\b/gi, '').replace(/\s+/g, ' ').trim().toUpperCase().slice(0, 15) || String(s || '').toUpperCase().slice(0, 15);
+/* GOODYEAR em arco por cima da roda da frente: z e r = centro e raio do arco, passo entre as letras */
+export const arcoPneu = (p, cor, o = {}) => p.solto('lado', o.d || 0, o.z || .355, {}, (g, L) => { const s = o.txt || 'GOODYEAR', r = o.r || .435, dir = L === 'E' ? 1 : -1; g.fillStyle = cor; g.save(); g.scale(1 / 200, 1 / 200); g.font = 'italic 900 expanded ' + (o.h || 12) + 'px "Archivo","Arial Narrow",Arial,sans-serif'; g.textAlign = 'center'; [...s].forEach((c, i) => { const a = (i - (s.length - 1) / 2) * (o.passo || .088) + dir * (o.giro == null ? .08 : o.giro); g.save(); g.rotate(a); g.translate(0, -r * 200); g.fillText(c, 0, 0); g.restore(); }); g.restore(); });

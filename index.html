@@ -2193,7 +2193,7 @@ html[data-theme="light"] .chx-capa.sem-foto::before{background:rgba(11,12,14,.45
 <link rel="stylesheet" href="assets/presenca-web.css?v=20261021-movimento">
 <link rel="stylesheet" href="assets/painel-piloto.css?v=20261119-cores">
 <link rel="stylesheet" href="assets/marcas/marcas.css?v=20261223-1">
-<link rel="stylesheet" href="assets/corrida-viva.css?v=20261224-1">
+<link rel="stylesheet" href="assets/corrida-viva.css?v=20261230-3">
 <link rel="stylesheet" href="assets/dono/dono.css?v=20261223-1">
 <link rel="stylesheet" href="assets/dono/palco.css?v=20261223-2">
 <link rel="stylesheet" href="assets/modos/guia.css?v=20261223-2">
@@ -2621,7 +2621,7 @@ html[data-theme="light"] .chx-capa.sem-foto::before{background:rgba(11,12,14,.45
 <script src="dados/tracados-aprox.js" defer></script>
 <script src="dados/tracados-svg.js" defer></script>
 <!-- os traçados antigos dos circuitos que mudaram, gerados por ferramentas/pistas-epocas -->
-<script src="dados/tracados-epocas.js?v=20261228-base2" defer></script>
+<script src="dados/tracados-epocas.js?v=20261229-1" defer></script>
 <script src="assets/i18n/en.js" defer></script>
 <script src="assets/i18n/es.js" defer></script>
 <script src="assets/i18n/common.js" defer></script>
@@ -2641,13 +2641,13 @@ html[data-theme="light"] .chx-capa.sem-foto::before{background:rgba(11,12,14,.45
 <script src="assets/i18n/complete-driver.js" defer></script>
 <script src="assets/i18n/complete-chief.js" defer></script>
 <script src="assets/i18n/complete-common.js" defer></script>
-<script src="assets/i18n/novidades.js?v=20261121-rede" defer></script>
+<script src="assets/i18n/novidades.js?v=20261230-1" defer></script>
 <script src="assets/i18n/presenca.js" defer></script>
 <script src="assets/i18n/passado.js?v=20261117-passado" defer></script>
 <script src="assets/i18n/dono-dados.js?v=20261223-1" defer></script>
 <script src="assets/i18n/dono-ui.js?v=20261223-3" defer></script>
-<script src="assets/i18n/modos.js?v=20261223-2" defer></script>
-<script src="assets/i18n/corrida3d.js?v=20261224-2" defer></script>
+<script src="assets/i18n/modos.js?v=20261229-1" defer></script>
+<script src="assets/i18n/corrida3d.js?v=20261230-4" defer></script>
 <script src="assets/i18n/runtime.js?v=20261224-1" defer></script>
 <script src="assets/presenca-web.js?v=20261021-movimento" defer></script>
 <script src="assets/multiplayer.js?v=20261121-aberto" defer></script>
@@ -2655,8 +2655,8 @@ html[data-theme="light"] .chx-capa.sem-foto::before{background:rgba(11,12,14,.45
 <!-- a idade real de cada piloto em qualquer ano (logo depois do jogo; fora dos blocos, então fora da versão do multiplayer) -->
 <script src="assets/idades.js?v=20261112-idades4" defer></script>
 <script src="assets/correcoes-chefe.js?v=20261112-sl" defer></script>
-<script src="assets/pistas-correcoes.js?v=20261228-base2" defer></script>
-<script src="assets/painel-piloto.js?v=20261223-guia2" defer></script>
+<script src="assets/pistas-correcoes.js?v=20261229-1" defer></script>
+<script src="assets/painel-piloto.js?v=20261230-1" defer></script>
 <script src="assets/passado-piloto.js?v=20261117-passado" defer></script>
 <script src="assets/apoio-pagina.js?v=20261117-apoio3" defer></script>
 <!-- as logos de patrocinadores e equipes (assets/marcas/) -->
@@ -2664,9 +2664,9 @@ html[data-theme="light"] .chx-capa.sem-foto::before{background:rgba(11,12,14,.45
 <script src="assets/marcas/marcas.js?v=20261223-4" defer></script>
 <script src="assets/marcas/lista.js?v=20261223-2" defer></script>
 <script src="assets/marcas/patrocinios.js?v=20261223-4" defer></script>
-<script src="assets/corrida2d.js?v=20261228-base2" defer></script>
+<script src="assets/corrida2d.js?v=20261230-6" defer></script>
 <!-- a corrida ao vivo vista na pista 2D e os sons gravados (assets/sons/) -->
-<script src="assets/corrida-viva.js?v=20261224-1" defer></script>
+<script src="assets/corrida-viva.js?v=20261230-3" defer></script>
 <script src="assets/sons/lista.js?v=20261223-2" defer></script>
 <script src="assets/sons/sons.js?v=20261223-3" defer></script>
 <!-- Modo Proprietário: tudo em assets/dono/ (fora dos scripts da página, o multiplayer não muda) -->
@@ -10330,6 +10330,18 @@ const Engine = {
   direcaoConfia(sea){ return Engine.direcaoAtiva(sea, 'confia') ? .012 * S.direcao.forca : 0; },
   feedbackFabrica(){ const f = Engine.ficha(); return f ? (f.feedback - Engine.fichaRef()) / 40 * .5 : 0; },
   adaptMult(){ const f = Engine.ficha(); return f ? clamp(1 + (f.adapt - Engine.fichaRef()) / 120, .8, 1.25) : 1; },
+  /* ── o acidente grave que o jogador pilotou: { grav (m/s), fogo } → a lesão, ou nada ──
+     Nos anos 50 e 60 uma batida em cheio a 300 km/h machuca quase sempre e às vezes mata; hoje o
+     piloto costuma sair andando, e a morte é raríssima mesmo na pior delas. */
+  ferimento(mine, era, restam){
+    const v = clamp(((mine.grav || 0) - 38) / 45, 0, 1), antigo = clamp(era.danger / .115, 0, 1), fogo = mine.fogo === 'EXP' ? 1 : mine.fogo === 'INC' ? .5 : 0;
+    const corpo = 1 + (((S.prep && S.prep.fis) || 0) + Engine.pessoal('fisico')) * .1, cuida = Engine.dif().lesao;
+    if(R.chance(Math.min(.7, (Math.pow(antigo, 1.5) * (.10 * v + .42 * fogo) + .0008 * v) * cuida))) return { fatal:true, morte:true };
+    if(!R.chance(Math.min(.97, ((.05 + .55 * antigo) * v + fogo * (.35 + .5 * antigo)) * cuida / corpo))) return null;
+    const pior = clamp(v * .6 + fogo * .6, 0, 1), max = Math.max(1, restam), hi = Math.min(max, Math.round(2 + pior * (2 + 6 * antigo))), lo = Math.min(hi, 1 + Math.round(pior * (1 + 2 * antigo)));
+    const idade = (S.driver && S.driver.age) || 0;
+    return { fatal:false, races:R.int(lo, hi), aposenta:R.chance(pior * (.03 + .13 * antigo + (idade >= 36 ? .12 : 0))) };
+  },
   /* ── lesão: fora por algumas corridas; o corpo volta antes da confiança ── */
   lesionar(n, origem, somar){
     const d = S.driver; if(!d || !(n > 0)) return;
@@ -13718,8 +13730,10 @@ const Engine = {
       /* quem passou o inverno na academia sai mais inteiro da batida */
       const dg = era.danger * escala * (wet?1.5:1) * STYLES[S.driver.style].risk * Engine.dif().lesao
                / (1 + (((S.prep && S.prep.fis) || 0) + Engine.pessoal('fisico')) * .16);
-      if(R.chance(dg)){
-        if(R.chance(.20)) injury = {fatal:true};
+      /* a batida que você mesmo pilotou: a força dela (m/s) e o fogo decidem, e a época pesa mais que tudo */
+      if(mine.fogo || (mine.grav || 0) > 38) injury = Engine.ferimento(mine, era, Math.max(0, sea.calendar.length - rd - 1));
+      else if(R.chance(dg)){
+        if(R.chance(.20)) injury = {fatal:true, morte:R.chance(Math.min(.7, era.danger * 6))};
         else injury = {fatal:false, races:R.int(1, Math.min(4, sea.calendar.length-rd-1)||1)};
       }
     }
@@ -16940,7 +16954,8 @@ const Prova = {
     const { N, condensada, km } = Prova.voltas(ent.sk, ent.nivel, ent.ano, trk, g.L, perf.T);
     const est = Prova.estrategia(ent.sk, ent.ano, ent.nivel, N, km, ent.wet, kart);
     let melhor = null;
-    for(let tent = 0; tent < 5; tent++){
+    /* quase sempre acerta de primeira; numa corrida de kart cheia de trocas pode precisar de sete ou oito */
+    for(let tent = 0; tent < 10; tent++){
       const r = Prova.rodar(ent, g, trk, fis, perf, N, est, tent);
       if(!melhor || r.erros < melhor.erros) melhor = r;
       if(r.erros === 0) break;
@@ -17274,6 +17289,10 @@ const Gp = {
      segundos ninguém fica preso atrás de ninguém (é a arrancada lado a lado);
      depois o tráfego volta a valer. */
   LANCE: 8,
+  /* Até aqui (segundos) o pelotão ainda anda em duas filas; elas se juntam aos poucos.
+     Antes a fila dupla virava fila única de uma vez, todo mundo freava junto e o fundo
+     do grid parava na pista. */
+  PAR: 48,
   COMP: {
     S: { c:'S', n:'Macio',          cor:'#ff3b30', ritmo:-.0052, km:88, deg:1.4 },
     M: { c:'M', n:'Médio',          cor:'#ffd60a', ritmo:0,      km:135, deg:1 },
@@ -17670,7 +17689,7 @@ const Gp = {
       const j = R.carros[cmd.ceder], L = R.g.L;
       const perto = j && ((s.s - j.s) % L + L) % L < j.v * 1.2 + 12;
       if(!j || (R.ordemEqDe && j.c.eq !== s.c.eq) || j.estado !== 0 || s.estado !== 0 || R.frente[j.i] !== s || !perto) return 'longe';
-      j.passe = { alvo: s, ate: R.t + 35, lado: 1, ordem: true }; j.ladoAlvo = 3.4; s.ladoAlvo = -1.4;
+      j.passe = { alvo: s, ate: R.t + 50, lado: 1, ordem: true }; j.ladoAlvo = 3.4; s.ladoAlvo = -1.4;
       R.ordemEquipe = { pelo: j.c.id, cedeu: s.c.id };
       R.evento('ordem', i, j.i);
     }
@@ -17810,7 +17829,9 @@ const Gp = {
       let seguindo = false;
       if(a){
         const gap = pos(a.s - s.s) - Gp.CARRO;
-        const hw = emSC ? .7 * s.v + 10 : .32 * s.v + 6;
+        /* na primeira volta: 0 = ainda lado a lado, 1 = fila única; e todos andam mais juntos */
+        const junta = s.voltas === 0 && R.t < Gp.PAR ? clamp((R.t - Gp.LANCE) / (Gp.PAR - Gp.LANCE), 0, 1) : 1;
+        const hw = emSC ? .7 * s.v + 10 : (.18 + .14 * junta) * s.v + 2.5 + 3.5 * junta;
         const lapando = s.s - a.s > L * .5, sendoLapado = a.s - s.s > L * .5;
         let livre = s.passe && s.passe.alvo === a;
         if(!livre && lapando && !emSC && gap < 120){
@@ -17822,16 +17843,25 @@ const Gp = {
            o último, que esperava o penúltimo, e todo mundo parava. Quem está uma volta à
            frente não espera o retardatário. */
         if(!livre && lapando && emSC) livre = true;
+        /* quem está cedendo passagem ao companheiro não segura quem se meteu no meio dos dois
+           (senão a ordem de equipe vencia sem acontecer, umas 5% das vezes) */
+        if(!livre && !emSC && a.boost < .95) livre = true;
+        /* pneu furado, escapada ou carro se arrastando: ninguém espera atrás dele */
+        if(!livre && !emSC && !emVSC && !sendoLapado && gap < 60 && a.estado === 0 && (a.furo || R.t < a.erroAte || a.m > s.m * 1.06)){
+          livre = true; if(!s.passe && !s.azulPor && gap < 30) s.ladoAlvo = a.lado > 0 ? -2.8 : 2.8;
+        }
         seguindo = !lapando && gap < 40;
         const zona = R.zonaDe[idx];
         const manter = (R.ordemEqDe ? R.ordemEqDe[s.c.eq] === 'manter' && s.c.eq === a.c.eq : R.ordemEq === 'manter') && s.c.ctrl && a.c.ctrl;
-        if(!livre && !manter && !emSC && !emVSC && !sendoLapado && !lapando && zona >= 0 && s.ultimaZona !== zona + 1000 * s.voltas && a.estado === 0 && gap < s.v * .55 + 4){
+        if(!livre && !manter && !(s.passe && s.passe.ordem) && !emSC && !emVSC && !sendoLapado && !lapando && zona >= 0 && s.ultimaZona !== zona + 1000 * s.voltas && a.estado === 0 && gap < s.v * .55 + 4){
           s.ultimaZona = zona + 1000 * s.voltas;
           const z = R.seco.zonas[zona];
           const vantagem = Math.max(0, a.m - s.m);
-          let pr = z.q * R.tipoMult * (.08 + 30 * vantagem) * (reg.drs && R.w < .3 && s.voltas >= 2 ? 1.45 : 1);
+          let pr = z.q * R.tipoMult * (.05 + 34 * vantagem) * (reg.drs && R.w < .3 && s.voltas >= 2 ? 1.45 : 1);
           /* quem acabou de perder a posição devolve o golpe com menos facilidade */
           if(s.trocou === a.i && s.voltas - s.trocouV < 3) pr *= .4;
+          /* preso atrás de quem anda menos: a cada zona perdida ele arrisca mais */
+          if(vantagem > .002){ s.preso = s.presoEm === a.i ? (s.preso || 0) + 1 : 1; s.presoEm = a.i; pr *= Math.min(3.2, 1 + .35 * (s.preso - 1)); }
           /* com o muro gerenciando, quem ataca força e quem defende fecha a porta */
           if(s.trato) pr *= (M.ataque || 1) / ((Gp.MODOS[a.modo] || Gp.MODOS.normal).defesa || 1);
           /* quem sabe atacar acha a brecha; quem sabe defender fecha a porta */
@@ -17843,16 +17873,36 @@ const Gp = {
             s.ladoAlvo = ladoP * 3.4; a.ladoAlvo = -ladoP * 1.4;
             livre = true;
             /* disputa dura: às vezes encosta */
-            if(rnd() < .035 * M.erro * (R.w > .3 ? 1.8 : 1)) Gp.toque(R, s, a);
+            if(rnd() < .026 * M.erro * (R.w > .3 ? 1.8 : 1)) Gp.toque(R, s, a);
           }
         }
-        const arrancada = s.voltas === 0 && R.t < Gp.LANCE;
-        if(arrancada && !s.passe) s.ladoAlvo = ((s.c.grid || 1) % 2 ? -1 : 1) * 2.2;
-        else if(!s.passe && s.voltas === 0 && R.t < Gp.LANCE + 1) s.ladoAlvo = 0;
-        if(!livre && !arrancada && gap < hw + 12 && vd > a.v - .5) vd = Math.min(vd, Math.max(0, a.v + (gap - hw) * .8));
+        const segue = (x, folga) => {
+          const gx = pos(x.s - s.s) - Gp.CARRO;
+          /* com espaço à frente ninguém freia até parar: acompanha quem está na frente */
+          if(gx < folga + 12 && vd > x.v - .5) vd = Math.min(vd, Math.max(gx > 2.5 ? x.v * .75 : 0, x.v + (gx - folga) * .8));
+        };
+        if(junta < 1){
+          /* as duas filas da largada: cada um segue quem está na sua, e passa para a outra quando há brecha */
+          const fila = x => x.faixa != null ? x.faixa : (x.faixa = (x.c.grid || 1) % 2 ? -1 : 1), f0 = fila(s);
+          let b = a, k = 0; while(b && b !== s && fila(b) !== f0 && k++ < 3) b = R.frente[b.i];
+          if(b === s || (b && fila(b) !== f0)) b = null;
+          if(b && pos(b.s - s.s) - Gp.CARRO < hw + 6 && b.v < vd - 1.5 && R.t > (s.trocaEm || 0)){
+            const livreAli = !st.some(x => { if(x === s || x.estado !== 0 || fila(x) === f0) return false; const q = pos(x.s - s.s + L / 2) - L / 2, f = Gp.CARRO + 3 + s.v * .1; return q > -f - Math.max(0, x.v - s.v) && q < f + Math.max(0, s.v - x.v); });
+            if(livreAli){ s.faixa = -f0; s.trocaEm = R.t + 2.5; b = null; }
+          }
+          if(!s.passe && !s.azulPor) s.ladoAlvo = junta < .75 ? s.faixa * 2.2 : 0;
+          if(!livre){
+            const perto = R.t < Gp.LANCE ? 1.5 : hw;
+            if(b && b !== a) segue(b, perto);
+            segue(a, fila(a) === s.faixa ? perto : hw * junta - (Gp.CARRO + 2) * (1 - junta));
+          }
+        }
+        else if(!livre) segue(a, hw);
       }
       if(s.passe){
         const alvo = s.passe.alvo;
+        /* com a corrida neutralizada ninguém passa: a ordem de equipe espera a bandeira verde */
+        if(s.passe.ordem && (emSC || emVSC)) s.passe.ate += DT;
         /* na ordem de equipe quem está na frente tira o pé de verdade até o outro passar */
         s.boost = s.passe.ordem ? 1.03 : 1.075; alvo.boost = s.passe.ordem ? .92 : .985; s.voltaSuja = alvo.voltaSuja = true;
         if(s.s > alvo.s + Gp.CARRO + 2 || alvo.estado === 3 || alvo.estado === 1){
@@ -17906,7 +17956,7 @@ const Gp = {
       /* marcas de tempo ao longo da volta: a base das diferenças na torre */
       if(s.s >= 0){
         const ci = Math.floor(s.s / (L / Gp.K));
-        if(ci > s.cpUlt){ for(let k = Math.max(0, s.cpUlt + 1); k <= ci && k < s.cp.length; k++) s.cp[k] = R.t; s.cpUlt = ci; }
+        if(ci > s.cpUlt){ for(let k = Math.max(0, s.cpUlt + 1); k <= ci && k < s.cp.length; k++) s.cp[k] = R.t + DT * clamp((k * L / Gp.K - antes) / Math.max(1e-6, andou), 0, 1); s.cpUlt = ci; } /* cpInst: o instante exato, e não o do passo */
       }
       /* a decisão de parar: antes da entrada dos boxes */
       const pDec = pos(R.boxIni - 250);
@@ -18427,7 +18477,7 @@ const Gp = {
     const porId = {};
     M.running.concat(M.out).forEach(x => porId[x.f.id] = x);
     return res.ordem.map((o, k) => Object.assign({}, porId[o.id], { pos: k + 1, out: !!o.fora, dnf: o.fora || null,
-      fracFora: o.fora ? o.fracFora : null }));
+      fracFora: o.fora ? o.fracFora : null, grav: o.grav || 0, fogo: o.fogo || null }));
   },
   cronoDe(res){
     const v = res.ordem[0];
@@ -19184,6 +19234,7 @@ const UI = {
         <span class="lbl">Carreira encerrada</span>
         <div style="font-weight:800;margin-top:7px;font-size:14px">${esc({
           acidente:'Um acidente encerrou sua carreira.',
+          morte:'Você morreu no acidente.',
           semdinheiro:'O dinheiro acabou antes do talento.',
           semvaga:'Nenhuma equipe ofereceu um lugar no grid.',
           escolha:'Você pendurou o capacete.'
@@ -21291,9 +21342,10 @@ const Game = {
     }
     UI.render();
     Game.save();
-    if(rec.injury && rec.injury.fatal){ Game.endCareer('acidente'); return; }
+    if(rec.injury && rec.injury.fatal){ Game.endCareer(rec.injury.morte ? 'morte' : 'acidente'); return; }
     if(rec.injury){
       Engine.lesionar(rec.injury.races, 'corrida');
+      if(rec.injury.aposenta){ UI.render(); Game.endCareer('acidente'); return; }
     }
     /* a corrida contada (quando não foi comandada) acontece antes de virar número */
     if(replay && rec.provaEnt){
@@ -21375,8 +21427,9 @@ const Game = {
       const rec = Engine.runRace(sea);
       Game.tally(rec);
       if(sea.subst) Engine.fimDaSubstituicao(sea, rec);
-      if(rec.injury && rec.injury.fatal){ UI.render(); Game.endCareer('acidente'); return; }
+      if(rec.injury && rec.injury.fatal){ UI.render(); Game.endCareer(rec.injury.morte ? 'morte' : 'acidente'); return; }
       if(rec.injury) Engine.lesionar(rec.injury.races, 'corrida');
+      if(rec.injury && rec.injury.aposenta){ UI.render(); Game.endCareer('acidente'); return; }
       if(Engine.midReview(sea)){ Game.fire(true); return; }
       /* o que acontece fora da pista não fica para trás: a simulação para, você
          decide, e ela segue de onde parou */
@@ -22280,7 +22333,7 @@ const Game = {
    de chefe que já existia vai para "Jogos salvos". Nada disso acontece sem o jogador pedir. */
 const ExPiloto = {
   pode(){
-    return !!(typeof S !== 'undefined' && S && S.retired && S.fimRec && S.fimRazao !== 'acidente'
+    return !!(typeof S !== 'undefined' && S && S.retired && S.fimRec && S.fimRazao !== 'acidente' && S.fimRazao !== 'morte'
       && SERIES[S.fimRec.serie || S.series] && typeof Chefe !== 'undefined');
   },
   sk(){ return (S.fimRec && SERIES[S.fimRec.serie]) ? S.fimRec.serie : (SERIES[S.series] ? S.series : 'f1'); },
@@ -23419,7 +23472,7 @@ UI.lendas = function(sk, rec, modo){
 };
 
 UI.careerEnd = function(rec, reason){
-  const why = { acidente:'Um acidente encerrou sua carreira.',
+  const why = { acidente:'Um acidente encerrou sua carreira.', morte:'Você morreu no acidente.',
                 semdinheiro:'O dinheiro acabou antes do talento. Sem orçamento, não há vaga.',
                 semvaga:'Nenhuma equipe ofereceu um lugar no grid.',
                 escolha:'Você decidiu pendurar o capacete.' }[reason] || '';

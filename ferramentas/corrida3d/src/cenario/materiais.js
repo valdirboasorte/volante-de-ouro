@@ -13,7 +13,7 @@ const V_FIM = 'vTp = int(aC.w + .5); { vec3 q = aC.rgb / 255.; vCr = mix(q / 12.
 const F_PARS = /* glsl */`flat varying int vTp; varying vec3 vCr; varying vec2 vUm; uniform sampler2D tPlaca; uniform float uSem[8]; uniform float uPlacaLuz; float qR, qM; vec3 qE; float qH; float qHk;
 ${GLSL_VIVAS}
 float cxf(float x, float a, float b, float w){ return smoothstep(a - w, a + w, x) - smoothstep(b - w, b + w, x); }
-vec3 relevo(vec3 n, vec3 p, float h, float k){ vec3 dx = dFdx(p), dy = dFdy(p), r1 = cross(dy, n), r2 = cross(n, dx); float det = dot(dx, r1); vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2) * k; return normalize(abs(det) * n - g); }
+vec3 relevo(vec3 n, vec3 p, float h, float k){ vec3 dx = dFdx(p), dy = dFdy(p), r1 = cross(dy, n), r2 = cross(n, dx); float det = dot(dx, r1); vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2) * k; vec3 q = abs(det) * n - g; float l = dot(q, q); return l > 1e-24 ? q * inversesqrt(l) : n; }
 `;
 const F_COR = /* glsl */`{
   vec3 c = vCr; vec2 u = vUm, fw = max(fwidth(u), vec2(1e-4)); float dc = length(vMundo - uCam); qR = .62; qM = 0.; qE = vec3(0.); qH = 0.; qHk = 0.; float per = 1. - smoothstep(12., 60., dc);
@@ -55,10 +55,10 @@ const F_COR = /* glsl */`{
   else if(vTp == ${T.PANO}){ qR = .85; c *= .86 + .2 * sin(u.x * 5. + uTempo * 5.); }
   else { c *= .93 + .1 * ruido(vMundo.xz * 1.3 + vMundo.y * 1.7); qR = .55; }
   if(uNoite > .01 && (vTp == ${T.VIDRO} || vTp == ${T.FACHADA} || vTp >= ${T.SACADA} && vTp <= ${T.GARAGEM} || vTp == ${T.PALACIO})) qE += uNoite * c * vec3(1.15, .86, .55) * (.05 + .30 * exp(-max(0., u.y) / 8.));
-  if(uMolhado > .02){ float t = clamp(normalize(cross(dFdx(vMundo), dFdy(vMundo))).y, 0., 1.); qR = mix(qR, qR * mix(.75, .35, t), uMolhado); c *= mix(1., .72, uMolhado * (.4 + .6 * t)); }
+  if(uMolhado > .02){ float t = clamp(planoTela(vMundo).y, 0., 1.); qR = mix(qR, qR * mix(.75, .35, t), uMolhado); c *= mix(1., .72, uMolhado * (.4 + .6 * t)); }
   diffuseColor.rgb = c;
 }`;
-export function materialCena(uni){ return material({ color: 0xffffff, roughness: 1, metalness: 1 }, { chave: 'cena', uni, vPars: V_PARS, vPos: V_POS, vFim: V_FIM, fPars: F_PARS, fCor: F_COR, fRug: 'roughnessFactor = qR;', fMetal: 'metalnessFactor = qM;', fNormal: 'if(qHk > .01) normal = relevo(normal, -vViewPosition, qH, qHk);', fEmis: 'totalEmissiveRadiance += qE;', ao: 'mix(.35, 1., clamp(normalize(cross(dFdx(vMundo), dFdy(vMundo))).y * .5 + .8, 0., 1.))' }); }
+export function materialCena(uni){ return material({ color: 0xffffff, roughness: 1, metalness: 1 }, { chave: 'cena', uni, vPars: V_PARS, vPos: V_POS, vFim: V_FIM, fPars: F_PARS, fCor: F_COR, fRug: 'roughnessFactor = qR;', fMetal: 'metalnessFactor = qM;', fNormal: 'if(qHk > .01) normal = relevo(normal, -vViewPosition, qH, qHk);', fEmis: 'totalEmissiveRadiance += qE;', ao: 'mix(.35, 1., clamp(planoTela(vMundo).y * .5 + .8, 0., 1.))' }); }
 /* telas de arame e treliças: pontilhado que o antisserrilhado junta */
 const F_TELA = /* glsl */`{
   vec2 u = vUm, fw = fwidth(u); float cob; vec3 c = vCr; qR = .5; qM = .7; qE = vec3(0.);

@@ -657,6 +657,10 @@
     "事故によりキャリアが終わりました。"
   ],
   [
+    "Você morreu no acidente.",
+    "事故で亡くなりました。"
+  ],
+  [
     "O dinheiro acabou antes do talento.",
     "才能より先に資金が尽きました。"
   ],

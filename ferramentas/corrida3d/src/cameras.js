@@ -2,15 +2,19 @@
    transmissão da Fórmula 1, as de TV em volta da pista e o helicóptero. */
 import * as THREE from 'three';
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), ang = a => Math.atan2(Math.sin(a), Math.cos(a)), mod = (a, n) => ((a % n) + n) % n, sua = (dt, k) => 1 - Math.exp(-dt * k);
-export const CAMERAS = [['tras', 'Atrás do carro'], ['longe', 'Atrás, mais longe'], ['piloto', 'Visão do piloto'], ['camt', 'Câmera T, em cima do carro'], ['bico', 'Câmera no bico'], ['lateral', 'Roda dianteira'], ['re', 'Olhando para trás'], ['tv', 'Câmeras de TV'], ['heli', 'Helicóptero']];
+export const CAMERAS = [['tras', 'Atrás do carro'], ['longe', 'Atrás, mais longe'], ['piloto', 'Visão do piloto'], ['camt', 'Câmera T, em cima do carro'], ['bico', 'Câmera no bico'], ['lateral', 'Roda dianteira'], ['re', 'Olhando para trás'], ['tv', 'Câmeras de TV'], ['heli', 'Helicóptero'], ['livre', 'Livre: arraste para girar']];
+/* câmeras que só a transmissão usa (não aparecem em menu nenhum) */
+export const INTERNAS = ['box'];
 const V = () => new THREE.Vector3(), A = V(), B = V(), C = V(), D = V(), Q = new THREE.Quaternion(), M = new THREE.Matrix4(), CIMA = new THREE.Vector3(0, 1, 0);
 
 /* a altura mais alta da carroceria num trecho do carro (para prender a câmera sem atravessar nada) */
 export function altoEm(m, x0, x1, z) { const p = m.corpo.attributes.position.array; let y = 0; for(let i = 0; i < p.length; i += 3) if(p[i] > x0 && p[i] < x1 && Math.abs(p[i + 2]) < z && p[i + 1] > y) y = p[i + 1]; return y; }
 
 export class Cameras {
-  constructor(motor, P, S){ this.M = motor; this.P = P; this.S = S; this.id = 'tras'; this.ok = false; this.ang = 0; this.pos = V(); this.alvo = V(); this.up = V().set(0, 1, 0); this.rec = 0; this.fov = 60; this.t = 0; this.cab = { x: 0, y: 0, z: 0, g: 0, p: 0 }; this.pts = new Map(); this.tv = null; this.vel = V(); this.ant = V(); this.balanco = 1; this.abrir = 0; this.zoom = 1; }
+  constructor(motor, P, S){ this.M = motor; this.P = P; this.S = S; this.orb = { g: 2.45, a: .26, s: 0 }; this.tBox = 0; this.id = 'tras'; this.ok = false; this.ang = 0; this.pos = V(); this.alvo = V(); this.up = V().set(0, 1, 0); this.rec = 0; this.fov = 60; this.t = 0; this.cab = { x: 0, y: 0, z: 0, g: 0, p: 0 }; this.pts = new Map(); this.tv = null; this.vel = V(); this.ant = V(); this.balanco = 1; this.abrir = 0; this.zoom = 1; }
   usar(id){ if(id !== this.id){ this.id = id; this.ok = false; } }
+  /* a mão gira a câmera livre: g em volta do carro, a para cima */
+  girar(dg, da){ const o = this.orb; o.g = ang(o.g + dg); o.a = lim(o.a + da, .02, 1.45); }
   /* onde cada câmera fica presa neste modelo */
   pontos(m, est){
     const k = m.est; if(this.pts.has(k)) return this.pts.get(k); const b = m.caixa, F = b.max.x, T = b.min.x, W = Math.max(b.max.z, -b.min.z), o = m.olho, fr = m.rodas.find(r => r.f) || { x: F - 1, y: W - .2, r: .33 }, aberto = m.info && m.info.aberto != null ? m.info.aberto : !(m.vidro && o[1] < b.max.y - .06 && altoEm(m, o[0] - .1, o[0] + .1, .2) > o[1] + .16), topo = altoEm(m, o[0] - 1.1, o[0] - .25, .22), kart = F - T < 2.4; const lado = Math.abs(o[2]) > .1 ? Math.sign(o[2]) : 0;
@@ -39,7 +43,14 @@ export class Cameras {
     for(const g of gs) g.ok = l.some(t => cobre(t, g));
     for(let vez = 0; vez < 3; vez++){ const vaos = []; let ini = gs.findIndex(g => g.ok); if(ini < 0) ini = 0; let v = null; for(let q = 0; q <= np; q++){ const g = gs[(ini + q) % np]; if(q < np && !g.ok){ (v = v || []).push(g); } else if(v){ if(v.length > 1) vaos.push(v); v = null; } } if(!vaos.length) break; let pos = 0;
       for(const v of vaos){ const meio = v[Math.floor(v.length / 2)].s; let bom = null, nt = Math.max(1, v.length * .3); for(const alto of [0, 3.2, 7]) for(const l2 of [1, -1]) for(const ds of [0, 24, -24, 48, 72, -44, 96]){ const t = this.torreEm(mod(meio + ds, L), l2, alto); if(!t) continue; let n = 0; for(const g of v) if(cobre(t, g)) n++; n -= alto * .06; if(n > nt){ nt = n; bom = t; } } if(bom){ l.push(bom); pos++; for(const g of gs) if(!g.ok && cobre(bom, g)) g.ok = true; } } if(!pos) break; }
-    this.semVista = gs.filter(g => !g.ok).length / np; l.sort((a, b) => a.s - b.s); return l;
+    this.semVista = gs.filter(g => !g.ok).length / np;
+    /* as câmeras baixas, rente à mureta: o carro cresce no quadro e passa de lado. Só onde a vista é limpa, sem alambrado na frente */
+    if(!P.kart) for(let q = 0, nb = Math.max(3, Math.round(n * .8)); q < nb; q++){
+      const s = (q + .15) * L / nb, i = mod(Math.floor(s / T.ds), N); let k = 0; for(let j = -20; j < 40; j++) k += T.k[mod(i + j, N)]; const lado = Math.abs(k) > .1 ? -Math.sign(k) : (q % 2 ? 1 : -1); let bom = null, nota = 5.5;
+      for(const l2 of [lado, -lado]) for(const ds of [0, 22, -22, 44]){ const s2 = mod(s + ds, L), bo = ch.borda(mod(Math.floor(s2 / T.ds), N), l2), t = bo < 26 && this.torreEm(s2, l2, (rua ? 2.5 : 2.1) - this.altoTorre(bo)); if(!t) continue; let v = l2 === lado ? .5 : 0; for(const a of PERTO){ const g = T.mundo(mod(s2 - a, L), 0); if(!this.arcoEntre(t, a) && this.limpo(t.p, g.x, g.y + .6, g.z) && !this.grade) v++; } if(v > nota){ nota = v; bom = t; } }
+      if(bom){ bom.baixa = true; l.push(bom); }
+    }
+    l.sort((a, b) => a.s - b.s); return l;
   }
   /* (no kart a torre é alta: o carro tem 60 cm e some atrás de qualquer pneu) */
   altoTorre(bo){ const P = this.P; return P.tipo === 'street' ? 6.4 : P.oval ? 8.2 : P.kart ? 7 : Math.max(6.2, 4.4 + Math.min(4, bo * .22)); }
@@ -67,19 +78,23 @@ export class Cameras {
   arcoEntre(t, d){ const L = this.P.L, a = this.M.cenario && this.M.cenario.arcosS; if(a) for(const s of a){ const z = mod(s - t.s + L / 2, L) - L / 2; if(z * -d > 0 && Math.abs(z) < Math.abs(d) + 6) return true; } return false; }
   /* da torre t dá para ver o carro agora? d: metros que faltam para ele chegar nela (negativo: já passou). Mede de novo a cada 6 m ou 0,15 s */
   avista(t, d, c, e){
-    if(d < -100 || d > 215) return false; if(t.quem === c && Math.abs(this.t - t.em) < .15 && Math.abs(e.x - t.ex) + Math.abs(e.y - t.ey) < 6) return t.vi;
+    if(d < -110 || d > 270) return false; if(t.quem === c && Math.abs(this.t - t.em) < .15 && Math.abs(e.x - t.ex) + Math.abs(e.y - t.ey) < 6) return t.vi;
     t.quem = c; t.em = this.t; t.ex = e.x; t.ey = e.y; t.vi = !this.arcoEntre(t, d) && this.limpo(t.p, B.x, B.y, B.z); t.gr = this.grade; return t.vi;
   }
   /* qual torre filma o carro agora. Devolve falso quando nenhuma enxerga: aí quem cobre é o helicóptero */
   porTorre(dt, c, e){
     const l = this.torres(), L = this.P.L, novo = !this.ok || this.ultC !== c, falta = t => mod(t.s - e.s + L / 2, L) - L / 2; B.setFromMatrixPosition(e.m4); B.y += .6; let m = null, n = 1e9;
-    for(const t of l){ const d = falta(t); if(d < -100 || d > 215 || !this.avista(t, d, c, e)) continue; const custo = Math.abs(d - 20) + (d < -58 ? (-58 - d) * 1.5 : d > 150 ? d - 150 : 0) - (t === this.torre ? 45 : 0) + (t.gr ? 38 : 0); if(custo < n){ n = custo; m = t; } }
+    /* a torre no ar fica até o carro passar por ela; a próxima é uma mais à frente, que o pega vindo. Assim cada plano dura alguns segundos */
+    const quer = lim((e.v || 0) * 2.7, 24, 185);
+    for(const t of l){ const d = falta(t), no = t === this.torre && !novo; if(d < -110 || d > 270 || !this.avista(t, d, c, e)) continue; const custo = no ? (d > -64 ? -400 : (-64 - d) * 5) : Math.abs(d - (t.baixa ? Math.min(quer, 105) : quer)) + (d < -20 ? 90 : 0) + (t.gr ? 45 : 0) + (t.baixa ? (this.rod % 3 === 1 ? -40 : 45) : 0); if(custo < n){ n = custo; m = t; } }
     if(novo){ this.noAr = 0; this.cego = 0; } const at = !novo && !this.noAr ? this.torre : null;
     /* a torre de agora perdeu o carro só por um instante (um tronco, um poste): segura mais um pouco */
-    if(at && at !== m && !at.vi && falta(at) > -100 && (this.cego += dt) < .3) return true; this.cego = 0;
+    if(at && at !== m && !at.vi && falta(at) > -110 && (this.cego += dt) < .3) return true; this.cego = 0;
     if(this.noAr){ this.noAr = Math.max(.001, this.noAr - dt); if(!m || this.noAr > .001) return false; this.noAr = 0; }
-    if(!m){ this.noAr = 2.2; this.torre = null; return false; } if(m !== this.torre){ this.mudouTorre = true; this.torre = m; } return true;
+    if(!m){ this.noAr = 2.2; this.torre = null; return false; } if(m !== this.torre){ this.mudouTorre = true; this.torre = m; this.rod = (this.rod || 0) + 1; this.noPlano = 0; } return true;
   }
+  /* quem está brigando com este carro agora (o mais perto, na pista, a menos de 30 m) */
+  rival(c, e){ const L = this.P.L; let m = null, n = 30; for(const o of this.S.carros){ if(o === c || o.recolhido || o.naPit || o.box || o.estado === 'fora') continue; const d = Math.abs(mod(o.s - e.s + L / 2, L) - L / 2); if(d < n){ n = d; m = o; } } return m; }
   /* c: carro da sessão; k: carro 3D; e: { x, y, psi, m4, v, ax, ay, delta, s }; atras: olhar para trás */
   andar(dt, c, k, e, atras){
     const cam = this.M.cam, T = this.M.T; let id = atras ? (this.id === 'tv' || this.id === 'heli' ? this.id : 're') : this.id; const R = this.pontos(k.m, c); this.t += dt; if(id === 'tv' && !this.porTorre(dt, c, e)) id = 'heli'; else if(id === 'heli' && T.tun.length && T.tunel(mod(Math.round(e.s / T.ds), T.N)) && this.porTorre(dt, c, e)) id = 'tv'; const corte = !this.ok || this.ultId !== id || this.ultC !== c; this.ultId = id; this.ultC = c; this.ok = true; const v = e.v, vf = lim(v / 85, 0, 1.1); cam.up.set(0, 1, 0); let foco = null, mov = .42, preso = false; const tr = this.t;
@@ -89,8 +104,14 @@ export class Cameras {
       A.setFromMatrixColumn(e.m4, 0); this.inc = corte ? A.y : this.inc + (A.y - this.inc) * sua(dt, 5); const zz = 1 / this.zoom, d = dist * (R.kart ? zz : .35 + .65 * zz) + this.rec + vf * .35, ca = Math.cos(this.ang), sa = Math.sin(this.ang); B.setFromMatrixPosition(e.m4); C.set(B.x - ca * d, B.y + alt * (.55 + .45 * zz) - this.inc * d, B.z + sa * d); const pt = T.pontes.length && T.pontes.some(o => Math.hypot(C.x - o.x, -C.z - o.y) < 90), q = pt ? T.pertoEm(C.x, -C.z, c.i * T.F, 40) : T.perto(C.x, -C.z, 40); if(q){ const l = Math.sign(q.d) || 1, m = this.P.meia + this.M.chao.borda(q.i, l) - .45; if(Math.abs(q.d) > m){ const f = l * (m - Math.abs(q.d)), h = T.hd[q.i]; C.x -= Math.sin(h) * f; C.z -= Math.cos(h) * f; } const y = pt ? T.altura(q.i * T.ds, q.d) : this.M.chao.piso(C.x, -C.z); C.y = Math.max(C.y, y + .55); }
       C.y += tremor(.006 * vf * chao * this.balanco, 47); C.x += tremor(.005 * vf * chao * this.balanco, 39); D.set(B.x + ca * (3.4 + vf * 3), B.y + (R.kart ? .5 : .86) + this.inc * (3.4 + vf * 3), B.z - sa * (3.4 + vf * 3)); cam.position.copy(C); cam.lookAt(D); this.fov += ((L ? 52 : 55) + vf * 15 - this.fov) * (corte ? 1 : sua(dt, 3)); cam.near = .25; foco = B; mov = .46;
     } else if(id === 'tv'){
-      const m = this.torre, muda = corte || this.mudouTorre; this.mudouTorre = false; B.setFromMatrixPosition(e.m4); B.y += .55; A.set(Math.cos(e.psi), 0, -Math.sin(e.psi)); D.copy(B).addScaledVector(A, .6); if(muda){ this.alvo.copy(D); } else { this.alvo.addScaledVector(A, v * dt); this.alvo.lerp(D, sua(dt, 5)); }
-      cam.position.copy(m.p); const dist = m.p.distanceTo(this.alvo), f = lim(2 * Math.atan((R.comp * 1.55 + dist * .028) / dist / 2) * 57.3 / this.zoom, 4.2, 48); this.fov = muda ? f : this.fov + (f - this.fov) * sua(dt, 4); D.copy(this.alvo); D.x += tremor(dist * .0011, 2.1); D.y += tremor(dist * .0009, 2.7); cam.lookAt(D); cam.near = .6; cam.up.set(0, 1, 0); foco = B; mov = .5; this.dof = [dist, 5 + 90 / Math.max(20, this.fov * 3), 5]; if(muda) this.cortou = true;
+      const m = this.torre, muda = corte || this.mudouTorre; this.mudouTorre = false; B.setFromMatrixPosition(e.m4); B.y += .55; A.set(Math.cos(e.psi), 0, -Math.sin(e.psi));
+      /* o plano muda de torre para torre: fechado, médio, aberto. Começa um pouco mais largo e o operador fecha */
+      this.noPlano = (this.noPlano || 0) + dt; const plano = [1, 1.32, .94, 1.62][(this.rod || 0) % 4] * (1 + .24 * Math.exp(-this.noPlano * .9)) * (c.fogo ? 2 : c.estado === 'fora' ? 1.35 : 1);
+      /* a briga cabe no quadro: o rival entra, e a mira fica entre os dois, mais perto do carro em foco */
+      const O = this.viz || (this.viz = { k: 0, p: V() }), o = this.rival(c, e); if(o){ C.set(o.x - e.x, 0, -(o.y - e.y)); if(muda || O.k < .02) O.p.copy(C); else O.p.lerp(C, sua(dt, 6)); } O.k += ((o ? 1 : 0) - O.k) * (muda ? 1 : sua(dt, 1.6));
+      D.copy(m.p).sub(B); D.y = 0; const dh = Math.max(4, D.length()), lado = Math.abs(D.x * A.z - D.z * A.x) / dh; /* 1: passa de lado; 0: vem de frente */ const lx = Math.abs(O.p.x * D.z - O.p.z * D.x) / dh * O.k;
+      D.copy(B).addScaledVector(A, .6 + lim(v * .022, 0, 1.7) * lado).addScaledVector(O.p, .40 * O.k); if(c.fogo) D.y += 1.6; if(muda){ this.alvo.copy(D); } else { this.alvo.addScaledVector(A, v * dt); this.alvo.lerp(D, sua(dt, 5)); }
+      cam.position.copy(m.p); const dist = m.p.distanceTo(this.alvo), f = lim(2 * Math.atan((R.comp * 1.55 * plano + dist * .028 + lx * 1.12 / Math.max(1, cam.aspect)) / dist / 2) * 57.3 / this.zoom, 4.2, 52); this.fov = muda ? f : this.fov + (f - this.fov) * sua(dt, 2.8); D.copy(this.alvo); D.x += tremor(dist * .0011, 2.1); D.y += tremor(dist * .0009, 2.7); cam.lookAt(D); cam.near = .6; cam.up.set(0, 1, 0); foco = B; mov = .5; this.dof = [dist, 5 + 90 / Math.max(20, this.fov * 3), 5]; if(muda) this.cortou = true;
     } else if(id === 'heli'){
       B.setFromMatrixPosition(e.m4); const nb = !!(c.box && this.P.box), gi = nb && this.P.box.lado > 0 ? -2.2 : nb ? 2.2 : 2.55, rua = this.P.tipo === 'street', zh = 1 / this.zoom, d = (rua ? 25 : 46) * zh, H = (rua ? 58 : 34) * zh, adiante = (rua ? 5 + v * .08 : 5.5 + v * .12) * Math.min(1, Math.pow(zh, 1.6)); /* (nos boxes, do lado da pista: o prédio não tapa o carro) */
       A.set(Math.cos(e.psi), 0, -Math.sin(e.psi)); if(corte) this.alvo.copy(B).addScaledVector(A, adiante); this.alvo.addScaledVector(A, v * dt * .96); this.alvo.lerp(D.copy(B).addScaledVector(A, adiante), sua(dt, 1.6));
@@ -100,6 +121,15 @@ export class Cameras {
       if(corte){ const r = acha() || [gi, 2.2]; this.hg = r[0]; this.hh = this.he = r[1]; this.ha = e.psi + this.hg; this.hq = this.hc = 0; } else if((this.hq += dt) > .18){ const w = ang(this.ha - e.psi), q = ve(w, this.he); this.hc = q ? 0 : this.hc + this.hq; this.hq = 0; if(q < 2){ const r = acha(); if(r){ this.hg = r[0]; this.hh = r[1]; if(this.hc > .8){ this.ha = e.psi + this.hg; this.he = this.hh; this.hc = 0; this.cortou = true; } } } else if(this.hh > 1 && ve(w, this.he * .82) === 2) this.hh = Math.max(1, this.he * .82); }
       this.ha += ang(e.psi + this.hg - this.ha) * sua(dt, nb ? 1.3 : Math.abs(ang(e.psi + this.hg - this.ha)) > .9 ? .8 : .35); this.he += (this.hh - this.he) * sua(dt, 1.1);
       cam.position.set(this.alvo.x + Math.cos(this.ha) * d + tremor(.25, .9), this.alvo.y + H * this.he + tremor(.2, .7), this.alvo.z - Math.sin(this.ha) * d); cam.lookAt(this.alvo); this.fov = 30; cam.near = 1; foco = B; mov = .5;
+    } else if(id === 'livre'){
+      /* em volta do carro, no ângulo e na distância que a mão escolheu (girar) */
+      const o = this.orb, s2 = Math.min(1, .35 + v / 20); B.setFromMatrixPosition(e.m4); B.y += R.kart ? .4 : .7; if(corte) o.s = e.psi; o.s += ang(e.psi - o.s) * sua(dt, 2.4 * s2);
+      const d = (R.comp * 1.7 + 1.4) / Math.pow(this.zoom, 2), a = o.s + o.g, h = Math.cos(o.a) * d; C.set(B.x + Math.cos(a) * h, B.y + Math.sin(o.a) * d, B.z - Math.sin(a) * h); C.y = Math.max(C.y, this.M.chao.piso(C.x, -C.z) + .4);
+      cam.position.copy(C); cam.lookAt(B); this.fov = 46; cam.near = .2; foco = B; mov = .46;
+    } else if(id === 'box'){
+      /* a parada: baixa, do lado da pista, de frente para o carro e a equipe, andando devagar em volta */
+      const l = -(Math.sign(this.P.box && this.P.box.lado) || 1), t = corte ? (this.tBox = 0) : (this.tBox += dt), f = R.comp * .5 + 3.6 - Math.min(2.4, t * .5), g = 3.5; B.setFromMatrixPosition(e.m4); const ca = Math.cos(e.psi), sa = Math.sin(e.psi);
+      C.set(B.x + ca * f - sa * l * g, B.y + 1.75, B.z - sa * f - ca * l * g); cam.position.copy(C); D.set(B.x + ca * .2, B.y + .55, B.z - sa * .2); cam.lookAt(D); this.fov = 58; cam.near = .2; foco = B; mov = .4;
     } else {
       /* presas no carro: seguem a carroceria, com a cabeça (ou o suporte) reagindo à força */
       preso = true; const r = R[id] || R.piloto, h = this.cab; if(corte){ h.x = h.y = h.z = h.g = h.p = 0; } const cabeca = id === 'piloto', f = cabeca ? 1 : .25, kk = sua(dt, 9); h.x += (lim(-e.ax * .0011, -.045, .03) * f - h.x) * kk; h.z += (lim(e.ay * .0011, -.045, .045) * f - h.z) * kk; h.p += (lim(-e.ax * .0009, -.03, .035) * f - h.p) * kk;

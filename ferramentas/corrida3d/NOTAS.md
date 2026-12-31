@@ -51,6 +51,8 @@ three.js: X = x, Z = −y, Y = altura. O carro olha para +X e o lado esquerdo de
 - `carros/` monta os 183 estilos: `familias.js` diz as formas de cada um, `formula`, `prototipo`,
   `fechado` e `outros` são as carrocerias, `cabine.js` é o que o piloto vê, `vestir.js` põe pintura,
   logos e número (as mesmas de `pinturas2d.js` e `marcas2d.js`) e escolhe o modelo da época.
+- `carros/junta.js` reúne as fichas e as pinturas e para a construção se dois carros tiverem o mesmo nome (o Audi R26 de 2026
+  já tomou o lugar da Renault R26 de 2006 assim). Nome novo leva equipe e ano.
 - `carros/real.js` monta a Fórmula 1 de cada ano a partir de fichas (`fichas*.js`: perfil do casco, laterais, asas, rodas e
   suspensão medidos em desenhos e fotos). `garagem.js` diz que ficha, que pintura e que pneu cada equipe usa em cada ano: a
   primeira linha que casa com o nome e com o ano vale. As pinturas estão em `libreas*.js` e usam o pincel de `librea.js`;

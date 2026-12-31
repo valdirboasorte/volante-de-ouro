@@ -12,7 +12,11 @@ const cor = (h, k = 1) => { const c = new THREE.Color(h); return new THREE.Vecto
 /* leva a cor do tema (feita para o desenho visto de cima) ao tom de um material de verdade */
 const alvo = (h, lum, sat = 1) => { const c = new THREE.Color(h), y = Math.max(1e-3, c.r * .2126 + c.g * .7152 + c.b * .0722); const f = v => Math.max(.004, (y + (v - y) * sat) / y * lum); return new THREE.Vector3(f(c.r), f(c.g), f(c.b)); };
 
+/* o que muda durante a corrida: as poças (meio, meio comprimento, lado, meia largura) e o chão queimado (x, z, raio, força) */
+export const CHAO = { uPocaN: { value: 0 }, uPoca: { value: Array.from({ length: 14 }, () => new THREE.Vector4()) }, uPocaF: { value: new Float32Array(14) }, uQueimado: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) } };
+
 const F_PARS = /* glsl */`
+uniform int uPocaN; uniform vec4 uPoca[14], uQueimado[4]; uniform float uPocaF[14];
 uniform mediump sampler2DArray tCor, tNor; uniform vec3 uMed[6]; uniform vec2 uFixo; uniform float uMeia, uL, uZebVelha, uLinhas, uVelho, uDetalhe, uTerra, uCidade, uListras, uTijolo; uniform vec3 uAsf, uEsc, uGra, uGra2, uBri, uSolo, uZeb[3], uEscCor[3], uRua; uniform float uZebN; uniform vec4 uCam4, uGrid, uPit; uniform vec2 uPredio; uniform vec2 uEsc2; uniform vec4 uDossel, uMalha;
 varying vec4 vT, vU, vV; varying vec2 vP2;
 vec3 cN; float cRug, cMolh, cZeb, cGrama; vec3 gN;
@@ -109,8 +113,22 @@ const F_COR = /* glsl */`
     float cs = uZebVelha > .5 ? 1.05 : 1.7; float t = s / cs, q = mod(floor(t), uZebN), f = fract(t); vec3 a = q < .5 ? uZeb[0] : q < 1.5 ? uZeb[1] : uZeb[2]; float q2 = mod(floor(t + 1.), uZebN); vec3 b = q2 < .5 ? uZeb[0] : q2 < 1.5 ? uZeb[1] : uZeb[2]; float ft = max(fs / cs, .001); vec3 k = mix(a, b, smoothstep(1. - ft, 1. + ft * .001, f)); if(ft > .5) k = (uZeb[0] + uZeb[1]) * .5;
     float suj = clamp(.55 * ruido(vec2(ve * 5., s * .13)) + .5 * r2 + .25 * vT.w - .22, 0., 1.); k *= mix(1., .28, suj * .85); k *= .85 + .3 * r1; out_ = mix(out_, k, wZeb); cN = mix(cN, vec3(cN.xy * .4, .5), wZeb); cRug = mix(cRug, .62, wZeb); cGrama *= 1. - wZeb; cMolh = max(cMolh, wZeb * .7); cZeb = wZeb;
   }
+  /* onde um carro queimou */
+  for(int i = 0; i < 4; i++){ vec4 q = uQueimado[i]; if(q.w <= 0.) continue; float l = length(vMundo.xz - q.xy) / q.z; if(l > 1.5) continue; float m = smoothstep(1.15, .30, l + (r1 - .5) * .35 + (r2 - .5) * .7) * q.w; out_ = mix(out_, vec3(.011, .0105, .010), m * .93); cRug = mix(cRug, .93, m); cGrama *= 1. - m; }
   /* água: o asfalto escurece e espelha; poças nas partes baixas */
-  float mo = uMolhado * (1. - smoothstep(.2, .7, cobre(vMundo).x)) * max(cMolh, .25); float po = smoothstep(.62 - .32 * uMolhado, .80 - .28 * uMolhado, r3 * .75 + r2 * .4 + (.5 - cN.z) * .12) * cMolh; if(mo > .01){ out_ *= mix(1., .46, mo); cRug = mix(cRug, mix(.34, .07, po), mo * clamp(cMolh + .1, 0., 1.)); cN.xy *= mix(1., .16, mo * po); } cMolh = mo * cMolh * mix(.45, 1., po);
+  float mo = uMolhado * (1. - smoothstep(.2, .7, cobre(vMundo).x)) * max(cMolh, .25); float po = smoothstep(.62 - .32 * uMolhado, .80 - .28 * uMolhado, r3 * .75 + r2 * .4 + (.5 - cN.z) * .12) * cMolh; if(uPocaN > 0) po *= mix(1., .38, smoothstep(uMeia + .6, uMeia, abs(vT.y))); /* na pista, espelho de verdade é só o das poças que a física sente */ if(mo > .01){ out_ *= mix(1., .46, mo); cRug = mix(cRug, mix(.34, .07, po), mo * clamp(cMolh + .1, 0., 1.)); cN.xy *= mix(1., .16, mo * po); } cMolh = mo * cMolh * mix(.45, 1., po);
+  /* as poças fundas, no mesmo lugar em que a física as sente (C2D.Agua): água lisa, com os anéis da chuva */
+  if(uPocaN > 0 && uMolhado > .3 && abs(vT.y) < uMeia + 1.5){
+    float ch = clamp((uMolhado - .3) / .4, 0., 1.), pf = 0., bo = 0.;
+    for(int i = 0; i < 14; i++){ if(i >= uPocaN) break; vec4 q = uPoca[i]; float u = vT.x - q.x; u -= uL * floor(u / uL + .5); if(abs(u) > q.y * 1.1) continue; float e = 1. - length(vec2(u / q.y, (vT.y - q.z) / q.w)) / (.55 + .45 * ch); float z = e + (r2 - .5) * .42 + (r1 - .5) * .10, kf = smoothstep(.0, .3, ch) * min(1., .55 + uPocaF[i] * .6); pf = max(pf, smoothstep(.0, .09, z) * kf); bo = max(bo, smoothstep(-.10, .0, z) * smoothstep(.12, .02, z) * kf); }
+    out_ *= 1. - .45 * bo; cRug = mix(cRug, .55, bo * .8); cMolh *= 1. - .7 * bo;
+    if(pf > .01){
+      pf *= 1. - smoothstep(.2, .7, cobre(vMundo).x); float per = 1. - smoothstep(14., 48., length(vMundo - uCam)); vec2 on = vec2(0.);
+      if(uChuva > .02 && per > .01) for(int k = 0; k < 2; k++){ vec2 g = vMundo.xz * (k == 0 ? 2.3 : 3.7) + float(k) * 17.3, ce = floor(g), h = hash22(ce); float t = fract(uTempo * (.9 + .4 * h.x) + h.y); if(hash12(ce + floor(uTempo * (.9 + .4 * h.x) + h.y) * 7.) > uChuva * 1.1) continue; vec2 dl = fract(g) - (.3 + .4 * h); float l = length(dl), an = l - t * .55; on += dl / max(l, .01) * sin(an * 46.) * smoothstep(.11, .0, abs(an)) * (1. - t) * .42; }
+      vec2 b = vec2(ruido(vMundo.xz * 2.1 + uTempo * .55), ruido(vMundo.xz * 2.1 - uTempo * .5 + 31.)) - .5;
+      out_ = mix(out_, out_ * .22 + vec3(.0016, .0018, .0020), pf); cRug = mix(cRug, .035, pf); cN = mix(cN, vec3(on * per + b * .035 * (.35 + .65 * per), 1.), pf); cMolh = max(cMolh, pf); cGrama *= 1. - pf;
+    }
+  }
   diffuseColor.rgb = max(out_, vec3(.002));
 }
 `;
@@ -136,7 +154,7 @@ export function materialChao(P, tema, tex, op){
   const grama = (h, r, k) => { const a = alvo(h, r[0] * .2126 + r[1] * .7152 + r[2] * .0722, .9); return new THREE.Vector3(r[0] + (a.x - r[0]) * k, r[1] + (a.y - r[1]) * k, r[2] + (a.z - r[2]) * k); };
   const Z = (T.zebra || ['#fff', '#c00']).map(c => alvo(c, Math.min(.62, Math.max(.05, lumDe(c) * .72)), 1.05)); while(Z.length < 3) Z.push(Z[Z.length - 2]);
   const esc = T.escape || {}, EC = (esc.listras || (esc.cor ? [esc.cor] : ['#777'])).map(c => alvo(c, Math.max(.04, Math.min(.42, lumDe(c) * .42)), .86)); while(EC.length < 3) EC.push(EC[0]);
-  const vg = op.vaga, uni = {
+  const vg = op.vaga, uni = { ...CHAO,
     tCor: { value: tex.cor }, tNor: { value: tex.nor }, uMed: { value: tex.media.map(m => new THREE.Vector3(...m)) }, uFixo: { value: new THREE.Vector2(tex.idx[4], tex.idx[5]) }, uMeia: { value: P.meia }, uL: { value: P.L }, uZebVelha: { value: velho > .8 ? 1 : 0 }, uLinhas: { value: terra ? 0 : 1 }, uVelho: { value: velho }, uDetalhe: { value: 1 }, uTerra: { value: terra }, uCidade: { value: rua ? 1 : 0 },
     uListras: { value: esc.listras ? 2 : esc.cor ? 1 : 0 }, uTijolo: { value: T.tijolos ? 1 : 0 },
     uAsf: { value: terra ? alvo(T.terra || '#8a5a3a', .13, 1) : T.concreto ? new THREE.Vector3(.25, .245, .23) : alvo(T.asfalto, [.088, .080, .070][velho > .8 ? 0 : velho ? 1 : 2], .12).multiply(new THREE.Vector3(1.03, 1, .955)) }, uEsc: { value: terra ? alvo(T.terra || '#8a5a3a', .165, .82) : new THREE.Vector3(.135, .132, .125) },

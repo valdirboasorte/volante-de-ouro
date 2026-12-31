@@ -96,6 +96,8 @@ const ano = js(J12, `(() => {
   r.ficaram = d.C.pilotos.filter(x => x.papel !== 'fora').every(x => x.ate >= p.ano || x.venceu);
   Dono.Jogo.semana();
   r.janela = Dono.Eventos.abertos().some(e => e.tipo === 'janela'); r.sem = p.sem; r.fase = p.fase;
+  /* com o elenco completo não há o que decidir: o jogo só dá a notícia, sem carta na mesa */
+  r.cheio = Dono.Div.ativas().every(x => Dono.em(x, C => !Chefe.pendencias().length && !C.pilotos.some(y => y.venceu && y.papel !== 'fora'))); r.avisou = JSON.stringify(p).includes('A janela de inverno está aberta até a semana 9');
   /* o save aguenta tudo isso */
   r.save = JSON.stringify(p).length; r.id = p.id;
   return r;
@@ -103,7 +105,7 @@ const ano = js(J12, `(() => {
 ok(!ano.tl1 || (ano.tl1.ganhou && ano.tl1.desligou), 'o treino livre do jovem vale para um fim de semana só');
 ok(ano.decisoes > 0, 'em outubro os contratos de piloto que acabam viram decisão (' + ano.decisoes + ')');
 ok(ano.saiu && ano.foi, 'quem o dono deixa sair vai embora no inverno: ' + ano.saiu);
-ok(ano.janela && ano.fase === 'inverno', 'o avanço para no começo do inverno com a janela aberta (semana ' + ano.sem + ')');
+ok((ano.janela || (ano.cheio && ano.avisou)) && ano.fase === 'inverno', 'o avanço para no começo do inverno com a janela aberta (semana ' + ano.sem + (ano.janela ? '' : ', elenco completo: só a notícia') + ')');
 ok(ano.save < 3e6, 'o mercado não incha o save: ' + Math.round(ano.save / 1024) + ' KB antes da compressão');
 
 console.log('\n' + (n - falhas) + ' de ' + n + ' verificações ok');

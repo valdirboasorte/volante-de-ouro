@@ -661,6 +661,10 @@ window.VDO_LOCALES.en = {
       "An accident ended your career."
     ],
     [
+      "Você morreu no acidente.",
+      "You died in the accident."
+    ],
+    [
       "O dinheiro acabou antes do talento.",
       "The money ran out before the talent."
     ],

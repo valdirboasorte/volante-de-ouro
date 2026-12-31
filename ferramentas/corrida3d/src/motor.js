@@ -65,7 +65,9 @@ export class Motor {
   async trocarCeu(amb){ await this.ceu.usar(amb); this.amb = amb; G.uNoite.value = amb.noite || 0; if(this.espelho) this.espelho.cheio = 0; }
   bosque(tema){
     const T = this.T, P = this.P, R = rnd(hashTxt(P.id) + 77), f = [R() * 9, R() * 9, R() * 9], rua = P.tipo === 'street', dens = Math.min(1.6, (tema.dens || .5)) * this.q.dens;
-    const nz = (x, y) => .5 + .28 * Math.sin(x * .011 + f[0]) * Math.cos(y * .013 + f[1]) + .22 * Math.sin(x * .031 + y * .023 + f[2]) + .12 * Math.sin(y * .067 - x * .051);
+    /* manchas de mata sem repetição (com ondas regulares, do alto as árvores pareciam plantadas em fileiras) */
+    const sm = Math.floor(f[0] * 1e6), hs = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + sm | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }, vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const a = hs(i, j), b = hs(i, j + 1); return (a + (hs(i + 1, j) - a) * u) * (1 - v) + (b + (hs(i + 1, j + 1) - b) * u) * v - .5; };
+    const nz = (x, y) => { const a = x + 90 * vn(x / 130 + 40, y / 130), b = y + 90 * vn(x / 130, y / 130 + 70), c = .8 * a - .6 * b, e = .6 * a + .8 * b; return .5 + .82 * vn(a / 235 + f[1], b / 235 + f[2]) + .5 * vn(c / 92, e / 92) + .26 * vn(x / 38 + 9, y / 38); };
     const lug = this.lugar; if(lug) return this.bosqueReal(tema, lug, R, nz);
     const mata = (x, y, d) => { if(rua || P.oval && d < 200) return 0; const e = d - P.meia - 26; if(e < 0) return 0; return Math.max(0, Math.min(1, (nz(x, y) - (.62 - .42 * dens)) * 4)) * Math.min(1, e / 22); };
     const lista = () => { const patio0 = this.patio, L = [], esp = []; let soma = 0; const arv = tema.arv || { folha: 1 }; for(const k in arv){ if(!ESP[k]) continue; soma += arv[k]; esp.push([soma, k]); } if(!esp.length) return L; const esps = poucas(esp, arv, this.nomeQ === 'ultra' ? 7 : 5); const pega = u => { const z = u * soma; return (esp.find(e => z <= e[0]) || esp[esp.length - 1])[1]; };

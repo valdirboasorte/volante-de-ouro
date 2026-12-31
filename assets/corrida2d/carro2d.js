@@ -14,9 +14,83 @@
   const G = 9.81;
   const PISO = C2D.PISO;
   /* aderência e arrasto de cada piso: [aderência, freio extra em g] */
-  const PISOS = [[1, 0], [.95, 0], [.55, .28], [.42, .95], [.93, 0], [1, 0], [.5, .5]];
+  const PISOS = C2D.PISOS = [[1, 0], [.95, 0], [.55, .28], [.42, .95], [.93, 0], [1, 0], [.5, .5]];
   /* o acerto de base (equilíbrio entre os eixos e folga do volante) */
   const AJ = C2D.AJ = { muF: .975, muR: 1.04, Br: 1.2, folgaAp: 1.6, folgaLat: 1.2, aeroF: 0, transf: .6 };
+
+  /* ── água na pista: poças e aquaplanagem ──
+     O pneu bombeia a água para fora até uma certa velocidade; acima dela ele flutua, e o eixo perde
+     quase toda a aderência. Essa velocidade cai com a profundidade da água e com o desgaste, e depende
+     do pneu: o liso flutua cedo, o intermediário aguenta bem mais e o de chuva só flutua em água funda
+     ou muito rápido. A água funda ainda segura a roda: o carro perde velocidade e puxa para o lado dela.
+     As poças são da pista (sempre nos mesmos lugares, mais cheias quanto mais chove); a lâmina em toda
+     a pista só existe com chuva muito forte. O 3D pinta estas mesmas poças no asfalto. */
+  const PNEU_AGUA = { liso: [46, 24], sulcado: [60, 30], I: [68, 30], W: [90, 34] };
+  const Agua = C2D.Agua = {
+    /* as poças da pista: { s, len, d, larg, sev }, uma por trecho, metade na beira e metade no traçado */
+    de(P){
+      if(P._pocas) return P._pocas;
+      const L = P.L || 1000, r = C2D.rng(Math.round(L * 13) + (P.n | 0) * 7 + 1), lista = [];
+      const n = P.kart ? Math.max(2, Math.min(4, Math.round(L / 400))) : Math.max(3, Math.min(14, Math.round(L / 750)));
+      for(let k = 0; k < n; k++){
+        const len = P.kart ? 5 + r() * 6 : 14 + r() * 24, larg = Math.min(P.meia * 1.1, P.kart ? 1.6 + r() * 1.2 : 2.6 + r() * 2.8);
+        const s = (k + .1 + r() * .7) * L / n, lado = r() < .5 ? 1 : -1, beira = r() < .5, x = r(), sev = .7 + r() * .3;
+        const i = Math.floor((s + len / 2) / P.ds) % P.n, lin = P.linha ? P.linha.e[i] : 0, borda = P.meia - larg * .35;
+        lista.push({ s, len, d: C2D.lim(beira ? lado * borda : lin + (x * 2 - 1) * 1.8, -borda, borda), larg, sev });
+      }
+      return (P._pocas = lista);
+    },
+    /* qual poça cobre cada pedaço da pista (quase nenhum): a conta de cada roda fica barata */
+    mapa(P){
+      const l = Agua.de(P); if(P._pocaDe && P._pocaDe.lista === l) return P._pocaDe.m;
+      const m = new Int16Array(P.n).fill(-1);
+      l.forEach((p, k) => { for(let q = -1; q <= Math.ceil(p.len / P.ds) + 1; q++) m[((Math.floor(p.s / P.ds) + q) % P.n + P.n) % P.n] = k; });
+      P._pocaDe = { lista: l, m }; return m;
+    },
+    /* quanto as poças já encheram com a pista neste ponto de molhada (0 a 1) */
+    enche(w){ return C2D.lim((w - .3) / .4, 0, 1); },
+    /* a profundidade (0 a 1) da poça em (s, d): uma elipse, funda no meio e rasa na beira */
+    pocaEm(P, s, d, w){
+      const ch = Agua.enche(w == null ? 1 : w); if(!(ch > 0)) return 0;
+      const L = P.L, k = Agua.mapa(P)[((Math.floor(s / P.ds) % P.n) + P.n) % P.n]; if(k < 0) return 0;
+      const p = Agua.de(P)[k]; let u = s - p.s - p.len / 2; u -= L * Math.round(u / L);
+      const q = 1 - Math.hypot(u / (p.len / 2), (d - p.d) / (p.larg / 2)) / (.55 + .45 * ch); if(q <= 0) return 0;
+      const t = Math.min(1, q / .4); return t * t * (3 - 2 * t) * p.sev * ch;
+    },
+    /* a lâmina de água que cobre a pista toda quando chove muito forte */
+    lamina(w){ return C2D.lim((w - .62) / .38, 0, 1) * .42; },
+    filme(P, s, d, w){ return Math.max(Agua.lamina(w), Agua.pocaEm(P, s, d, w)); },
+    /* o pneu deste carro diante da água (sem pneu escolhido, o treino usa o certo para a pista) */
+    pneu(c, P, w){
+      const t = c && c.pneu ? c.pneu.c : w > .6 ? 'W' : w > .3 ? 'I' : 'M';
+      return t === 'W' || t === 'I' ? t : (P.ano || 2000) < 1971 ? 'sulcado' : 'liso';
+    },
+    /* a velocidade em que esse pneu começa a flutuar sobre fi de água (m/s) */
+    flutua(tipo, gasto, fi){ const q = PNEU_AGUA[tipo] || PNEU_AGUA.liso; return (q[0] - q[1] * fi) * (1 - .22 * Math.min(1, gasto || 0)); },
+    /* uma roda: g é o que sobra de aderência; h, o quanto ela flutua */
+    roda(fi, v, tipo, gasto){
+      if(fi < .02) return { g: 1, h: 0 };
+      const x = C2D.lim((v - Agua.flutua(tipo, gasto, fi)) / 11, 0, 1), h = x * x * (3 - 2 * x);
+      return { g: 1 - .86 * h * Math.min(1, fi * 1.7), h };
+    },
+    /* um passo de física: o ganho de cada eixo, quanto o carro flutua, a água funda que segura (N) e o
+       giro que ela dá quando só um lado está na poça (N·m) */
+    eixos(P, w, v, s, dF, dR, c){
+      const lam = Agua.lamina(w), poca = Agua.enche(w) > 0;
+      if(lam <= 0 && !poca) return SECO;
+      const m = poca ? Agua.mapa(P) : null, em = q => m[((Math.floor(q / P.ds) % P.n) + P.n) % P.n] >= 0;
+      const sp = c.sp, sF = s + sp.a, sR = s - sp.b;
+      const naPoca = poca && (em(sF) || em(sR)); if(lam <= 0 && !naPoca) return SECO;
+      const tipo = Agua.pneu(c, P, w), gasto = c.pneu ? c.pneu.gasto : 0, b = sp.larg * .42;
+      const f = naPoca ? [Agua.filme(P, sF, dF + b, w), Agua.filme(P, sF, dF - b, w), Agua.filme(P, sR, dR + b, w), Agua.filme(P, sR, dR - b, w)] : [lam, lam, lam, lam];
+      const r = f.map(x => Agua.roda(x, v, tipo, gasto));
+      /* a água que a roda tem de empurrar: cresce com a velocidade; a lâmina fina quase não segura */
+      const peso = sp.m * G * .25, emp = C2D.lim(v / 45, 0, 1.4), seg = f.map(x => peso * .26 * Math.max(0, x - .3) * emp);
+      return { gF: (r[0].g + r[1].g) / 2, gR: (r[2].g + r[3].g) / 2, h: Math.max(r[0].h, r[1].h, r[2].h, r[3].h),
+               seg: seg[0] + seg[1] + seg[2] + seg[3], mz: (seg[0] - seg[1] + seg[2] - seg[3]) * b, fi: Math.max(f[0], f[1], f[2], f[3]) };
+    }
+  };
+  const SECO = Agua.SECO = { gF: 1, gR: 1, mz: 0, h: 0, seg: 0, fi: 0 };
 
   /* ── o carro de cada categoria e época ──
      m (kg com piloto), L entre-eixos, fw peso na frente, h centro de gravidade, comp e larg
@@ -61,7 +135,7 @@
       /* o carro de verdade daquela categoria naquele ano (o catálogo de estilos2d.js); sem a
          categoria, o da série e do nível */
       const ano = opc.ano || P.ano;
-      let est = C2D.Estilos && opc.cat ? C2D.Estilos.daCategoria(opc.cat, ano, P.kart, opc.eq || opc.id) : null;
+      let est = C2D.Estilos && opc.cat ? C2D.Estilos.daCategoria(opc.cat, ano, P.kart, opc.eq || opc.id, opc.num) : null;
       if(!est && C2D.Arte) est = C2D.Arte.estilo(opc.sk || 'f1', ano, opc.nivel || 0, P.kart);
       const dm = est && C2D.Estilos ? C2D.Estilos.dims(est) : null;
       if(dm){ md.comp = Math.max(dm.comp, md.L + .5); md.larg = dm.larg; }
@@ -76,7 +150,7 @@
         /* a inclinação das curvas do oval: a mesma aderência a mais que Prova.perfil dá */
         banco: P.oval ? .35 / k2 : 0
       });
-      sp.Iz = md.m * sp.a * sp.b;
+      sp.Iz = md.m * sp.a * sp.b; sp.ano = ano; sp.sk = opc.sk || 'f1'; sp.nivel = opc.nivel || 0;
       /* o acerto de base, com o que for próprio daquele carro (o kart) */
       sp.aj = Object.assign({}, AJ, md.aj || {});
       sp.estilo = est;
@@ -113,7 +187,7 @@
     /* coloca o carro num ponto da pista, parado e alinhado */
     posicionar(c, P, s, d){
       const p = C2D.Pista.ponto(P, s, d);
-      c.x = c.px = p.x; c.y = c.py = p.y; c.psi = c.ppsi = p.hd; c.vx = c.vy = c.r = c.delta = 0;
+      c.x = c.px = p.x; c.y = c.py = p.y; c.psi = c.ppsi = p.hd; c.vx = c.vy = c.r = c.delta = 0; c.simE = null; c.ax_ = c.ay_ = 0;
       c.i = p.i; const pr = C2D.Pista.projetar(P, c.x, c.y, c.i);
       c.i = pr.i; c.s = pr.s; c.d = pr.d; c.sTot = s < 0 ? pr.s - P.L : pr.s;
     },
@@ -121,6 +195,8 @@
     /* um passo de física. inp: { steer -1..1 (+ esquerda), acel 0..1, freio 0..1 }.
        amb: { w (pista molhada 0..1) } */
     passo(c, P, inp, dt, amb){
+      /* o seu carro na visão 3D anda com a física simcade (simcade2d.js) */
+      if(c.sim){ if(C2D.Sim && C2D.Sim.vale(c)) return C2D.Sim.passo(c, P, inp, dt, amb); c.simE = null; }
       const sp = c.sp, m = sp.m;
       c.px = c.x; c.py = c.y; c.ppsi = c.psi;
       const v = Math.hypot(c.vx, c.vy);
@@ -136,7 +212,7 @@
       const chuva = (1 - .2 * w * (2 - sp.chuva)) * (c.aderPneu || 1);
       /* dano por peça (dano2d.js): rodas e suspensão tiram aderência do eixo; sem ele, o dano geral */
       const dm = c.dm;
-      const muF = (sp.mu * chuva + sp.banco) * PISOS[c.pisoF][0] * (dm ? dm.muF : 1 - .16 * c.dano), muR = (sp.mu * chuva + sp.banco) * PISOS[c.pisoR][0] * (dm ? dm.muR : 1 - .06 * c.dano);
+      let muF = (sp.mu * chuva + sp.banco) * PISOS[c.pisoF][0] * (dm ? dm.muF : 1 - .16 * c.dano), muR = (sp.mu * chuva + sp.banco) * PISOS[c.pisoR][0] * (dm ? dm.muR : 1 - .06 * c.dano);
       const arrastoPiso = (PISOS[c.pisoF][1] + PISOS[c.pisoR][1]) / 2;
 
       /* ── cargas: peso, asa e transferência longitudinal ── */
@@ -147,6 +223,9 @@
       let Fzf = m * G * sp.b / sp.L + DF - m * c.ax * sp.h * aj.transf / sp.L;
       Fzf = lim(Fzf, Fz * .12, Fz * .88);
       const Fzr = Fz - Fzf;
+      /* poças e aquaplanagem: o eixo que flutua perde a aderência (Agua) */
+      const ag = w > .3 ? Agua.eixos(P, w, v, c.s, dF, dR, c) : SECO;
+      muF *= ag.gF; muR *= ag.gR; c.aqua = ag.h; c.agua = ag.fi;
 
       /* ── direção: esterço máximo que cai com a velocidade ── */
       const dmax = C2D.Carro.dmax(c, v, chuva);
@@ -177,7 +256,7 @@
       const re = c.re === true;
       /* na ré o acelerador freia o recuo e o freio empurra para trás */
       const frF = re ? (acel > 0 ? acel : 0) : freio, acF = re ? 0 : acel;
-      const capF = brkCoef * Fzf * PISOS[c.pisoF][0] * chuva * (dm ? dm.freioF : 1), capR = brkCoef * Fzr * PISOS[c.pisoR][0] * chuva * (dm ? dm.freioR : 1);
+      const capF = brkCoef * Fzf * PISOS[c.pisoF][0] * chuva * (dm ? dm.freioF : 1) * ag.gF, capR = brkCoef * Fzr * PISOS[c.pisoR][0] * chuva * (dm ? dm.freioR : 1) * ag.gR;
       const capT = muR * 1.55 * Fzr;
       let Fxf = 0, Fxr = 0;
       c.travF = false; c.patinaR = false;
@@ -224,10 +303,10 @@
       const cd = Math.cos(dl), sd = Math.sin(dl);
       let Fx = Fxr + Fxf * cd - Fyf * sd;
       let Fy = Fyr + Fyf * cd + Fxf * sd;
-      const Mz = sp.a * (Fyf * cd + Fxf * sd) - sp.b * Fyr;
+      const Mz = sp.a * (Fyf * cd + Fxf * sd) - sp.b * Fyr + ag.mz;
       /* arrasto do ar, rolagem e piso (grama e brita seguram) */
       if(v > .05){
-        const Fa = m * sp.drag * (c.dragF || 1) * (dm ? dm.drag : 1) * v * v + m * G * (.012 + arrastoPiso);
+        const Fa = m * sp.drag * (c.dragF || 1) * (dm ? dm.drag : 1) * v * v + m * G * (.012 + arrastoPiso) + ag.seg;
         Fx -= Fa * c.vx / v; Fy -= Fa * c.vy / v * .3;
       }
       const ax = Fx / m, ay = Fy / m;
@@ -303,11 +382,17 @@
         /* o impacto não passa da velocidade do carro (o giro no canto não soma energia que não existe) */
         const imp = Math.min(-vn, c.v * 1.05 + 1);
         c.batida = Math.max(c.batida, imp);
+        /* a força da pior batida: decide fogo e lesão (C2D.Risco, regras2d.js) */
+        c.grave = Math.max(c.grave || 0, C2D.Carro.gravidade(imp, Math.hypot(vxw, vyw)));
         /* o dano vai para as peças daquele canto (dano2d.js); a força entra pelo muro */
         if(!(imp > 2 && C2D.Dano && C2D.Dano.anotar(c, lx, ly, imp, ex * cs + ey * sn, -ex * sn + ey * cs)))
           if(imp > 4) c.dano = Math.min(1, c.dano + (imp - 4) * .012 * (c.danoMult || 1));
       }
     },
+
+    /* a gravidade de uma batida (m/s): a pancada de frente para o obstáculo, mais um terço do que o carro ainda
+       andava ao longo dele. Raspar no muro (pancada fraca) não conta a velocidade, mesmo a 300 km/h */
+    gravidade(imp, v){ return imp + .35 * Math.sqrt(Math.max(0, v * v - imp * imp)) * lim((imp - 6) / 14, 0, 1); },
 
     /* ── toques entre carros ──
        Cada carro é um retângulo. Separação pelo eixo de menor sobreposição (SAT), impulso
@@ -407,6 +492,7 @@
       const okB = imp > 2 && C2D.Dano && C2D.Dano.anotar(B, bX, bY, imp, nx * cb + ny * sb, -nx * sb + ny * cb);
       if(imp > 3){ const dn = (imp - 3) * .015; if(!okA && !A.partes) A.dano = Math.min(1, A.dano + dn * (A.danoMult || 1)); if(!okB && !B.partes) B.dano = Math.min(1, B.dano + dn * (B.danoMult || 1)); }
       A.toque = Math.max(A.toque || 0, imp); B.toque = Math.max(B.toque || 0, imp);
+      A.grave = Math.max(A.grave || 0, imp); B.grave = Math.max(B.grave || 0, imp);
       return imp > 1.5 ? { a: A.id, b: B.id, v: imp } : null;
     },
 

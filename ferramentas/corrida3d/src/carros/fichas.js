@@ -3,6 +3,7 @@
 import { M } from './kit.js';
 
 import { RODA } from './aros.js';
+import { junta } from './junta.js';
 import { FICHAS80 } from './fichas80.js';
 import { FICHAS90 } from './fichas90.js';
 import { FICHAS95 } from './fichas95.js';
@@ -14,7 +15,7 @@ import { FICHAS09 } from './fichas09.js';
 import { FICHAS17 } from './fichas17.js';
 import { FICHAS61 } from './fichas61.js';
 
-export const FICHAS = Object.assign({
+export const FICHAS = junta('fichas', {
   /* Williams FW14B, 1992: desenho em quatro vistas (Auge=mit, Wikimedia Commons, CC BY-SA 4.0) */
   'fw14b': {
     era: 4, ee: 2.92, bitola: [1.803, 1.676], pneus: [.648, .305, .665, .435], roda: RODA.fond5, fim: 3.42,

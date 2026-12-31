@@ -6,14 +6,14 @@
   const C2D = raiz.C2D;
   const PASTA = 'assets/corrida3d/';
   /* a impressão digital do motor: quem escreve é o ferramentas/corrida3d/construir.mjs */
-  const MOTOR = '05e1f77581';
+  const MOTOR = 'f05a664331';
   const CAMERAS = [
     ['tras', 'Atrás do carro'], ['longe', 'Atrás, mais longe'], ['piloto', 'Visão do piloto'], ['camt', 'Câmera T, em cima do carro'],
-    ['bico', 'Câmera no bico'], ['lateral', 'Roda dianteira'], ['re', 'Olhando para trás'], ['tv', 'Câmeras de TV'], ['heli', 'Helicóptero'], ['auto', 'Transmissão automática']
+    ['bico', 'Câmera no bico'], ['lateral', 'Roda dianteira'], ['re', 'Olhando para trás'], ['tv', 'Câmeras de TV'], ['heli', 'Helicóptero'], ['livre', 'Livre: arraste para girar'], ['auto', 'Transmissão automática']
   ];
   /* as que servem para pilotar (a tecla C passa por elas) e as de quem assiste */
   const PILOTAR = ['tras', 'longe', 'piloto', 'camt', 'bico', 'lateral', 'tv'];
-  const ASSISTIR = ['auto', 'tv', 'heli', 'tras', 'longe', 'piloto', 'camt', 'bico', 'lateral', 're'];
+  const ASSISTIR = ['auto', 'tv', 'heli', 'livre', 'tras', 'longe', 'piloto', 'camt', 'bico', 'lateral', 're'];
   const QUALIDADES = [['auto', 'Automática'], ['baixa', 'Leve'], ['media', 'Média'], ['alta', 'Alta'], ['ultra', 'Ultra']];
   const ZOOMS = [.72, .86, 1, 1.18, 1.38];
   const PREF_K = 'vdo_c3d';

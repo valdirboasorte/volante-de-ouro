@@ -7,13 +7,15 @@ import { assento } from './carros/carro.js';
 import { Guarda, estiloReal } from './carros/vestir.js';
 import { abrirReais } from './carros/porta.js';
 import { PainelVivo } from './carros/painelvivo.js';
-import { Cameras, CAMERAS } from './cameras.js';
+import { Cameras, CAMERAS, INTERNAS } from './cameras.js';
 import { Nuvens, Marcas, Chuva, Linha, Destrocos } from './efeitos.js';
 import { Equipe } from './equipe.js';
 import { ambienteDe } from './ambientes.js';
 import { bitsDe } from './carros/soltas.js';
+import { Risco } from './risco.js';
 
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), mod = (a, n) => ((a % n) + n) % n, ang = a => Math.atan2(Math.sin(a), Math.cos(a));
+const PT = new THREE.Vector3();
 const PO = { terra: [.36, .27, .18], brita: [.50, .45, .36], grama: [.26, .22, .14], fumo: [.80, .80, .82], motor: [.10, .10, .11], agua: [.72, .76, .80] };
 const m4 = () => new THREE.Matrix4(), v3 = () => new THREE.Vector3();
 const pausa = () => new Promise(ok => setTimeout(ok, 0));
@@ -30,7 +32,7 @@ export class Corrida3D {
     const reais = abrirReais(op.pasta || 'assets/corrida3d/', op.sk, op.ano || 2024, S.carros.map(c => [c, estiloReal(c.sp && c.sp.estilo, op.ano || 2024, op.sk || 'f1')]), { id: P.id, oval: !!P.oval, comp: P.L || P.n * P.ds, sk: op.sk, camp: S.camp || null }); await M.abrir(P, { progresso: (f, n) => prog(f * .62, n), molhado: this.w, relevo: op.relevo, forcar: op.forcar, grid: Math.max(10, S.carros.length), equipes: eqs, cores, sk: op.sk, ano: op.ano, nivel: op.nivel, semente: op.semente }); this.chuvoso = this.w > .35; await reais;
     const leve = q === 'baixa' || op.leve, medio = q === 'media'; const muitos = S.carros.length > 26; this.guarda = new Guarda(M.oficina, { lado: leve ? 512 : 1024, tela: this.painel() }); M.aquecer();
     let i = 0; for(const c of S.carros){ const r = this.novo(c, { lado: c === S.eu && !op.assistir ? (leve ? 1024 : 2048) : leve || muitos || medio ? 512 : 1024 }); if(!i){ r.k.faltar(4); M.aquecer(); this.aberto = r; } r.k.of.modelo(r.k.d.est, 2); if(!leve || c === S.eu) r.k.preparar(); /* o de longe e o que aparece numa batida também ficam prontos: nada se monta com a corrida andando */ i++; if(i % 2 === 0){ prog(.62 + .30 * i / S.carros.length, 'carros'); await pausa(); } }
-    this.cams = new Cameras(M, P, S); this.cams.usar(this.modo); this.nuvens = new Nuvens(M.cena); this.marcas3 = new Marcas(M.cena); this.chuva = new Chuva(M.cena, leve ? 1600 : 5200); this.traj = new Linha(M.cena); this.destrocos = new Destrocos(M.cena, M.sombra.cena); this.equipe = new Equipe(M.cena, M.sombra.cena);
+    this.cams = new Cameras(M, P, S); this.cams.usar(this.modo); this.nuvens = new Nuvens(M.cena); this.risco = new Risco(M, this.nuvens, P, S); this.marcas3 = new Marcas(M.cena); this.chuva = new Chuva(M.cena, leve ? 1600 : 5200); this.traj = new Linha(M.cena); this.destrocos = new Destrocos(M.cena, M.sombra.cena); this.equipe = new Equipe(M.cena, M.sombra.cena);
     if(S.tipo === 'corrida' && S.regras) this.montarSC(); await M.oficina.pronta();
     prog(.93, 'carros'); /* os primeiros quadros montam os programas da placa de vídeo atrás da cortina */
     this.nuvens.solta(0, -500, 0, 0, 0, 0, .2, .1, 0, PO.fumo, .01); if(this.sc){ this.sc.k.ver(true); this.sc.k.por(this.sc.m.makeTranslation(0, -300, 0), { v: 0 }, 0); }
@@ -56,14 +58,24 @@ export class Corrida3D {
   temPainel(c){ const r = this.carros.get(c); return !!(r && r.k.m.painel); }
   /* mais perto ou mais longe (1 = o normal); balanço da câmera ligado ou não */
   zoomar(z){ this.zoom = lim(+z || 1, .5, 2); if(this.cams) this.cams.zoom = this.zoom; return this.zoom; }
+  girarCamera(dg, da){ if(this.cams) this.cams.girar(dg, da); }
+  /* onde um carro aparece na tela: { x, y } de 0 a 1 e d, a distância como a lente a vê; nada se ele está fora do quadro */
+  naTela(c, alto){
+    const r = this.carros.get(c), cam = this.M && this.M.cam; if(!r || !cam || r.vis === false || !(r.d < 900)) return null;
+    PT.setFromMatrixPosition(r.m); PT.y += alto; PT.project(cam); if(PT.z > 1 || PT.z < -1 || Math.abs(PT.x) > 1.02 || Math.abs(PT.y) > 1.02) return null;
+    return { x: (PT.x + 1) / 2, y: (1 - PT.y) / 2, d: r.d * Math.tan(cam.fov * .008727) / .577 };
+  }
   balancar(b){ if(this.cams) this.cams.balanco = b ? 1 : 0; }
   /* aparelho apertado: desce n degraus (devolve falso quando já não há o que tirar) */
   aliviar(n = 1){
     let fez = false; const M = this.M, q = M.q, D = [() => { this.escala = .87; }, () => { q.feixe = false; this.escala = .76; }, () => { q.ao = false; M.sombra.calma = 1; }, () => { this.escala = .66; this.lodMin = 1; if(M.espelho) M.espelho.cada = 3; }, () => { M.sombra.calma = 2; q.focoTV = false; if(M.espelho) M.espelho.cada = 8; }, () => { this.escala = .56; }];
     for(let k = 0; k < n && (this.alivio || 0) < D.length; k++){ D[this.alivio || 0](); this.alivio = (this.alivio || 0) + 1; fez = true; } if(fez) this.redimensionar(); return fez;
   }
-  usarCamera(id){ if(!CAMERAS.some(c => c[0] === id)) id = 'tras'; this.modo = id; if(this.cams) this.cams.usar(id); return id; }
+  usarCamera(id){ if(!CAMERAS.some(c => c[0] === id) && !INTERNAS.includes(id)) id = 'tras'; this.modo = id; if(this.cams) this.cams.usar(id); return id; }
   proxima(n = 1, lista){ const l = lista || CAMERAS.map(c => c[0]), i = l.indexOf(this.modo); return this.usarCamera(l[mod(i + n, l.length)]); }
+
+  /* o quadro seguinte não tem nada a ver com este (replay, volta à corrida): câmera, fumaça e fogo recomeçam */
+  cortar(){ if(!this.nuvens) return; this.nuvens.limpa(); this.cams.ok = false; this.cam.ok = false; this.risco.esquece(); for(const r of this.carros.values()) r.brasa = 0; }
 
   /* ── a cada passo da física: o que cada carro solta no chão e no ar ── */
   marcar(c){
@@ -79,7 +91,7 @@ export class Corrida3D {
     const fa = (lx, ly, n, k) => { for(let q = 0; q < n; q++){ const p = tr(lx, ly); N.solta(p[0], y0 + .05, -p[1], cs * c.v * k + (R() - .5) * 7, .6 + R() * 3.6, -sn * c.v * k + (R() - .5) * 7, .22 + R() * .5, .012 + R() * .012, 0, [26, 11 + R() * 6, 2.6], 1.6, 2, y0); } };
     if(c.fam === 'aberto' && c.v > 74 && c.piso === PISO.ASF && w < .4 && (this.op.ano || 2000) > 1984 && R() < .05) fa(-sp.b * .5, (R() - .5) * .5, 7, .55);
     if(c.batida > 3) { fa(sp.comp * .3, (R() - .5) * sp.larg, 9, .3); if(R() < .5) joga(0, 0, .1, 1, 1.1, .5, 3, PO.grama, .3, 3); }
-    const Pt = c.partes; if(Pt){ for(const k of ['FE', 'FD', 'TE', 'TD']) if(Pt[k] && Pt[k].solta && c.v > 2 && R() < .6) fa(k[0] === 'F' ? sp.a : -sp.b, (k[1] === 'E' ? 1 : -1) * hw, 3, .5); if(Pt.asaD && Pt.asaD.h < .35 && !Pt.asaD.solta && c.v > 20 && R() < .16) fa(sp.comp / 2 - .2, (R() - .5) * sp.larg * .7, 3, .5); const mot = Pt.carenagem ? (Pt.carenagem.solta ? 0 : Pt.carenagem.h) : 1; if((c.dano > .55 || mot < .4) && c.v > 1 && R() < .4) joga(-sp.b * 1.05, 0, .3, 1.5, 2, .4, 4.6, mot < .2 ? PO.motor : [.42, .42, .44], .45); } else if(c.dano > .55 && c.v > 1 && R() < .4) joga(-sp.b * 1.05, 0, .3, 1.5, 2, .4, 4.6, [.42, .42, .44], .45);
+    const Pt = c.partes; if(Pt){ for(const k of ['FE', 'FD', 'TE', 'TD']) if(Pt[k] && Pt[k].solta && c.v > 2 && R() < .6) fa(k[0] === 'F' ? sp.a : -sp.b, (k[1] === 'E' ? 1 : -1) * hw, 3, .5); if(Pt.asaD && Pt.asaD.h < .35 && !Pt.asaD.solta && c.v > 20 && R() < .16) fa(sp.comp / 2 - .2, (R() - .5) * sp.larg * .7, 3, .5); const mot = Pt.carenagem ? (Pt.carenagem.solta ? 0 : Pt.carenagem.h) : 1; if((c.dano > .55 || mot < .4) && !c.fogo && c.v > 1 && R() < .4) joga(-sp.b * 1.05, 0, .3, 1.5, 2, .4, 4.6, mot < .2 ? PO.motor : [.42, .42, .44], .45); } else if(c.dano > .55 && !c.fogo && c.v > 1 && R() < .4) joga(-sp.b * 1.05, 0, .3, 1.5, 2, .4, 4.6, [.42, .42, .44], .45);
   }
   /* o ponto (x, y) do mundo em (s, d) da pista, partindo do índice conhecido do carro */
   local(x, y, i, o){ const P = this.P, T = this.M.T; let b = mod(i * T.F, T.N), m = 1e18; for(let q = -5; q <= 5; q++){ const j = mod(i * T.F + q, T.N), dx = x - T.X[j], dy = y - T.Y[j], d = dx * dx + dy * dy; if(d < m){ m = d; b = j; } } const h = T.hd[b], dx = x - T.X[b], dy = y - T.Y[b], cs = Math.cos(h), sn = Math.sin(h); o.s = b * T.ds + dx * cs + dy * sn; o.d = -dx * sn + dy * cs; return o; }
@@ -91,8 +103,8 @@ export class Corrida3D {
     let fr = this.carros.get(foco) || this.novo(foco, { lado: 1024 }); const piscar = Math.floor(this.t * 4.2) % 2, noite = M.amb.noite || 0;
     const O = this.oC || (this.oC = {}); const vis = [];
     for(const c of lista){
-      let r = this.carros.get(c); if(!r) r = this.novo(c, { lado: 1024 }); const some = c.recolhido || c.estado !== 'fora' ? !!c.recolhido : false; if(some){ if(r.vis !== false){ r.k.ver(false); r.vis = false; } r.d = 1e9; continue; }
-      const x = c.px + (c.x - c.px) * alfa, y = c.py + (c.y - c.py) * alfa, psi = c.ppsi + ang(c.psi - c.ppsi) * alfa; this.local(x, y, c.i || 0, O); assento(T, x, y, psi, O.s, O.d, r.m); if(c.box) r.m.elements[13] += Equipe.sobe(c, S, this.op.ano || 2000); r.y = r.m.elements[13]; r.d = Math.hypot(x - cam.x, r.y - cam.y, -y - cam.z); const v = c.vx != null ? c.vx : c.v, e = r.e; e.x = x; e.y = y; e.psi = psi; e.s = O.s; e.d = O.d; e.m4 = r.m; e.v = Math.abs(v) < .02 ? 0 : v; e.ax = c.ax || 0; e.ay = c.ay || 0; e.delta = c.delta || 0; e.vx = v * Math.cos(psi) - (c.vy || 0) * Math.sin(psi); e.vy = v * Math.sin(psi) + (c.vy || 0) * Math.cos(psi); e.t = this.t; e.fora = c.piso === C2D.PISO.GRAMA || c.piso === C2D.PISO.BRITA;
+      let r = this.carros.get(c); if(!r) r = this.novo(c, { lado: 1024 }); const some = !!c.recolhido; if(some){ if(r.vis !== false){ r.k.ver(false); r.vis = false; } r.d = 1e9; continue; }
+      const x = c.px + (c.x - c.px) * alfa, y = c.py + (c.y - c.py) * alfa, psi = c.ppsi + ang(c.psi - c.ppsi) * alfa; this.local(x, y, c.i || 0, O); assento(T, x, y, psi, O.s, O.d, r.m); if(c.box) r.m.elements[13] += Equipe.sobe(c, S, this.op.ano || 2000); r.y = r.m.elements[13]; r.d = Math.hypot(x - cam.x, r.y - cam.y, -y - cam.z); const v = c.vx != null ? c.vx : c.v, e = r.e; e.x = x; e.y = y; e.psi = psi; e.s = O.s; e.d = O.d; e.m4 = r.m; e.v = Math.abs(v) < .02 ? 0 : v; e.ax = c.simE ? c.simE.tx : c.ax || 0; e.ay = c.simE ? c.simE.ty : c.ay || 0; e.mole = r.mole || (r.mole = C2D.Sim ? C2D.Sim.mole(c.sp) : 1); e.delta = c.delta || 0; e.vx = v * Math.cos(psi) - (c.vy || 0) * Math.sin(psi); e.vy = v * Math.sin(psi) + (c.vy || 0) * Math.cos(psi); e.t = this.t; e.fora = c.piso === C2D.PISO.GRAMA || c.piso === C2D.PISO.BRITA;
       r.brasa = lim(r.brasa + ((c.freio || 0) * Math.max(0, v - 14) / 60 * 1.5 - .42 * r.brasa) * dt, 0, 1); e.brasa = r.brasa; e.luz = w > .3 || (S.vsc || S.sc) && c.fam === 'aberto' ? piscar : c.fam !== 'aberto' && c.freio > .05 ? 1 : c.fam === 'aberto' && c.ers && c.v > 70 && c.acel > .9 && c.ers.ligado === false ? piscar * .6 : 0; e.farol = noite > .3 || w > .35 ? 1 : 0; e.chuva = w > .3; e.trava = c.travF; const rp = c.sp.rpm ? lim(c.rpm / c.sp.rpm, 0, 1) : 0; e.led = [lim((rp - .62) / .36, 0, 1), rp > .985 ? piscar : 0]; if(c.partes){ const p = c.partes; let sem = null; for(const k of ['FE', 'FD', 'TE', 'TD']) if(p[k] && p[k].solta) (sem = sem || {})[k] = true; e.sem = sem; { let t = null; for(const k of ['FE', 'FD', 'TE', 'TD']) if(p[k] && !p[k].solta && p[k].h < .6) (t = t || {})[k] = 1 - p[k].h / .6; e.torto = t; e.furo = c.furo; } e.perda = (p.asaD && p.asaD.solta || p.bico && p.bico.solta ? 1 : 0) + (p.asaT && p.asaT.solta ? 2 : 0); }
       if(c.marcasDano){ let s = c.marcasDano.length; for(const q of c.marcasDano) s += q.r; if(s !== (r.somaM || 0)){ r.somaM = s; r.k.amassar(c.marcasDano, c.fam === 'fechado'); } }
       if((c.mascara || '') !== (r.masc || '')){ r.masc = c.mascara || ''; r.k.faltar(bitsDe(r.masc)); }
@@ -106,6 +118,7 @@ export class Corrida3D {
     G.uTela.value = C.id === 'tv' || C.id === 'heli' ? Math.max(1, M.cam.position.distanceTo(C.foco) - 5) : 0;
     this.safety(dt); this.equipe.andar(this, vis); if(this.semA !== S.luzes || this.estA !== S.estado){ this.semA = S.luzes; this.estA = S.estado; M.cenario.semaforo(S.estado === 'luzes' ? S.luzes || 0 : 0); }
     if(this.linha && !this.op.assistir) this.traj.andar(T, S, foco, fr.e.x, fr.e.y); else this.traj.o.visible = false;
+    if(!this.ensaio) this.risco.andar(dt, vis); if(this.risco.abalo > .01){ const a = this.risco.abalo * .16 * (this.cams.balanco == null ? 1 : this.cams.balanco); M.cam.position.x += Math.sin(this.t * 71) * a; M.cam.position.y += Math.sin(this.t * 89 + 1) * a; }
     this.nuvens.andar(dt, M.cam.position); this.marcas3.andar(); this.chuva.andar(dt, this.cams.vel, this.cams.coberta() ? 0 : this.chove || 0, M.cam.fov); this.destrocos.andar(this.ensaio || S.detritos, this.oPiso || (this.oPiso = (x, y) => this.pisoLivre(x, y)), this.oDono || (this.oDono = id => { for(const r of this.carros.values()) if(r.c.id === id) return r.k; return null; })); this.lampadas(M.cam.position, C.foco);
     const cen = this.tmp[0].set(0, .62, 0).applyMatrix4(fr.m); M.quadro(dt, C.foco, { corte: C.corte, esconde: this.semReflexo(fr, vis), centro: cen, movimento: dt > 0 ? C.movimento * (this.op.borrao === false ? 0 : 1) / (this.ritmo || 1) : 0, foco: M.q.focoTV === false ? null : C.dof, tele: tele > 1.2 });
     this.tempos.length = 0; this.msJS = (this.msJS || 0) * .95 + (performance.now() - t0) * .05;
@@ -130,5 +143,5 @@ export class Corrida3D {
     if(!this.sc) this.montarSC(); if(!this.sc.vis){ this.sc.k.ver(true); this.sc.vis = true; }
     const L = P.L, u = mod(this.scS, L) / P.ds, i = Math.floor(u) % P.n, j = (i + 1) % P.n, f = u - Math.floor(u), x = P.linha.x[i] + (P.linha.x[j] - P.linha.x[i]) * f, y = P.linha.y[i] + (P.linha.y[j] - P.linha.y[i]) * f, k = (i + 3) % P.n, l = (i + 4) % P.n, h0 = Math.atan2(P.linha.y[k] - P.linha.y[i], P.linha.x[k] - P.linha.x[i]), h1 = Math.atan2(P.linha.y[l] - P.linha.y[j], P.linha.x[l] - P.linha.x[j]), hd = h0 + ang(h1 - h0) * f; const O = this.local(x, y, i, {}); assento(this.M.T, x, y, hd, O.s, O.d, this.sc.m); if(!this.sc.vis){ this.sc.k.ver(true); this.sc.vis = true; } this.sc.k.por(this.sc.m, { v: this.scV || 0, delta: 0, t: this.t, luz: 1, farol: .8 + .8 * (Math.floor(this.t * 6) % 2), giro: Math.floor(this.t * 5) % 2 }, dt);
   }
-  fim(){ this.cv.removeEventListener('webglcontextlost', this.perdeu); for(const x of ['nuvens', 'marcas3', 'chuva', 'traj', 'destrocos', 'equipe', 'guarda']) if(this[x]) this[x].fim(); this.pv && this.pv.fim(); if(this.M){ this.M.oficina && this.M.oficina.fim(); this.M.fim(); const g = this.M.r.getContext(), e = g.getExtension('WEBGL_lose_context'); if(e && !this.caiu) e.loseContext(); } this.carros.clear(); this.M = null; }
+  fim(){ this.cv.removeEventListener('webglcontextlost', this.perdeu); if(this.risco) this.risco.fim(); for(const x of ['nuvens', 'marcas3', 'chuva', 'traj', 'destrocos', 'equipe', 'guarda']) if(this[x]) this[x].fim(); this.pv && this.pv.fim(); if(this.M){ this.M.oficina && this.M.oficina.fim(); this.M.fim(); const g = this.M.r.getContext(), e = g.getExtension('WEBGL_lose_context'); if(e && !this.caiu) e.loseContext(); } this.carros.clear(); this.M = null; }
 }

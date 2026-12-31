@@ -30,6 +30,31 @@
     return v;
   }
 
+  /* as mesmas velocidades contando com a água (carro2d.js, Agua): onde o pneu deste carro flutua, a curva
+     dá menos e a freada começa antes. Vale para a IA, para o freio assistido e para as cores da linha.
+     A conta é refeita só quando a chuva, o pneu ou o desgaste mudam de degrau */
+  function comAgua(P, base, c, w){
+    const A = C2D.Agua, fis = P.fis; if(!A || !fis || w <= .3 || C2D.IA.semAgua) return base;
+    const tipo = A.pneu(c, P, w), gasto = Math.min(4, Math.round((c.pneu ? c.pneu.gasto : 0) * 4)) / 4, wq = Math.round(w * 20) / 20;
+    const chave = tipo + gasto + '|' + wq, g = P._iaAgua = P._iaAgua || new Map(); let m = g.get(base); if(!m) g.set(base, m = new Map());
+    if(m.has(chave)) return m.get(chave);
+    const n = P.n, L = P.linha, k = L.k, ds = L.ds, f = P.f || 1, v = Float32Array.from(base), fi = new Float32Array(n), G = C2D.G, lam = A.lamina(wq), poca = A.mapa(P); let algum = false;
+    const mu = fis.mu * f * .8 + (P.oval ? .35 : 0), aero = fis.aero * f * .85, b0 = fis.b0 * f * .82;
+    for(let i = 0; i < n; i++){
+      const s = i * P.ds, x = poca[i] < 0 ? lam : Math.max(A.filme(P, s, L.e[i], wq), A.filme(P, s, L.e[i] + .8, wq), A.filme(P, s, L.e[i] - .8, wq)); fi[i] = x;
+      if(x < .02 || v[i] <= A.flutua(tipo, gasto, x)) continue;
+      algum = true;
+      /* na curva: até a velocidade em que o pneu ainda segura o que ela pede, com uma folga */
+      while(v[i] > 12 && v[i] * v[i] * Math.abs(k[i]) > G * (mu + aero * v[i] * v[i]) * A.roda(x, v[i], tipo, gasto).g * .92) v[i] -= .5;
+    }
+    if(algum) for(let p = 0; p < 2; p++) for(let i = n - 1; i >= 0; i--){
+      const j = (i + 1) % n, u = v[j], uso = Math.min(1, u * u * Math.abs(k[j]) / (G * (mu + aero * u * u)));
+      const ag = A.roda(fi[i], u, tipo, gasto).g, freia = Math.max(.8, G * (b0 + aero * 1.1 * u * u) * .97 * ag * (1 - Math.pow(uso, 1.5) * NA_CURVA)), l = Math.sqrt(u * u + 2 * freia * ds[i]);
+      if(v[i] > l) v[i] = l;
+    }
+    const r = algum ? v : base; if(m.size > 40) m.clear(); m.set(chave, r); return r;
+  }
+
   const semAsa = P => !!P.fis && P.fis.aero < 5e-5;
   /* vem aí, nos próximos 2,5 s, uma curva que já pede quase todo o pneu? Por fora dela não se passa ninguém */
   function curvaRapida(c, P, v){
@@ -81,6 +106,32 @@
     return false;
   }
 
+  /* saindo do zero ou bem devagar, com alguém parado à frente (não largou, rodou, bateu na primeira curva): contorna.
+     Escolhe cedo o lado com pista livre e, se já está em cima dele, espera com espaço para virar. Antes só quem
+     vinha acima de 43 km/h sabia desviar, e na largada a fila inteira parava atrás de um carro parado. */
+  function contorna(ia, c, P, o, g, lista, out){
+    const L = P.L, meia = P.meia, wc = c.sp.larg, meioC = (o.sp.comp + c.sp.comp) / 2;
+    const livre = l => {
+      const alvo = o.d + l * ((o.sp.larg + wc) / 2 + .8);
+      if(Math.abs(alvo) > meia - wc / 2 - .1) return -1;
+      let nota = 10 - Math.abs(alvo - c.d) * 1.2 + (ia.lado === l && ia.t <= ia.ladoAte ? 3 : 0);
+      for(const x of lista){
+        if(x === c || x === o || naoConta(c, x)) continue;
+        const dsp = ((x.sTot - c.sTot) % L + L * 1.5) % L - L / 2, comp = (x.sp.comp + c.sp.comp) / 2;
+        if(dsp < -comp - 1 || dsp > g + meioC + comp + 6 || Math.abs(x.d - alvo) > (x.sp.larg + wc) / 2 + .15) continue;
+        nota -= x.v > c.v + 1 ? 2 : x.v > 3 ? 4 : 9; /* quem anda sai da frente; outro parado ali fecha o caminho */
+      }
+      return nota;
+    };
+    const e = livre(1), d = livre(-1); if(Math.max(e, d) <= 0) return false;
+    const lado = e >= d ? 1 : -1; ia.lado = lado; ia.ladoAte = ia.t + 1.2;
+    out.lado = o.d + lado * ((o.sp.larg + wc) / 2 + .8); out.desvia = true;
+    const falta = (o.sp.larg + wc) / 2 + .3 - (c.d - o.d) * lado;
+    if(falta > 0){ out.vMax = Math.min(out.vMax, Math.max(1.6, 2 + (g - 1.2) * .9)); if(g < .9) out.segue = { g, v: 0 }; }
+    else out.vMax = Math.min(out.vMax, 16);
+    return true;
+  }
+
   /* quanto anda um carro avariado em relação ao inteiro: um raspão na asa custa pouco;
      sem a asa ou com a suspensão torta, muito. É o que o piloto alivia para não perder o carro */
   function folego(c){
@@ -91,6 +142,7 @@
 
   C2D.IA = {
     perfil: perfilIA,
+    comAgua,
     folego,
     /* opc: { ritmo (fração do limite, 0.9..1), erroFreio (m), ruido (m), semente } */
     criar(opc){
@@ -186,6 +238,7 @@
           return naMinhaFaixa(out, naFaixa, frente, c);
         }
         const quero = (P.seco.v[c.i] * ia.ritmo / (c.k || 1));
+        if(o.v < 3 && v <= 12 && g < 24 && !amb.semPassar && !c.box && c.estado !== 'chegou' && (c.teto == null || c.teto > 1e6) && o.sTot > c.sTot && contorna(ia, c, P, o, g, lista, out)) return out;
         const maisRapido = quero > o.v + .6 || v > o.v + 1.5 || lapeado;
         /* começar a ultrapassagem: com vantagem clara (embalado no vácuo, o outro bem mais lento ou uma volta
            atrás), na reta ou chegando na freada; no meio da curva ninguém se atira por dentro */
@@ -305,13 +358,13 @@
          Acelera até a velocidade possível aqui; freia quando a desaceleração necessária
          para chegar à velocidade possível mais adiante encosta na que o carro tem.
          O erro no ponto de freada (dificuldade) é um engano nessa conta. */
-      const prof = perfilIA(P, w > .3);
+      const prof = comAgua(P, perfilIA(P, w > .3), c, w);
       /* carro avariado (asa quebrada, suspensão torta, freio ruim): o piloto alivia e leva o carro até o box */
       const dm = c.dm, avaria = dm ? Math.min(dm.aF, dm.aR, dm.muF, dm.muR, dm.freioF, dm.freioR) : 1;
       const kk = ia.ritmo / (c.k || 1) * (1 - Math.min(.06, foraLinha * .012)) * (c.potencia != null && c.potencia < 1 ? .5 : 1) * folego(c);
       const lead = Math.max(1, Math.round(v * .05 / P.ds));
       const vAqui = Math.min(prof[(ia0 + lead) % n] * kk * Math.sqrt(c.aderPneu || 1), tr.vMax, c.teto || Infinity, ia.vBox || Infinity);
-      const capFreio = C2D.G * (sp.b0 * (1 - .18 * w) + 1.1 * sp.aero * v * v) * .9 * (1 + (ia.erroFreio || 0)) * (avaria < .98 ? .6 + .4 * avaria : 1);
+      const capFreio = C2D.G * (sp.b0 * (1 - .18 * w) + 1.1 * sp.aero * v * v) * .9 * (1 + (ia.erroFreio || 0)) * (avaria < .98 ? .6 + .4 * avaria : 1) * (c.aqua ? C2D.Agua.roda(c.agua, v, C2D.Agua.pneu(c, P, w), c.pneu ? c.pneu.gasto : 0).g : 1);
       let pede = 0;
       const espremido = !ia.livre && Math.abs(ia.off || 0) > 1, capLat = C2D.G * (sp.mu * (1 - .2 * w) + sp.banco) * .94 * (c.aderPneu || 1), aeroG = C2D.G * sp.aero * .94;
       const alcance = Math.min(n - 1, Math.ceil((v * v / (2 * Math.max(5, capFreio * .6)) + 10) / P.ds));

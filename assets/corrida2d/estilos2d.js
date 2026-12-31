@@ -432,6 +432,7 @@
     'tatuus-ft50': { f: 'formula', base: 'f1-2012', over: { asaT: { x: -2.0, prof: .34, larg: .8, el: 2 }, barge: false }, nome: 'Tatuus FT-50 (Toyota Racing Series)', dims: [4.4, 1.75] },
     'msv-016': { f: 'formula', base: 'f1-2012', over: { asaT: { x: -2.05, prof: .36, larg: .82, el: 2 }, barge: false }, nome: 'Tatuus MSV F3-016 (BRDC F3)', dims: [4.5, 1.78] },
     'msv-022': { f: 'formula', base: 'f3', over: { asaT: { x: -2.0, prof: .36, larg: .84, el: 2 } }, nome: 'Tatuus MSV-022 (GB3, halo)', dims: [4.6, 1.8] },
+    'msv-025': { f: 'formula', base: 'f3', over: { asaT: { x: -2.05, prof: .38, larg: .86, el: 2 } }, nome: 'Tatuus MSV GB3-025 (GB3, halo)', dims: [5.0, 1.8] },
     'fr-1995': { f: 'formula', base: 'f1-1988', over: { airbox: true, asaD: { x: 2.25, prof: .26, larg: 1.4, el: 1, placas: .35, baixo: true }, asaT: { x: -1.85, prof: .34, larg: .8, el: 1 } }, nome: 'Fórmula Renault dos anos 90 (Tatuus RC, Martini MK)', dims: [4.0, 1.75] },
     'fbmw-old': { f: 'formula', base: 'f1-1988', over: { airbox: true, asaD: { x: 2.15, prof: .24, larg: 1.35, el: 1, placas: .3, baixo: true }, asaT: { x: -1.8, prof: .32, larg: .76, el: 1 } }, nome: 'Formel ADAC / Fórmula BMW Júnior (anos 90)', dims: [3.9, 1.7] },
     'atlantic-2000': { f: 'formula', base: 'f2-2005', over: { asaT: { x: -2.05, prof: .38, larg: .9, el: 2 } }, nome: 'Fórmula Atlantic (Ralt RT41, Swift 008.a)', dims: [4.45, 1.85] },
@@ -514,8 +515,8 @@
     'omega': { f: 'carroceria', p: { nariz: .6, traseira: .9, cab: [.15, -1.0, .74], farois: 'finos', asa: 'spoiler' }, nome: 'Chevrolet Omega (Stock Car 1994–1999)', dims: [4.85, 1.85] },
     'stock-2000': { f: 'carroceria', p: { nariz: .55, traseira: .88, cab: [.15, -.85, .76], farois: 'finos', asa: 'asa', splitter: true }, nome: 'Stock Car de silhueta (Vectra, Astra, 2000–2008)', dims: [4.7, 1.9] },
     'stock-2009': { f: 'carroceria', p: { nariz: .5, traseira: .88, cab: [.15, -.85, .76], farois: 'finos', asa: 'asa', splitter: true, paralamas: .04 }, nome: 'Stock Car (Peugeot 408, Cruze, Corolla, 2009–2019)', dims: [4.75, 1.95] },
-    'stock-2020': { f: 'carroceria', p: { nariz: .5, traseira: .86, cab: [.15, -.85, .76], farois: 'finos', asa: 'asa', splitter: true, paralamas: .06, respiros: true }, nome: 'Stock Car (Corolla e Cruze, 2020–2023)', dims: [4.8, 1.95] },
-    'stock-suv': { f: 'carroceria', p: { nariz: .45, traseira: .92, cab: [.35, -1.25, .8], vidroT: .25, farois: 'finos', asa: 'asa', splitter: true, paralamas: .08, respiros: true }, nome: 'Stock Car de SUV (Tracker, Corolla Cross, 2024 em diante)', dims: [4.7, 2.0] },
+    'stock-2020': { f: 'carroceria', p: { nariz: .5, traseira: .86, cab: [.15, -.85, .76], farois: 'finos', asa: 'asa', splitter: true, paralamas: .06, respiros: true }, nome: 'Stock Car (Corolla e Cruze, 2020–2024)', dims: [4.8, 1.95] },
+    'stock-suv': { f: 'carroceria', p: { nariz: .45, traseira: .92, cab: [.35, -1.25, .8], vidroT: .25, farois: 'finos', asa: 'asa', splitter: true, paralamas: .08, respiros: true }, nome: 'Stock Car de SUV (Tracker, Corolla Cross e Eclipse Cross, 2025 em diante)', dims: [4.7, 2.0] },
     'stock-light': { f: 'carroceria', p: { nariz: .55, traseira: .88, cab: [.15, -.85, .76], farois: 'finos', asa: 'asa', splitter: true }, nome: 'Stock Light / Stock Series', dims: [4.7, 1.9] },
     'turismo-nac': { f: 'carroceria', p: { nariz: .5, traseira: .98, cab: [.05, -.85, .8], vidroT: .3, farois: 'finos', asa: 'spoiler' }, nome: 'Turismo Nacional (hatch: Gol, Onix, HB20)', dims: [4.0, 1.75] },
     'marcas-80': { f: 'carroceria', p: { nariz: .75, traseira: .95, cab: [.05, -.85, .76], vidroT: .3, farois: 'retos', asa: 'nenhuma', tetoCor: 'cor' }, nome: 'Marcas e Pilotos dos anos 80 (Gol, Passat, Escort, Monza)', dims: [4.1, 1.62] },
@@ -558,6 +559,7 @@
     'lmp-2005': { f: 'prototipo', p: { aberto: true, bico: .3, paralama: .98, meio: .6, cauda: .85, asa: 'baixa', farois: 'pares', cabX: .05, elementos: 2 }, nome: 'LMP aberto (Lola B05, Courage, Audi R10)', dims: [4.65, 2.0] },
     'lmp1': { f: 'prototipo', p: { bico: .3, paralama: 1, meio: .55, cauda: .85, asa: 'baixa', farois: 'barra', barbatana: true, cabC: .8, cabW: .44, elementos: 2 }, nome: 'LMP1 híbrido (Audi R18, Porsche 919, Toyota TS050)', dims: [4.65, 1.9] },
     'lmp2-2011': { f: 'prototipo', p: { bico: .32, paralama: .98, meio: .58, cauda: .85, asa: 'baixa', farois: 'pares', barbatana: true, cabC: .78, cabW: .42 }, nome: 'LMP2 (Oreca 03, HPD ARX, Zytek, 2011–2016)', dims: [4.65, 1.95] },
+    'lmp3': { f: 'prototipo', p: { bico: .3, paralama: 1, meio: .58, cauda: .85, asa: 'baixa', farois: 'pares', barbatana: true, cabC: .8, cabW: .44 }, nome: 'LMP3 (Ligier JS P3 e JS P320, Duqueine, Ginetta)', dims: [4.6, 1.9] },
     'lmp2': { f: 'prototipo', p: { bico: .3, paralama: 1, meio: .58, cauda: .85, asa: 'baixa', farois: 'barra', barbatana: true, cabC: .8, cabW: .44 }, nome: 'Oreca 07 / Ligier JS P217 (LMP2)', dims: [4.75, 1.9] },
     'dp': { f: 'prototipo', p: { bico: .7, paralama: .96, meio: .9, cauda: .95, asa: 'alta', farois: 'pares', cabC: .9, cabW: .52, cabX: .04, tomadas: true }, nome: 'Daytona Prototype (Riley, Dallara DP)', dims: [4.6, 1.95] },
     'dpi': { f: 'prototipo', p: { bico: .3, paralama: 1, meio: .58, cauda: .85, asa: 'baixa', farois: 'barra', barbatana: true, cabC: .8, cabW: .44 }, nome: 'DPi (Cadillac, Acura ARX-05, Mazda RT24-P)', dims: [4.75, 1.95] },
@@ -595,7 +597,7 @@
     f3: ate([2024, 'f3-2019'], [9999, 'f3-2025']), gp3: ate([2012, 'gp3-10'], [2015, 'gp3-13'], [9999, 'gp3-16']),
     f3_euro_fia: F3, f3_euroseries: F3, f3_euro_7584: F3, f3_brit: F3, f3_alema: F3, f3_italiana: F3, f3_japao: F3n, f3_sudam: F3n, f3_brasil: F3n,
     euroformula: ate([2011, 'f3-2005'], [2018, 'f3-2016'], [9999, 'dallara-320']), sf_lights: ate([9999, 'dallara-320']),
-    gb3: ate([2021, 'msv-016'], [9999, 'msv-022']), eurocup3: ate([9999, 'tatuus-t318']), frec: ate([9999, 'tatuus-t318']),
+    gb3: ate([2021, 'msv-016'], [2024, 'msv-022'], [9999, 'msv-025']), eurocup3: ate([9999, 'tatuus-t318']), frec: ate([9999, 'tatuus-t318']),
     fr_eurocup: FR2, fr_uk: FR2, fr_nec: FR2, fr_alps: FR2, fr_brasil: FR2,
     frme: ate([9999, 'tatuus-t318']), fram: ate([2023, 'ligier-f3'], [9999, 'tatuus-t318']), frjp: ate([9999, 'dome-f111']), froc: ate([2019, 'tatuus-ft50'], [9999, 'tatuus-ft60']), frin: ate([9999, 'tatuus-t318']),
     fbmw_adac: ate([2001, 'fbmw-old'], [9999, 'mygale-fb02']), fbmw_europe: ate([9999, 'mygale-fb02']), fbmw_uk: ate([9999, 'mygale-fb02']), fbmw_usa: ate([9999, 'mygale-fb02']),
@@ -613,7 +615,7 @@
     ip2000: ate([2017, 'star-mazda'], [9999, 'pm18']), usf2000: ate([2016, 'usf-vandiemen'], [2021, 'tatuus-usf17'], [9999, 'tatuus-usf22']), usf_juniors: ate([9999, 'ligier-f422']),
     nascar_cup: ate([1959, 'cup-1950'], [1968, 'cup-1965'], [1970, 'cup-aero'], [1980, 'cup-1975'], [1991, 'cup-1985'], [2006, 'cup-1995'], [2010, 'cup-cot'], [2021, 'cup-gen5'], [9999, 'cup-nextgen']),
     nascar_xfinity: ate([1991, 'cup-1985'], [2010, 'cup-1995'], [9999, 'xfinity']), nascar_truck: ate([9999, 'truck']), arca: ate([1959, 'cup-1950'], [1970, 'cup-1965'], [1980, 'cup-1975'], [1991, 'cup-1985'], [2014, 'cup-1995'], [9999, 'arca']),
-    stock_car: ate([1993, 'opala'], [1999, 'omega'], [2008, 'stock-2000'], [2019, 'stock-2009'], [2023, 'stock-2020'], [9999, 'stock-suv']),
+    stock_car: ate([1993, 'opala'], [1999, 'omega'], [2008, 'stock-2000'], [2019, 'stock-2009'], [2024, 'stock-2020'], [9999, 'stock-suv']),
     stock_light: ate([2008, 'omega'], [9999, 'stock-light']), turismo_nac: ate([9999, 'turismo-nac']), porsche_br: ate([2012, 'porsche-old'], [9999, 'porsche']), marcas_br: ate([1999, 'marcas-80'], [9999, 'marcas-br']),
     porsche_supercup: ate([2012, 'porsche-old'], [9999, 'porsche']),
     dtm: ate([1992, 'dtm-grupoA'], [1996, 'dtm-itc'], [2011, 'dtm-2000'], [2020, 'classe1'], [9999, ['gt3', 'gt3', 'gt3-gt', 'gt3-911']]),
@@ -692,8 +694,74 @@
     ['Endurance e protótipos', /^(barchetta|sport-|grupoC|gtp|wsc|lmp|dp|hyper|lmdh|canam)/],
     ['Kart', /^kart/]
   ];
+  /* as provas de várias classes (IMSA, WEC, ELMS...) e os grids de GT: o carro de cada equipe naquele
+     ano, pelo nome do modelo no banco histórico, diz a carroceria dele. Sem isto o Corvette GT e o
+     LMP2 largavam na IMSA com o corpo do protótipo da classe principal. */
+  const MISTOS = { imsa: 1, wec: 1, elms: 1, asian_lms: 1, alms: 1, grand_am: 1 };
+  const POR_MODELO = [
+    [/499P|GR010|TR010|9X8|Valkyrie|Vanwall|Tipo 6|SCG 007/i, () => 'hyper'],
+    [/Porsche 963|V-Series\.R|V-LMDh|M Hybrid V8|A424|SC63|ARX-06|GMR-001/i, () => 'lmdh'],
+    [/Riley Mk\. ?30/i, () => 'lmp2'],
+    [/DPi|RT24-P|ARX-05|Corvette DP|Riley|Coyote|919|TS0[345]0|R18|R1[05] |908|GT-R LM|DeltaWing|A480|R-?One|R13|CLM|BR1|G60-LT/i, () => null],
+    [/JS ?P3|LMP3|-P3|Duqueine|Norma M30|ADESS|Wolf GB08/i, () => 'lmp3'],
+    [/Oreca 07|P217|Aurus|A470/i, () => 'lmp2'],
+    [/Oreca (0[35]|FLM)|JS ?P2|Morgan LMP2|Gibson 015|ARX-0[134]|A4[56]0|Zytek|Lola B(08|1\d)\/[48]|BR01|Dome S|LMP2|LS3 6\.2|HR28TT|VK45DE/i, a => a > 2016 ? 'lmp2' : 'lmp2-2011'],
+    [/911|Porsche 99\d|Cayman|Porsche (M97|[34]\.\d+ ?L F)/i, () => 'gt3-911'],
+    [/Ferrari|McLaren|Hurac|Gallardo|Murci|Temerario|Lamborghini|Corvette|Audi R8|NSX|Ford GT\b|Ford GT1|Maserati|Saleen|Spyker/i, () => 'gt3-gt'],
+    [/Mercedes|BMW|Vantage|DBR|Mustang|Lexus|Viper|GT-R|Camaro|Bentley|Jaguar|Lotus|Ginetta G[2345]|Supra|Panoz|RX-8|Pontiac G|KTM|Nissan 3[57]0Z|GT86|Mosler|Chevron|Marcos|Subaru/i, () => 'gt3']
+  ];
+  const modelos = {};
+  /* o modelo do banco histórico: primeiro o da equipe com aquele número, depois o primeiro da equipe */
+  function modeloDe(id, ano, eq, num){
+    if(typeof HIST === 'undefined' || !HIST.T || !eq) return null;
+    const ch = id + ':' + ano;
+    let m = modelos[ch];
+    if(!m){
+      m = modelos[ch] = {};
+      const t = HIST.T[id] && HIST.T[id][ano];
+      if(t && t[5]) for(const q of String(t[5]).split('|')){
+        const [, e, k, n] = q.split(','); if(!e || !k) continue;
+        /* só o carro: o motor do Mustang GT3 também se chama Coyote */
+        const nome = HIST.E[parseInt(e, 36)], car = String(HIST.K[parseInt(k, 36)] || '').split(' · ')[0]; if(!nome || !car) continue;
+        if(!m[nome]) m[nome] = car;
+        if(n && !m[nome + '#' + n]) m[nome + '#' + n] = car;
+      }
+    }
+    return (num != null && m[eq + '#' + num]) || m[eq] || null;
+  }
+  /* o número de verdade de cada piloto naquele ano. Vale quando ele está na equipe do banco histórico;
+     quem mudou de equipe na carreira só leva o número junto na F1 de 2014 em diante, em que ele é do piloto. */
+  const pilotos = {}, COMUNS = /^(racing|team|scuderia|formula|motorsports?|sports?|grand|prix|engineering|the|with|and|by|f1|one)$/;
+  const chaveNome = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const palavras = x => chaveNome(x).split(/[^a-z0-9]+/).filter(w => w.length > 1 && !COMUNS.test(w));
+  const mesmaEquipe = (a, b) => { if(a === b) return true; const x = palavras(a), y = palavras(b); return x.length > 0 && y.length > 0 && (x.every(w => y.includes(w)) || y.every(w => x.includes(w)) || x[0] === y[0] && x[0].length > 3); };
+  function numeroDe(id, ano, nome, eq){
+    if(typeof HIST === 'undefined' || !HIST.T || !nome) return null;
+    const ch = id + ':' + ano;
+    let m = pilotos[ch];
+    if(!m){
+      m = pilotos[ch] = new Map();
+      const t = HIST.T[id] && HIST.T[id][ano];
+      if(t && t[5]) for(const q of String(t[5]).split('|')){
+        const [p, e, , n] = q.split(','); if(!p || !/^\d{1,3}$/.test(n || '')) continue;
+        const [inteiro, , jogo] = String(HIST.P[parseInt(p, 36)] || '').split('|'), v = { eq: e ? HIST.E[parseInt(e, 36)] || '' : '', n };
+        for(const k of new Set([chaveNome(inteiro), chaveNome(jogo)])) if(k){ if(!m.has(k)) m.set(k, []); m.get(k).push(v); }
+      }
+    }
+    const l = m.get(chaveNome(nome)); if(!l) return null;
+    const c = l.find(v => mesmaEquipe(v.eq, eq)) || (id === 'f1' && ano > 2013 ? l.find(v => v.n !== '1') : null);
+    /* o zero da frente faz parte do número: o 01 da Ganassi e o 04 da CrowdStrike */
+    return c ? c.n[0] === '0' ? c.n : +c.n : null;
+  }
   C2D.Estilos = {
-    DEF, POR_CAMP, POR_NOME, GRUPOS,
+    DEF, POR_CAMP, POR_NOME, GRUPOS, modeloDe, numeroDe,
+    /* a carroceria pelo modelo (null: a da classe principal) */
+    peloModelo(id, ano, eq, num){
+      if(ano < 2006) return null;
+      const car = modeloDe(id, ano, eq, num); if(!car) return null;
+      for(const [rx, f] of POR_MODELO) if(rx.test(car)){ const k = f(ano); return k && DEF[k] ? k : null; }
+      return null;
+    },
     grupoDe(est){ const g = GRUPOS.find(([, rx]) => rx.test(est)); return g ? g[0] : 'Outros'; },
     /* em que campeonatos (e de que ano a que ano) cada carro correu: { est: [{ id, n, de, ate }] } */
     usos(){
@@ -718,12 +786,12 @@
     anoDe(est){ const l = (C2D.Estilos.usos()[est] || []).slice().sort((a, b) => (b.ate - b.de) - (a.ate - a.de))[0]; return l ? Math.round((l.de + l.ate) / 2) : 2024; },
     /* o estilo do carro de uma categoria (nome da escada ou campeonato do catálogo) num ano */
     /* chave: a equipe (nos grids mistos, como o hipercarro LMH/LMDh e a GT3, cada equipe tem o seu modelo) */
-    daCategoria(cat, ano, kart, chave){
+    daCategoria(cat, ano, kart, chave, num){
       const um = k => Array.isArray(k) ? k[A().hash(chave || '') % k.length] : k;
       if(kart && !(cat && /Kart/i.test(cat))) return KART(ano);
       let id = null;
       try { if(cat && typeof campDaCat === 'function') id = campDaCat(cat, ano); } catch(e){}
-      if(id && POR_CAMP[id]) return um(POR_CAMP[id](ano));
+      if(id && POR_CAMP[id]){ const k = POR_CAMP[id](ano); return (MISTOS[id] || Array.isArray(k)) && C2D.Estilos.peloModelo(id, ano, chave, num) || um(k); }
       if(cat) for(const [rx, f] of POR_NOME) if(rx.test(cat)) return um(f(ano));
       return null;
     },

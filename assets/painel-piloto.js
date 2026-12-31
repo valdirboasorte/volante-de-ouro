@@ -240,7 +240,7 @@
     const sea = S.season, nx = proxima();
     if(!nx){
       if(S.retired){
-        const razao = { acidente: 'Um acidente encerrou sua carreira.', semdinheiro: 'O dinheiro acabou antes do talento.',
+        const razao = { acidente: 'Um acidente encerrou sua carreira.', morte: 'Você morreu no acidente.', semdinheiro: 'O dinheiro acabou antes do talento.',
           semvaga: 'Nenhuma equipe ofereceu um lugar no grid.', escolha: 'Você pendurou o capacete.' }[S.fimRazao] || 'Você não corre mais.';
         return `<section class="chx-p chx-prox pp-prox pp-fim" aria-label="Carreira encerrada"><h2>Carreira encerrada</h2>
           <p>${esc(razao)}</p><p>Daqui em diante você só acompanha os números e o retrospecto.</p>${acoes(true)}</section>`;

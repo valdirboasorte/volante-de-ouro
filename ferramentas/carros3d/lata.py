@@ -233,12 +233,12 @@ def casca(trilhos, n, duro=None, da=None, db=None, passo=.055, q=1., extra=(), j
     linhas.append(G[-1]); return np.array(linhas).transpose(1, 0, 2), idx
 
 
-def rosto(borda, perfil, nt=12, q=1., n=3., frente=True):
+def rosto(borda, perfil, nt=12, q=1., n=3., frente=True, reto=False):
     """a frente (ou a traseira) do carro: fecha a boca da casca. borda: a primeira (ou última) linha da grade;
     perfil: a linha do meio vista de lado [[z, d]...] de cima para baixo; n: quanto a chapa é reta antes de dobrar no canto"""
     B = np.asarray(borda, float); pf = np.asarray(perfil, float); o = np.argsort(pf[:, 0]); fd = makima(pf[o, 0], pf[o, 1]); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(B, axis=0), axis=1))]; s /= s[-1]; zc = pf[0, 0] + (pf[-1, 0] - pf[0, 0]) * s; dc = fd(zc); nt = max(4, int(round(nt * max(.4, q)))); t = np.sin(np.linspace(0, 1, nt + 1) * PI / 2) ** 1.0; nn = curva(n)(zc) if not np.isscalar(n) else np.full(len(zc), float(n)); G = []
     for u in t:
-        g = u ** nn; G.append(np.c_[dc + (B[:, 0] - dc) * g, B[:, 1] * u, zc + (B[:, 2] - zc) * u ** 1.5])
+        g = u ** nn; z = zc + (B[:, 2] - zc) * u ** 1.5; G.append(np.c_[fd(np.clip(z, pf[o[0], 0], pf[o[-1], 0])) + (B[:, 0] - fd(np.clip(B[:, 2], pf[o[0], 0], pf[o[-1], 0]))) * g if reto else dc + (B[:, 0] - dc) * g, B[:, 1] * u, z])   # reto: os vincos da frente e da tampa correm na horizontal
     G = np.array(G).transpose(1, 0, 2); G[:, -1] = B; return G
 
 

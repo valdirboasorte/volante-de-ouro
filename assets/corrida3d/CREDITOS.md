@@ -130,3 +130,14 @@ THE SOFTWARE.
 ```
 
 As logos dos patrocinadores e das equipes têm a lista delas em `assets/marcas/CREDITOS.md`.
+
+## Pinturas da NASCAR Cup (2011 a 2021) e da ARCA (2015 em diante)
+
+As pinturas de `carros/cup-g6-*.js` foram redesenhadas a partir de fotos de TaurusEmerald (CC BY-SA 4.0, Wikimedia Commons).
+As de `carros/arca-g6-*.js`, a partir de fotos de TaurusEmerald, Royalbroil, Zach Catanzareti, Caleb Spicer e
+CantingWall3286 (CC BY e CC BY-SA); a lista foto por foto está em [CREDITOS-ARCA.md](CREDITOS-ARCA.md).
+
+## Pinturas da IndyCar de 2018 e 2019
+
+As pinturas de `carros/indy18.js` foram redesenhadas a partir de fotos de Willsome429, Michael Barera, Steve (Austin), Talladega87 e
+Michael Portaro (CC BY-SA, Wikimedia Commons); a lista foto por foto está em [CREDITOS-INDY18.md](CREDITOS-INDY18.md).

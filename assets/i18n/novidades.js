@@ -242,7 +242,7 @@
     ["Direção progressiva","Speed-sensitive steering","Dirección progresiva","速度感応ステアリング"],
     ["Mapa fixo (norte para cima)","Fixed map (north up)","Mapa fijo (norte arriba)","固定マップ（北が上）"],
     ["Toque: faixa de volante","Touch: steering strip","Táctil: franja de volante","タッチ：ステアリングバー"],
-    ["Teclado: setas ou WASD · Shift: ultrapassagem · R: voltar à pista · C: câmera · P ou Esc: pausa. Controle: alavanca, gatilhos, Start.","Keyboard: arrows or WASD · Shift: overtake aid · R: back on track · C: camera · P or Esc: pause. Gamepad: stick, triggers, Start.","Teclado: flechas o WASD · Shift: adelantamiento · R: volver a la pista · C: cámara · P o Esc: pausa. Mando: palanca, gatillos, Start.","キーボード：矢印キーまたはWASD・Shift：追い越し支援・R：コースに戻る・C：カメラ・PまたはEsc：一時停止。コントローラー：スティック、トリガー、Start。"],
+    ["Teclado: setas ou WASD · Shift: ultrapassagem · R: voltar à pista · C: câmera · T: replay · P ou Esc: pausa. Controle: alavanca, gatilhos, Start.","Keyboard: arrows or WASD · Shift: overtake aid · R: back on track · C: camera · T: replay · P or Esc: pause. Gamepad: stick, triggers, Start.","Teclado: flechas o WASD · Shift: adelantamiento · R: volver a la pista · C: cámara · T: repetición · P o Esc: pausa. Mando: palanca, gatillos, Start.","キーボード：矢印キーまたはWASD・Shift：追い越し支援・R：コースに戻る・C：カメラ・T：リプレイ・PまたはEsc：一時停止。コントローラー：スティック、トリガー、Start。"],
     ["Sair do treino","Leave practice","Salir del entrenamiento","練習を終える"],
     ["Abandonar a corrida","Retire from the race","Abandonar la carrera","レースをリタイア"],
     ["Encerrar a classificação","End qualifying","Terminar la clasificación","予選を終える"],

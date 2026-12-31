@@ -71,6 +71,7 @@ export function mono02(o){
     det: [...cam(n3(dt + .06), n3(tc + .066), o.cam), antena(.50, .66), aba(a, o.aba), ...(o.rampa === 0 ? [] : rampa(n3(ee - .88), o.zr || .470, o.rampa)), cano(n3(ee - .60 + (o.dc || 0)), .305, o.zc || .420), ...frestas(n3(dT)), ...(o.det ? o.det(ee, s, a, tc, dt) : [])] }, o.so || {}); }
 
 const V8 = { motorT: 'v8' };
+const R26 = { ee: 3.100, s: .03, bico: 'ren', roda: RODA.oz02, da: -.90, dT: 3.25, ...V8, capo: { t: .985, e: 1.05 }, pod: { a: 1.17, z: .555, u: .42, k: 1.15 }, asaD: { zo: .185, zc: .092, h: .285, z0: .120, sobe: .026, tres: 1 }, det: (e, s, a, t, d) => [chamine(a + .46, .42, .572), boca(a + .46, .42, .572), asinha(a + .90, .63, .20, .47), chifre(d - .02, t - .10, .24, .035), asinha(a + .30, .585, .56, .72, { s: .06, l: .16 })] };
 export const FICHAS02 = {
   /* Ferrari: F2002, F2003-GA e F2004 (laterais muito cavadas, bico que cai), F2005, 248 F1, F2007 e F2008 */
   f2002: mono02({ ee: 3.050, bico: 'f02', velha: 1, pod: { z: .530, u: .60, k: 1.12 }, asaD: { zc: .074 }, det: (e, s, a) => [chamine(a + .52, .40, .555), boca(a + .52, .40, .555)] }),
@@ -97,8 +98,8 @@ export const FICHAS02 = {
   /* Renault: bico largo e rombudo; a espinha alta aparece em 2004 */
   r202: mono02({ ee: 3.100, s: .02, bico: 'ren', roda: RODA.oz02, velha: 1, capo: { t: .965, g: .245, e: .1 }, pod: { a: 1.15, z: .535, u: .66 } }),
   r24: mono02({ ee: 3.100, s: .02, bico: 'ren', roda: RODA.oz02, capo: { t: .980, e: .9 }, pod: { a: 1.15, z: .545, u: .50, k: 1.1 }, det: (e, s, a) => [chamine(a + .50, .41, .560), boca(a + .50, .41, .560)] }),
-  r25: mono02({ ee: 3.100, s: .03, bico: 'ren', roda: RODA.oz02, da: -.90, dT: 3.25, capo: { t: .985, e: 1 }, pod: { a: 1.17, z: .555, u: .44, k: 1.15 }, asaD: { zo: .185, zc: .092, h: .285, z0: .120, sobe: .018 }, det: (e, s, a) => [chamine(a + .46, .42, .572), boca(a + .46, .42, .572), asinha(a + .90, .63, .20, .47)] }),
-  r26: mono02({ ee: 3.100, s: .03, bico: 'ren', roda: RODA.oz02, da: -.90, dT: 3.25, ...V8, capo: { t: .985, e: 1.05 }, pod: { a: 1.17, z: .555, u: .42, k: 1.15 }, asaD: { zo: .185, zc: .092, h: .285, z0: .120, sobe: .026, tres: 1 }, det: (e, s, a, t, d) => [chamine(a + .46, .42, .572), boca(a + .46, .42, .572), asinha(a + .90, .63, .20, .47), chifre(d - .02, t - .10, .24, .035), asinha(a + .30, .585, .56, .72, { s: .06, l: .16 })] }),
+  r25: mono02({ ee: 3.100, s: .03, bico: 'ren', roda: RODA.oz02, da: -.90, dT: 3.25, capo: { t: .985, e: 1 }, pod: { a: 1.17, z: .555, u: .44, k: 1.15 }, asaD: { zo: .185, zc: .092, h: .285, z0: .120, sobe: .018 }, det: (e, s, a) => [chamine(a + .46, .42, .572), boca(a + .46, .42, .572), asinha(a + .90, .63, .20, .47)], aba: { m: M.C3 }, esp: { mat: M.C3 } }),
+  r26: mono02({ ...R26, aba: { m: M.C3 }, esp: { mat: M.C3 } }), r27: mono02(R26), /* em 2006 o defletor e os espelhos são azul-marinho */
   r28: mono02({ ee: 3.100, s: .03, bico: 'toy', roda: RODA.oz02, da: -.90, dT: 3.25, ...V8, capo: { t: .985, e: 1.2 }, pod: { a: 1.17, z: .555, u: .40, k: 1.15 }, asaD: { zo: .185, zc: .092, h: .285, z0: .120, sobe: .026, ponte: .395 }, det: (e, s, a, t, d) => [chamine(a + .46, .42, .572), boca(a + .46, .42, .572), asinha(a + .90, .63, .20, .47), chifre(d - .02, t - .08, .25, .05)] }),
   /* BAR e Honda */
   bar04: mono02({ ee: 3.060, bico: 'bar', roda: RODA.oz02, velha: 1, capo: { t: .980, e: .1 }, pod: { z: .555, u: .70 } }),

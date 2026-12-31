@@ -224,3 +224,162 @@ html.sem-mov .av2-cv{transition:none}
   @media (orientation:portrait){ .av-2d-limpa.av-chefe .av2-pe{right:6px} .av-tela.av-2d.av-2d-limpa.av-chefe .av-play{bottom:calc(122px + env(safe-area-inset-bottom))} }
   .av3-cam select{text-overflow:ellipsis}
 }
+
+/* ── a pista na janela inteira ──
+   A pista ocupa tudo; a torre, o tempo e o muro ficam por cima dela, e o muro abre e fecha.
+   Antes ela dividia a tela com os painéis e, no notebook, sobrava um quadrado no meio. */
+.av-murob{height:40px; padding:0 14px; border-radius:3px; background:var(--av-s3); color:var(--av-ink); font-size:14px; font-weight:700; flex:none}
+.av-murob:hover{background:var(--av-s4)} .av-murob.on{background:var(--av-gold); color:#15110a}
+.av2-bt button[data-a="cheia"]{display:grid; place-items:center; padding:0}
+.av2-bt button[data-a="cheia"] svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.av2-pil{display:none}
+.av-tela.av-2d{--vidro:rgba(13,15,18,.86)}
+.av2-p{background:var(--vidro); border-left:4px solid var(--av-red); display:grid}
+.av2-p.chama{border-left-color:var(--av-gold)}
+.av2-p-t{display:grid; grid-template-columns:26px 4px minmax(0,1fr) auto; align-items:center; gap:7px; padding:7px 10px 3px 6px; text-align:left; color:var(--av-ink)}
+.av2-p-t:hover{background:rgba(255,255,255,.05)}
+.av2-p-t b{font-size:20px; font-weight:800; line-height:1; text-align:center; font-variant-numeric:tabular-nums} .av2-p-t s{width:4px; height:20px}
+.av2-p-n{font-size:15px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.av2-p-t em{font-style:normal; font-size:12px; color:var(--av-soft); font-variant-numeric:tabular-nums; white-space:nowrap}
+.av2-p-d{display:flex; align-items:center; gap:7px; padding:2px 8px 8px 9px}
+.av2-p-d u{flex:1 1 20px; height:5px; background:var(--av-s4); overflow:hidden} .av2-p-d u i{display:block; height:100%; background:var(--av-verde)}
+.av2-p-d u i.meio{background:#ffd60a} .av2-p-d u i.ruim{background:#ff453a}
+.av2-p-d > div{display:flex; gap:1px; background:rgba(255,255,255,.07); padding:2px; border-radius:3px}
+.av2-p-d > div button{height:26px; padding:0 7px; font-size:12px; font-weight:700; color:var(--av-soft); border-radius:2px} .av2-p-d > div button:hover{color:var(--av-ink)}
+.av2-p-d > div button.on{background:var(--av-ink); color:#0b0c0e}
+.av2-p p{margin:0; padding:6px 8px 8px 10px; display:flex; align-items:center; gap:7px; font-size:13px; font-weight:700; color:var(--av-gold)}
+.av2-p p button{margin-left:auto; height:28px; padding:0 12px; border-radius:3px; background:var(--av-gold); color:#15110a; font-size:13px; font-weight:800}
+@media (max-width:820px){ .av-murob{display:none} }
+@media (min-width:821px){
+  .av-tela.av-2d{display:block; padding:0; overflow:hidden; --vidro:rgba(13,15,18,.86); --topo:58px; --torre:222px; --muro:0px; --dir:10px}
+  .av-tela.av-2d.av-muro-on:not(.av-2d-limpa){--muro:clamp(372px,27vw,440px); --dir:calc(var(--muro) + 20px)}
+  .av-tela.av-2d-so,.av-tela.av-2d-limpa{--dir:10px}
+  .av-tela.av-2d .av-mapa{position:absolute; inset:0; border-radius:0}
+  .av-tela.av-2d > :is(.av-topo,.av-torre,.av-muro,.av-info){position:absolute; z-index:4}
+  .av-tela.av-2d .av-topo{top:0; left:0; right:0; min-height:var(--topo); padding:6px 12px; background:var(--vidro); display:flex; gap:14px; border-radius:0}
+  .av-tela.av-2d .av-topo > .av-gp{order:0} .av-tela.av-2d .av-topo > .av-placar{order:1} .av-tela.av-2d .av-topo > .av-ctrl{order:2}
+  .av-tela.av-2d .av-gp{flex:0 1 auto} .av-tela.av-2d .av-gp b{font-size:20px} .av-tela.av-2d .av-gp span{font-size:13px}
+  .av-tela.av-2d .av-placar{margin:0 auto 0 4px; gap:12px} .av-tela.av-2d .av-rel{font-size:20px; min-width:62px}
+  .av-tela.av-2d .av-ctrl{flex-wrap:nowrap; gap:6px; flex:none}
+  .av-tela.av-2d .av-pular{width:40px; padding:0; display:grid; place-items:center} .av-tela.av-2d .av-pular .ico{display:block; width:18px; height:18px} .av-tela.av-2d .av-pular span{display:none}
+
+  /* a torre: uma linha fina por carro, e só o modo escolhido no alto */
+  .av-tela.av-2d .av-torre{left:10px; top:calc(var(--topo) + 10px); width:var(--torre); max-height:calc(100% - var(--topo) - 20px); background:var(--vidro)}
+  .av-tela.av-2d .av-torre-modo{display:flex; flex-wrap:wrap; padding:5px 5px 3px}
+  .av-tela.av-2d .av-torre-modo button{height:28px; flex:1 1 46%; font-size:13px}
+  .av-tela.av-2d .av-torre-modo:not(.aberta) button:not(.on){display:none}
+  .av-tela.av-2d .av-torre-modo:not(.aberta) button.on{background:none; color:var(--av-ink); text-align:left; padding:0 8px}
+  .av-tela.av-2d .av-torre-modo:not(.aberta) button.on::after{content:''; float:right; width:7px; height:7px; margin:9px 2px 0; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg) translateY(-3px)}
+  .av-tela.av-2d .av-linhas{padding:0 0 5px; scrollbar-width:none}
+  .av-tela.av-2d .av-l{height:26px; font-size:13px; gap:5px; grid-template-columns:20px 4px 36px 26px minmax(0,1fr) 20px 8px}
+  .av-tela.av-2d .av-l:nth-child(2n):not(.meu):not(.sel){background:rgba(255,255,255,.035)}
+  .av-tela.av-2d .av-l.meu{background:rgba(226,35,26,.26)}
+  .av-tela.av-2d .av-l s{height:15px} .av-tela.av-2d .av-l .av-pn{width:19px; height:19px; border-width:2.5px; font-size:9px}
+
+  /* o tempo e os últimos acontecimentos, soltos sobre a imagem */
+  .av-tela.av-2d .av-info{left:calc(var(--torre) + 20px); top:calc(var(--topo) + 10px); width:min(320px,calc(100% - var(--torre) - var(--dir) - 480px)); min-width:210px; height:auto; display:grid; grid-template-columns:minmax(0,1fr); gap:4px; pointer-events:none; overflow:visible; background:none}
+  .av-tela.av-2d .av-clima{justify-self:start; display:block; padding:6px 12px 6px 8px; background:var(--vidro)}
+  .av-tela.av-2d .av-clima > *:not(.av-ceu){display:none}
+  .av-tela.av-2d .av-ceu b{font-size:14px} .av-tela.av-2d .av-ceu span{font-size:12px}
+  .av-tela.av-2d .av-ceu .ico,.av-tela.av-2d .av-ceu svg{width:22px; height:22px}
+  .av-tela.av-2d .av-feed{display:grid; background:none; padding:0; gap:3px; overflow:visible}
+  .av-tela.av-2d .av-feed .ev{justify-self:start; max-width:100%; margin:0; padding:5px 10px; background:var(--vidro); font-size:13px; line-height:1.3; animation:av2-some 11s linear forwards}
+  .av-tela.av-2d .av-feed .ev:nth-child(n+3){display:none}
+
+  /* o muro aberto e, fechado, os cartões curtos */
+  .av-tela.av-2d.av-2d-limpa :is(.av-torre,.av-info){display:none}
+  .av-tela.av-2d .av-muro{display:none; top:calc(var(--topo) + 10px); right:10px; bottom:10px; width:var(--muro); scrollbar-width:thin}
+  .av-tela.av-2d.av-muro-on:not(.av-2d-limpa):not(.av-2d-so) .av-muro{display:flex}
+  .av-tela.av-2d .av-muro :is(.av-cartao,.av-ordemeq){background:rgba(16,18,21,.93)}
+  .av-tela.av-2d .av-cam{top:calc(var(--topo) + 10px); right:var(--dir); max-width:none; flex-wrap:nowrap; background:var(--vidro)}
+  .av2-dir{position:absolute; top:calc(var(--topo) + 56px); right:var(--dir); display:grid; justify-items:end; gap:8px; width:248px; pointer-events:none}
+  .av2-dir .av2-mini{position:static; width:150px; background:var(--vidro); border-radius:4px}
+  .av2.pronta .av2-pil{display:grid; gap:6px; width:100%; pointer-events:auto}
+  .av-muro-on .av2-pil,.av-2d-limpa .av2-pil,.av-2d-so .av2-pil{display:none !important}
+  .av-tela.av-2d .av2-pe{left:calc(var(--torre) + 20px); right:var(--dir)}
+  .av-tela.av-2d.av-2d-limpa .av2-pe{left:10px}
+  .av-tela.av-2d .av2-foco{background:var(--vidro)} .av-tela.av-2d .av2-bt{background:var(--vidro)}
+  .av-tela.av-2d :is(.av-radio,.av-fim){left:calc(50% + (var(--torre) - var(--muro)) / 2); width:min(560px,calc(100% - var(--torre) - var(--muro) - 40px)); z-index:5}
+  .av-tela.av-2d .av-luzes{z-index:6}
+  .av-tela.av-2d .av-alerta{top:calc(var(--topo) + 12px)}
+  .av3-aj{right:0}
+}
+@keyframes av2-some{0%,80%{opacity:1} 100%{opacity:0}}
+html.sem-mov .av-tela.av-2d .av-feed .ev{animation:none}
+@media (min-width:821px) and (max-width:1240px){
+  .av-tela.av-2d .av-gp > span,.av-tela.av-2d .av-vel button[data-v="32"],.av-tela.av-2d .av-vel button[data-v="64"]{display:none}
+  .av-tela.av-2d .av-topo{gap:8px} .av-tela.av-2d .av-gp b{font-size:17px}
+}
+/* celular deitado e janela baixa: tudo menor, a pista continua inteira */
+@media (min-width:821px) and (max-height:560px){
+  .av-tela.av-2d{--topo:46px; --torre:178px}
+  .av-tela.av-2d .av-l{height:22px; font-size:12px; grid-template-columns:18px 3px 32px minmax(0,1fr) 18px} .av-tela.av-2d .av-l :is(.g,.av-l > :last-child){display:none}
+  .av-tela.av-2d .av-info,.av2-dir .av2-mini,.av-tela.av-2d:not(.av-2d-so) .av2-foco,.av-tela.av-2d .av-gp,.av-tela.av-2d .av-som,.av-tela.av-2d .av-vel button[data-v="16"]{display:none} .av2-dir{top:calc(var(--topo) + 50px)}
+  .av-tela.av-2d .av-ctrl :is(button,.av-vista){--h:32px} .av-tela.av-2d .av-topo{padding:3px 8px} .av-tela.av-2d .av2-pe{flex-direction:row; justify-content:flex-end; align-items:flex-end}
+}
+
+/* ── o celular em pé: a pista é a tela inteira, entre o placar e a barra de baixo ── */
+@media (max-width:820px){
+  .av-tela.av-2d:not(.av-chefe) .av-mapa{height:58vh; height:58dvh}
+  .av-tela.av-2d.av-chefe[data-aba="corrida"][data-mini="1"]{overflow:hidden}
+  .av-tela.av-2d.av-chefe[data-aba="corrida"][data-mini="1"] .av-topo{background:rgba(13,15,18,.8)}
+  .av-tela.av-2d.av-chefe[data-aba="corrida"][data-mini="1"] .av-torre,.av-tela.av-2d.av-chefe[data-aba="corrida"][data-mini="1"] .av-muro{display:none}
+  .av-tela.av-2d.av-chefe[data-aba="corrida"][data-mini="1"] .av-mapa{position:fixed; top:0; left:0; right:0; bottom:calc(60px + env(safe-area-inset-bottom)); height:auto; max-height:none; margin:0; border-radius:0; z-index:1}
+  .av-tela.av-2d.av-chefe[data-aba="corrida"][data-mini="1"] .av-cam{top:calc(132px + env(safe-area-inset-top)); left:6px; right:auto; background:var(--vidro)}
+  .av-tela.av-2d.av-chefe[data-aba="corrida"][data-mini="1"] .av2-mini{top:calc(180px + env(safe-area-inset-top)); left:6px; width:104px; background:var(--vidro); border-radius:4px}
+  .av-tela.av-2d.av-chefe[data-aba="corrida"][data-mini="1"] .av-play{top:calc(180px + env(safe-area-inset-top)); bottom:auto; right:8px; width:48px; height:48px; z-index:21}
+  .av-tela.av-2d.av-chefe[data-aba="corrida"][data-mini="1"] .av2.pronta .av2-pil{display:grid; position:absolute; z-index:1; left:6px; right:6px; bottom:52px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); align-items:end; gap:6px}
+  .av-tela.av-2d.av-chefe[data-aba="corrida"][data-mini="1"] .av2-foco{margin-bottom:88px; align-self:flex-start; background:var(--vidro)}
+  .av-tela.av-2d.av-2d-limpa .av2-pil{display:none !important} .av-tela.av-2d.av-2d-limpa .av2-foco{margin-bottom:0 !important}
+  .av2-p-t{padding:6px 8px 2px 5px; grid-template-columns:22px 4px minmax(0,1fr) auto; gap:6px} .av2-p-t em{font-size:11px}
+  .av2-p-d{padding:2px 5px 6px 6px; gap:5px} .av2-p-d u{display:none} .av2-p-d > div{flex:1} .av2-p-d > div button{flex:1; height:34px; padding:0 3px}
+  .av2-p p{flex-wrap:wrap; padding:4px 6px 7px} .av2-p p button{height:34px; flex:1 1 60px}
+  .av-tela.av-2d .av2-bt{background:var(--vidro)}
+  .av-tela.av-2d:has(.av-luzes) .av-play{visibility:hidden}
+}
+
+/* ── rever momentos no meio da corrida ── */
+.av2-rpchip{position:absolute; right:12px; bottom:66px; z-index:2; display:flex; align-items:center; gap:11px; max-width:min(340px,60%); padding:9px 14px 9px 12px; background:var(--av-s1); border-left:4px solid var(--av-red); color:var(--av-ink); text-align:left; box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.av2-rpchip:hover{background:var(--av-s3)} .av2-rpchip[hidden],.av2-rp[hidden]{display:none}
+.av2-rpchip svg{width:24px; height:24px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.av2-rpchip span{display:grid; min-width:0} .av2-rpchip small{font-size:12px; color:var(--av-soft)} .av2-rpchip b{font-size:15px; font-weight:700; line-height:1.2}
+.av2-rpchip.entra{animation:av2-rp .3s cubic-bezier(.16,1,.3,1) both} @keyframes av2-rp{from{opacity:0; translate:24px 0} to{opacity:1; translate:0 0}}
+@media (prefers-reduced-motion:reduce){.av2-rpchip.entra{animation:none}}
+.av2-rp{position:absolute; right:12px; bottom:66px; z-index:3; width:min(360px,calc(100% - 24px)); padding:12px; background:var(--av-s1); border-radius:4px; box-shadow:0 6px 20px rgba(0,0,0,.35); color:var(--av-ink)}
+.av2-rp-cab{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; font-size:14px} .av2-rp-cab label{display:flex; align-items:center; gap:8px; color:var(--av-soft); cursor:pointer} .av2-rp-cab input{accent-color:var(--av-red); width:17px; height:17px}
+.av2-rp ul{list-style:none; margin:0; padding:0; display:grid; gap:3px; max-height:min(42vh,320px); overflow:auto}
+.av2-rp li button{width:100%; display:flex; gap:12px; align-items:center; min-height:38px; padding:5px 10px; border-radius:3px; background:var(--av-s2); color:var(--av-ink); font-size:14px; font-weight:600; text-align:left} .av2-rp li button:hover{background:var(--av-s4)}
+.av2-rp li button > span:first-child{min-width:62px; font-size:13px; font-weight:500; color:var(--av-soft); white-space:nowrap}
+.av-em-replay .av2-pe,.av-em-replay .av2-dir,.av-em-replay .av2-rpchip,.av-em-replay .av2-rp{display:none}
+/* a barra do alto e a torre ficam por cima da pista: a etiqueta desce, e a torre e o rádio dão lugar ao replay */
+.av-tela .rp-topo{margin-top:72px}
+.av-tela.av-em-replay .av-torre,.av-tela.av-em-replay .av-info{visibility:hidden}
+@media (max-width:820px){.av-tela .rp-topo{margin-top:12px}}
+
+/* ── nomes sobre os carros, parada nos boxes e rádio ── */
+.av2-nomes{position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:1} .av2-nomes[hidden],.av2-tag[hidden]{display:none}
+.av2-tres .av2-cv{touch-action:none; cursor:grab} .av2-tres .av2-cv:active{cursor:grabbing}
+.av2-tag{position:absolute; left:0; top:0; display:flex; align-items:center; gap:5px; height:21px; padding:0 7px 0 5px; margin:0; background:rgba(12,14,17,.82); color:#f3f4f5; font-size:12px; font-weight:800; line-height:1; border-radius:2px; pointer-events:auto; cursor:pointer; will-change:transform; font-variant-numeric:tabular-nums}
+/* o nome anda colado no carro: a transição que todo botão tem o deixava correndo atrás dele */
+#av2Nomes .av2-tag{transition:none}
+.av2-tag::after{content:''; position:absolute; left:50%; top:100%; width:1px; height:9px; background:rgba(255,255,255,.55)}
+.av2-tag b{font-weight:700; color:#b9bec5} .av2-tag s{width:3px; height:12px}
+.av2-tag.meu{background:#b3160f} .av2-tag.meu b{color:#fff} .av2-tag.eu{background:#f3f4f5; color:#0c0e11} .av2-tag.eu b{color:#4a5058} .av2-tag.meu.eu{background:#e2231a; color:#fff} .av2-tag.meu.eu b{color:#fff}
+.av-em-replay :is(.av2-nomes,.av2-radio,.av2-parada){display:none}
+.av2-radio{position:absolute; z-index:3; left:12px; bottom:66px; width:min(330px,calc(100% - 24px)); padding:9px 14px 11px 12px; background:var(--av-s1); border-left:4px solid var(--eq,var(--av-red)); color:var(--av-ink); box-shadow:0 6px 20px rgba(0,0,0,.35); pointer-events:none}
+.av2-radio[hidden],.av2-parada[hidden]{display:none}
+.av2-ra-cab{display:flex; align-items:center; gap:7px; font-size:12px} .av2-ra-cab small{font-size:12px; color:var(--av-soft)} .av2-ra-cab b{font-weight:800}
+.av2-ra-cab i{display:flex; align-items:center; gap:2px; height:14px} .av2-ra-cab u{width:2px; height:100%; background:var(--av-gold); transform-origin:center; animation:av2-onda .62s ease-in-out infinite alternate}
+.av2-ra-cab u:nth-child(2){animation-delay:-.18s} .av2-ra-cab u:nth-child(3){animation-delay:-.41s} .av2-ra-cab u:nth-child(4){animation-delay:-.27s} .av2-ra-cab u:nth-child(5){animation-delay:-.52s}
+@keyframes av2-onda{from{transform:scaleY(.2)} to{transform:scaleY(1)}}
+.av2-radio p{margin:4px 0 0; font-size:16px; font-weight:700; line-height:1.3}
+.av2-radio.entra{animation:av2-ra .28s cubic-bezier(.16,1,.3,1) both} @keyframes av2-ra{from{opacity:0; translate:-20px 0} to{opacity:1; translate:0 0}}
+.av2-parada{position:absolute; z-index:3; left:50%; top:16px; transform:translateX(-50%); display:grid; grid-template-columns:auto auto auto; align-items:center; column-gap:16px; padding:9px 16px 10px; background:var(--av-s1); border-top:3px solid var(--av-red); color:var(--av-ink); box-shadow:0 6px 20px rgba(0,0,0,.35); pointer-events:none}
+.av2-parada small{grid-column:1; font-size:12px; color:var(--av-soft)} .av2-parada b{grid-column:1; font-size:18px; font-weight:800; line-height:1.1}
+.av2-par-pn{grid-column:2; grid-row:1 / 3; display:flex; align-items:center; gap:6px} .av2-par-pn i{font-style:normal} .av2-par-pn em{font-style:normal; color:var(--av-soft)}
+.av2-parada strong{grid-column:3; grid-row:1 / 3; min-width:92px; text-align:right; font-size:30px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums} .av2-parada.feita strong{color:var(--av-gold)}
+@media (min-width:821px){ .av-tela.av-2d .av2-radio{left:calc(var(--torre) + 20px); bottom:82px} .av-tela.av-2d .av2-parada{top:calc(var(--topo) + 12px)} .av-tela.av-2d.av-2d-limpa .av2-radio{left:10px} }
+@media (max-width:820px){ .av2-radio{bottom:112px} .av2-radio p{font-size:15px} .av2-parada{top:8px; padding:6px 11px; column-gap:10px} .av2-parada strong{font-size:22px; min-width:66px} .av2-parada b{font-size:16px}
+  .av-tela.av-2d.av-chefe .av2-parada{top:calc(238px + env(safe-area-inset-top)); left:auto; right:6px; transform:none; max-width:calc(100% - 128px)} .av-tela.av-2d.av-chefe .av2-radio{left:6px; right:6px; width:auto; bottom:auto; top:calc(298px + env(safe-area-inset-top))}
+  .av2-tag{height:18px; font-size:11px; padding:0 5px 0 4px} }
+@media (prefers-reduced-motion:reduce){ .av2-ra-cab u,.av2-radio.entra{animation:none} }

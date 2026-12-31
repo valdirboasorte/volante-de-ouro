@@ -51,7 +51,10 @@ const REA = JSON.parse(/REAIS = (\{.*\});/.exec(ler('ferramentas', 'corrida3d', 
 ok(REA.v === createHash('sha256').update(reais).digest('hex').slice(0, 10) && motor.includes(REA.v) && reais.length < 900 * 1024 && REA.anos.f1, 'os carros reais (F1 de ' + REA.anos.f1.join(' a ') + ') estão na versão que o motor pede');
 let peso = 0; const pesar = d => fs.readdirSync(d, { withFileTypes: true }).forEach(f => f.isDirectory() ? pesar(path.join(d, f.name)) : (peso += fs.statSync(path.join(d, f.name)).size)); pesar(P3);
 /* cada lugar só é baixado por quem corre nele: o que pesa numa corrida é o motor e um .bin */
-ok(peso < 34 * 1048576, 'a pasta toda pesa ' + (peso / 1048576).toFixed(1) + ' MB e só é baixada por quem abre o 3D');
+/* os carros são baixados um a um, conforme quem está no grid: contam à parte, com teto por arquivo (corpo até 450 KB, pinturas de uma série até 1,1 MB) */
+const PC = path.join(P3, 'carros'), pesados = fs.readdirSync(PC).filter(f => fs.statSync(path.join(PC, f)).size > (/\.bin$/.test(f) ? 450 : 1126) * 1024), dosCarros = fs.readdirSync(PC).reduce((s, f) => s + fs.statSync(path.join(PC, f)).size, 0);
+ok(peso - dosCarros < 30 * 1048576, 'a pasta sem os carros pesa ' + ((peso - dosCarros) / 1048576).toFixed(1) + ' MB e só é baixada por quem abre o 3D');
+ok(!pesados.length && dosCarros < 30 * 1048576, 'os carros reais pesam ' + (dosCarros / 1048576).toFixed(1) + ' MB em ' + fs.readdirSync(PC).length + ' arquivos, cada um baixado só quando está no grid' + (pesados.length ? ': pesados demais ' + pesados.join(', ') : ''));
 
 console.log('\nAs pistas');
 /* montar o relevo leva cerca de um segundo por pista: uma amostra de cada tipo (rua, oval, kart, autódromo) */
@@ -100,7 +103,7 @@ ok(linhas.length > 40 && linhas.every(l => l.length === 4 && l.every(t => t && t
 const telas = V.cams.concat(V.quali).map(c => c[1]).concat([...ponte.slice(ponte.indexOf('const PASSOS'), ponte.indexOf('function tracado')).matchAll(/: '([^']+)'/g)].map(m => m[1]));
 /* tempo e termos da direção de prova: iguais em inglês e em espanhol, e nunca em japonês */
 const IGUAL = /^\+\{0\} s \((?:drive-through|stop-and-go) convertido\)$|^(?:Drive-through|Stop-and-go)(?:: \{0\} s| de \{0\} s)?$|^\+\d+ s$/;
-const falta = []; for(const t of telas.concat(linhas.map(l => l[0]))) for(const l of ['en', 'es', 'ja']) if(G.ctx.VDO_I18N.audit(t, l).text === t && !(l !== 'ja' && IGUAL.test(t)) && !/^(Ultra|3D|2D)$/.test(t) && !(l === 'es' && /^(Helicóptero|Automática|Alta)$/.test(t))) falta.push(l + ': ' + t); /* três palavras são iguais em espanhol */
+const falta = []; for(const t of telas.concat(linhas.map(l => l[0]))) for(const l of ['en', 'es', 'ja']) if(G.ctx.VDO_I18N.audit(t, l).text === t && !(l !== 'ja' && IGUAL.test(t)) && !/^(Ultra|3D|2D)$/.test(t) && !(l === 'es' && /^(Helicóptero|Automática|Alta|Momento anterior|Volante configurado|Configurar volante|Acelerador|Suave)$/.test(t)) && !(l === 'en' && /^Replays?$/.test(t)) && !(l !== 'ja' && /^(Simcade|Manual)$/.test(t))) falta.push(l + ': ' + t); /* palavras iguais na outra língua */
 ok(!falta.length, 'nenhum texto do 3D fica em português nas outras línguas', falta);
 
 console.log(falhas ? `\n${falhas} de ${n} falharam` : `\n${n} verificações, tudo certo`);
