@@ -8,7 +8,7 @@
   const C2D = raiz.C2D;
   const { lim } = C2D;
   const CHAVE = 'vdo_controle';
-  const PADRAO = { volante: null, giro: 900, curva: 1.4, zona: .12 };
+  const PADRAO = { volante: null, giro: 900, curva: 1.4, zona: .12, firme: 1 };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let conf = null;
 
@@ -129,7 +129,8 @@
           + '<div class="c2d-ctrl-barras"><span>Volante</span><i class="c2d-ctrl-v"><b></b></i><span>Acelerador</span><i class="c2d-ctrl-a"><b></b></i><span>Freio</span><i class="c2d-ctrl-f"><b></b></i></div>'
           + '<div class="c2d-opcoes"><label class="c2d-op-sel">Giro total do seu volante ' + sel('giro', GIROS.map(g => [g, g + '°']), C.giro) + '</label>'
           + '<label class="c2d-op-sel">Resposta da alavanca do controle ' + sel('curva', [[1.8, 'Suave'], [1.4, 'Normal'], [1, 'Direta']], C.curva) + '</label>'
-          + '<label class="c2d-op-sel">Folga no centro da alavanca ' + sel('zona', [[.05, 'Pequena'], [.12, 'Normal'], [.2, 'Grande']], C.zona) + '</label></div>'
+          + '<label class="c2d-op-sel">Folga no centro da alavanca ' + sel('zona', [[.05, 'Pequena'], [.12, 'Normal'], [.2, 'Grande']], C.zona) + '</label>'
+          + '<label class="c2d-op-sel">Direção do controle nas retas (3D) ' + sel('firme', [[0, 'Solta'], [1, 'Firme'], [2, 'Muito firme']], C.firme) + '</label></div>'
           + '<button class="c2d-btn c2d-btn-ouro" type="button" data-x="config">' + (temV ? 'Configurar o volante de novo' : 'Configurar volante e pedais') + '</button>'
           + (temV ? '<button class="c2d-btn" type="button" data-x="apagar">Esquecer este volante</button>' : '')
           + '<p class="c2d-ajuda">O volante controla a direção, os pedais e as marchas. O navegador não deixa o jogo fazer força no volante.</p>'

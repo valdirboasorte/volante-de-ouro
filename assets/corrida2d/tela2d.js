@@ -464,8 +464,9 @@
         S.vermUI = !T.opc.rede;
         if(S.verm && S.verm.fase === 'parada'){ C2D.Tela.inicioVermelha(T); return; }
         const n = T.rel.quadro(agora, T.escala);
+        const nivelF = T.tres ? C2D.Controle.conf().firme : 0;
         for(let k = 0; k < n; k++){
-          const inp = C2D.Entrada.ler(T.E, C2D.DT, S.eu.v, S.eu.sp);
+          const inp = C2D.Entrada.ler(T.E, C2D.DT, S.eu.v, S.eu.sp, C2D.Assist.firmeza(S, S.eu, nivelF, T.E.steer));
           C2D.Sessao.passo(S, inp, C2D.DT);
           for(const c of S.carros) if(c.v > 1 && !c.fantasma || c.batida > 3) C2D.Tela.marcar(T, c);
           C2D.Entrada.sente(T.E, S.eu);

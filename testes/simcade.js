@@ -85,5 +85,29 @@ ok(r5.parado.every(x => Math.abs(x) < 1e-9), 'pedal que nunca se mexeu está sol
 ok(Math.abs(r5.b[0] - .5) < .02 && r5.b[1] === 1 && Math.abs(r5.b[2] - .1 * 900 / 380) < .01 && r5.b[3] && !r5.b[4], 'lido na pista: ' + JSON.stringify(r5.b));
 ok(r5.solto === null, 'volante desligado: volta para o teclado');
 
+/* 6. a direção firme na reta (Assist.firmeza), com a alavanca de um controle comum: um toque em alta velocidade não
+   vira nem roda o carro, ainda dá para trocar de faixa, e na curva e no miolo lento o volante volta inteiro */
+const r6 = J.run(`(() => { const pad = { id: 'pad', connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ value: 0, pressed: false })) }; navigator.getGamepads = () => [pad]; const L = C2D.lim, r = { padrao: C2D.Controle.conf().firme, toque: [] };
+  const toque = (P, o, x, s, nv) => { const v = C2D.Carro.criar(P, o).sp.vmax * .9, c = NOVO(P, o, v), E = C2D.Entrada.criar({}), S = { P, amb: {} }, h = c.psi = P.hd[0]; let ang = 0, lado = 0; pad.buttons[7].value = .6;
+    for(let k = 0; k < 300; k++){ pad.axes[0] = k > 24 && k <= 24 + s * 120 ? -x : 0; C2D.Carro.passo(c, P, C2D.Entrada.ler(E, C2D.DT, c.v, c.sp, C2D.Assist.firmeza(S, c, nv, E.steer)), C2D.DT, {}); ang = Math.max(ang, Math.abs(c.psi - h) * 57.3); lado = Math.max(lado, c.y * Math.cos(h) - c.x * Math.sin(h)); } return [+ang.toFixed(1), +lado.toFixed(1)]; };
+  for(const [sk, ano] of [['f1', 2024], ['f1', 1990], ['f1', 1965], ['stock', 2016], ['nascar', 2016], ['wec', 2016]]) CAMPO(() => { const P = C2D.Pista.criar('br_int', ano, { sk, nivel: 0 }), o = { sk, ano }; r.toque.push([sk + ano, toque(P, o, .7, .25, 0), toque(P, o, .7, .25, 1), toque(P, o, .7, .25, 2), toque(P, o, 1, .8, 1)]); });
+  const P = C2D.Pista.criar('br_int', 2024, { sk: 'f1', nivel: 0 }), c = C2D.Carro.criar(P, { sk: 'f1', ano: 2024 }), S = { P, amb: {} }, em = (i, v, q) => { Object.assign(c, { i, v, vx: v, ar: 0, psi: P.hd[i], box: null }, q || {}); return C2D.Assist.firmeza(S, c, 1, q && q.mao || 0); };
+  let reta = 0, curva = 0; for(let i = 0; i < P.n; i++) if(Math.abs(P.linha.k[i]) > Math.abs(P.linha.k[curva])) curva = i;
+  r.reta = em(0, 80); r.lento = em(0, 20); r.curva = em(curva, P.seco.v[curva]); r.antes = em((curva - Math.round(40 / P.ds) + P.n) % P.n, 60); r.box = em(0, 80, { box: { fase: 'x' } });
+  r.corrige = em(0, 80, { ar: c.sp.apR, mao: .5 }); r.piora = em(0, 80, { ar: c.sp.apR, mao: -.5 }); r.desligada = C2D.Assist.firmeza(S, c, 0, 0);
+  /* a mão do piloto automático passando pela alavanca: a volta sai no mesmo tempo, sem sair da pista */
+  const volta = (trk, ano, nv) => { const P = C2D.Pista.criar(trk, ano, { sk: 'f1', nivel: 0 }), c = C2D.Carro.criar(P, { sk: 'f1', ano }), S = { P, amb: {} }, E = C2D.Entrada.criar({}), ia = C2D.IA.criar({ ritmo: 1 }); c.sim = true; C2D.Carro.posicionar(c, P, -6, 0); let t = 0, fora = 0, mao = 1;
+    while(c.sTot < P.L && t < 300){ const k = C2D.IA.comandar(ia, c, P, {}); mao += ((E.firme || 1) - mao) * C2D.DT / .4; const q = L(k.steer / mao, -1, 1); pad.axes[0] = q ? -Math.sign(q) * (.12 + .88 * Math.pow(Math.abs(q), 1 / 1.4)) : 0;
+      const i = C2D.Entrada.ler(E, C2D.DT, c.v, c.sp, C2D.Assist.firmeza(S, c, nv, E.steer)); C2D.Carro.passo(c, P, { steer: i.steer, acel: k.acel, freio: k.freio }, C2D.DT, {}); t += C2D.DT; if(Math.abs(c.d) - c.sp.larg / 2 > P.meia) fora++; } return [+t.toFixed(2), fora]; };
+  r.voltas = [['br_int', 2024], ['mc', 2024], ['it_imo', 1965]].map(([t, a]) => [t, volta(t, a, 0), volta(t, a, 1)]); navigator.getGamepads = () => []; return r; })()`);
+ok(r6.padrao === 1, 'a direção firme vem ligada, veio ' + r6.padrao);
+for(const [q, solta, firme, muito, fim] of r6.toque){
+  ok(firme[0] < 5 && firme[0] < solta[0] / 3 && muito[0] < firme[0], `${q}: um toque na alavanca vira pouco o carro na reta: ` + JSON.stringify([solta, firme, muito]));
+  ok(fim[0] < 30 && fim[1] > 4, `${q}: a alavanca no fim troca de faixa sem rodar: ` + JSON.stringify(fim));
+}
+ok(r6.reta < .3 && r6.lento === 1 && r6.curva > .95 && r6.antes > .95 && r6.box === 1 && r6.desligada === 1, 'firme só na reta, em alta velocidade: ' + JSON.stringify(r6));
+ok(r6.corrige > .95 && r6.piora < .3, 'de traseira solta, o volante inteiro é só para corrigir: ' + JSON.stringify([r6.corrige, r6.piora]));
+for(const [t, a, b] of r6.voltas) ok(b[1] <= a[1] && Math.abs(b[0] / a[0] - 1) < .005, `${t}: a volta com a direção firme ${b} contra ${a}`);
+
 console.log(falhas ? falhas + ' falha(s) de ' + n : `física simcade e volante: ${n} verificações, tudo certo`);
 process.exitCode = falhas ? 1 : 0;

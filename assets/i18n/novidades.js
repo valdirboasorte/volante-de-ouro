@@ -2687,7 +2687,28 @@
     ["Todos no grid: as luzes acendem em instantes", "Everyone on the grid: the lights come on in a moment", "Todos en la parrilla: las luces se encienden enseguida", "全員グリッドに着いた：まもなくシグナル点灯"],
     ["Você pediu para pular até o fim: falta o voto dos outros", "You asked to skip to the finish: waiting for the others to vote", "Pediste saltar hasta el final: falta el voto de los demás", "最後までスキップを提案した：ほかのプレイヤーの投票待ち"],
     ["A corrida 2D não carregou nesta página: recarregue.", "The 2D race did not load on this page: reload it.", "La carrera 2D no cargó en esta página: recárgala.", "このページで2Dレースを読み込めなかった：再読み込みしてください。"],
-    ["Não deu para abrir a corrida 2D nesta tela. A equipe leva o seu carro até o fim.", "The 2D race could not open on this screen. The team will drive your car to the finish.", "No se pudo abrir la carrera 2D en esta pantalla. El equipo llevará tu coche hasta el final.", "この画面では2Dレースを開けなかった。チームがゴールまでマシンを走らせる。"]
+    ["Não deu para abrir a corrida 2D nesta tela. A equipe leva o seu carro até o fim.", "The 2D race could not open on this screen. The team will drive your car to the finish.", "No se pudo abrir la carrera 2D en esta pantalla. El equipo llevará tu coche hasta el final.", "この画面では2Dレースを開けなかった。チームがゴールまでマシンを走らせる。"],
+    /* a janela da versão 2.0 (assets/novidades-2.js) */
+    ["Versão 2.0", "Version 2.0", "Versión 2.0", "バージョン2.0"],
+    ["Chegou a nova versão do Volante de Ouro.", "The new version of Volante de Ouro is here.", "Llegó la nueva versión de Volante de Ouro.", "Volante de Ouroの新バージョンが登場。"],
+    ["Modo 3D", "3D mode", "Modo 3D", "3Dモード"],
+    ["Corrida em 3D", "Racing in 3D", "Carreras en 3D", "3Dレース"],
+    ["Carro de Fórmula 1 no grid de Mônaco, na corrida em 3D do jogo", "Formula 1 car on the Monaco grid in the game's 3D race", "Coche de Fórmula 1 en la parrilla de Mónaco, en la carrera en 3D del juego", "ゲームの3Dレースで、モナコのグリッドに並ぶF1マシン"],
+    ["Agora você corre em 3D, em circuitos reais, com os carros da Fórmula 1 de 1950 a 2026 e de categorias como NASCAR, IndyCar, WEC e Stock Car. Dá para jogar no teclado, no controle ou no volante.", "You now race in 3D, on real circuits, with Formula 1 cars from 1950 to 2026 and cars from series such as NASCAR, IndyCar, WEC and Stock Car. Play with a keyboard, a gamepad or a steering wheel.", "Ahora corres en 3D, en circuitos reales, con los coches de la Fórmula 1 de 1950 a 2026 y de categorías como NASCAR, IndyCar, WEC y Stock Car. Puedes jugar con teclado, mando o volante.", "実在のサーキットを3Dで走れるようになりました。1950年から2026年までのF1マシンに加え、NASCAR、IndyCar、WEC、Stock Carなどのマシンも登場。キーボード、コントローラー、ハンドルで遊べます。"],
+    ["Proprietário", "Owner", "Propietario", "オーナー"],
+    ["Modo Proprietário", "Owner mode", "Modo Propietario", "オーナーモード"],
+    ["Tela do Modo Proprietário com o caixa do grupo, o valor da marca e a próxima corrida", "Owner mode screen with the group's cash, the brand value and the next race", "Pantalla del Modo Propietario con la caja del grupo, el valor de la marca y la próxima carrera", "グループの資金、ブランド価値、次のレースが並ぶオーナーモードの画面"],
+    ["Seja o dono da equipe. Funde uma organização ou compre uma, contrate chefes, negocie com marcas reais e abra divisões em várias categorias.", "Own the team. Found an organization or buy one, hire team principals, negotiate with real brands and open divisions in several series.", "Sé el dueño del equipo. Funda una organización o compra una, contrata jefes, negocia con marcas reales y abre divisiones en varias categorías.", "チームのオーナーになろう。組織を設立または買収し、チーム代表を雇い、実在のブランドと交渉して、さまざまなカテゴリーに部門を広げられます。"],
+    ["Chefe", "Principal", "Jefe", "代表"],
+    ["Chefe de equipe refeito", "Team principal, rebuilt", "Jefe de equipo, renovado", "生まれ変わったチーム代表モード"],
+    ["Corrida em 3D vista pelo chefe de equipe, com a classificação e as ordens para os dois pilotos", "3D race as the team principal sees it, with the standings and the orders for both drivers", "Carrera en 3D vista por el jefe de equipo, con la clasificación y las órdenes para los dos pilotos", "チーム代表が見る3Dレース画面。順位表と2人のドライバーへの指示が並ぶ"],
+    ["As telas foram redesenhadas, e agora você comanda a corrida em 3D: dá ordens do muro, recebe o rádio dos pilotos e acompanha as paradas nos boxes.", "The screens were redesigned, and you now run the race in 3D: give orders from the pit wall, get radio messages from your drivers and watch the pit stops.", "Las pantallas se rediseñaron y ahora diriges la carrera en 3D: das órdenes desde el muro, recibes los mensajes de radio de los pilotos y sigues las paradas en boxes.", "画面を一新し、レースを3Dで指揮できるようになりました。ピットウォールから指示を出し、ドライバーからの無線を受け取り、ピットストップを見守りましょう。"],
+    ["Obrigado", "Thank you", "Gracias", "ありがとう"],
+    ["Obrigado, comunidade", "Thank you, community", "Gracias, comunidad", "コミュニティのみなさん、ありがとう"],
+    ["Obrigado a todo mundo que jogou, divulgou e apoiou o projeto. Nada disso existiria sem vocês.", "Thank you to everyone who played, shared and supported the project. None of this would exist without you.", "Gracias a todos los que jugaron, compartieron y apoyaron el proyecto. Nada de esto existiría sin ustedes.", "遊んでくれた人、広めてくれた人、支えてくれた人、すべてのみなさんに感謝します。みなさんがいなければ、このゲームはありませんでした。"],
+    ["O Volante de Ouro é 100% gratuito.", "Volante de Ouro is 100% free.", "Volante de Ouro es 100% gratuito.", "Volante de Ouroは完全無料です。"],
+    ["Se você quiser ajudar o projeto a continuar, pode fazer uma doação.", "If you want to help the project keep going, you can make a donation.", "Si quieres ayudar a que el proyecto continúe, puedes hacer una donación.", "プロジェクトの継続を応援したい方は、寄付ができます。"],
+    ["Ver o QR Code", "See the QR code", "Ver el código QR", "QRコードを見る"],
   ];
   for(const [lang,column] of [['en',1],['es',2],['ja',3]]){
     const locale=window.VDO_LOCALES[lang];

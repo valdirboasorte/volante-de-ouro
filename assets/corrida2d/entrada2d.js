@@ -107,8 +107,9 @@
     /* o que o volante faz ao apertar: os mesmos nomes de ação do teclado */
     VOLANTE: { sobe: 'marchaMais', desce: 'marchaMenos', boost: 'boost', camera: 'camera', box: 'box', pausa: 'pausa' },
 
-    /* o comando deste passo (sp: o carro, para o giro do volante) */
-    ler(E, dt, v, sp){
+    /* o comando deste passo (sp: o carro, para o giro do volante; firme: quanto do volante a alavanca do
+       controle alcança agora, de Assist.firmeza; sem ele, tudo) */
+    ler(E, dt, v, sp, firme){
       const vol = C2D.Controle ? C2D.Controle.volante(E, sp) : null;
       if(vol) return C2D.Entrada.doVolante(E, vol, dt);
       const pad = C2D.Entrada.padLigado();
@@ -120,7 +121,10 @@
       let analogico = false;
       if(pad){
         const { steer: ps, acel: rt, freio: lt } = C2D.Entrada.doPad(E, pad);
-        if(ps){ alvoS = ps; analogico = true; E.usouPad = true; }
+        /* solta depressa quando a curva chega; na saída dela endurece com a alavanca perto do centro, e só aos
+           poucos com a mão ainda virada, para o carro não abrir a curva sozinho */
+        const f = firme == null ? 1 : firme; E.firme = E.firme == null ? f : rampa(E.firme, f, f > E.firme ? 4 : Math.abs(ps) < .1 ? 2 : .5, dt);
+        if(ps){ alvoS = ps * E.firme; analogico = true; E.usouPad = true; }
         if(rt > .04){ alvoA = Math.max(alvoA, rt); E.usouPad = true; }
         if(lt > .04){ alvoF = Math.max(alvoF, lt); E.usouPad = true; }
         const bt = i => pad.buttons[i] && pad.buttons[i].pressed;

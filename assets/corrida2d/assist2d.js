@@ -6,6 +6,8 @@
        leve: quem freia é o jogador; se ele passar do ponto, a ajuda põe um terço do pedal;
        médio: a ajuda freia tudo o que falta, mas só no último momento, perto do limite do carro;
        alto: ela freia sozinha, com folga, e dá para fazer a volta só acelerando e virando.
+   - direção firme na reta (só no controle e na visão 3D; a opção fica em Volante e controle): em alta
+     velocidade a alavanca pede menos volante, e volta a pedir tudo quando a curva vem chegando.
    - linha de trajetória: as cores da linha à frente dizem acelerar, aliviar ou frear
      (a render2d desenha; a conta é esta aqui). */
 (function(raiz){
@@ -17,6 +19,9 @@
      ele entra; teto: o máximo de pedal que ele põe */
   const NIVEL = [null, { folga: 1.1, gatilho: 1.12, teto: .35 }, { folga: 1.03, gatilho: .98, teto: 1 }, { folga: 1, gatilho: .9, teto: 1 }];
   const NOMES = ['desligado', 'leve', 'medio', 'alto'];
+  /* direção firme: com a alavanca no fim, na reta, que parte da aderência lateral o carro usa (solta, firme, muito firme) */
+  const FIRME = [0, .42, .26];
+  const suave = x => { x = lim(x, 0, 1); return x * x * (3 - 2 * x); };
 
   C2D.Assist = {
     NOMES,
@@ -77,6 +82,31 @@
       c.assistindo = f > (cmd.freio || 0) + .05;
       if(!c.assistindo) return cmd;
       return Object.assign({}, cmd, { freio: Math.max(cmd.freio || 0, f), acel: f > .15 ? 0 : (cmd.acel || 0) * (1 - f) });
+    },
+
+    /* ── direção firme na reta ──
+       Quanto do volante a alavanca do controle alcança agora (1 = tudo). A 300 km/h um quarto de segundo de
+       alavanca virava o carro mais de 20 graus, e os carros sem asa rodavam. Aqui, na reta, o fim da alavanca
+       pede só uma parte da aderência lateral (o bastante para trocar de faixa), seja qual for a época do carro.
+       O volante inteiro volta em baixa velocidade, com curva por perto e para quem corrige uma derrapagem ou um
+       carro atravessado. mao: para onde a alavanca está (+ esquerda); virando para o lado que piora, não volta */
+    firmeza(S, c, nivel, mao){
+      const u = FIRME[nivel] || 0, sp = c.sp, v = c.v, P = S.P;
+      if(!u || c.box || c.re || !(v > sp.vmax * .3)) return 1;
+      const w = S.amb.w || 0, chuva = (1 - .2 * w * (2 - sp.chuva)) * (c.aderPneu || 1);
+      const lat = G * (sp.mu * chuva + sp.banco + sp.aero * v * v), n = P.n;
+      /* a curva que vem no próximo segundo (e a que acabou de passar), em parte da aderência */
+      let k = 0;
+      for(let q = -Math.ceil(v * .25 / P.ds), fim = Math.ceil((v + 10) / P.ds); q <= fim; q++){ const i = ((c.i + q) % n + n) % n; k = Math.max(k, Math.abs(P.k[i]), Math.abs(P.linha.k[i])); }
+      const torto = C2D.ang(c.psi - P.hd[c.i]), solta = Math.max(
+        1 - suave((v / sp.vmax - .3) / .25),
+        suave((v * v * k / lat - .12) / .33),
+        mao * c.ar > 0 ? suave((Math.abs(c.ar) / sp.apR - .55) / .35) : 0,
+        mao * torto < 0 ? suave((Math.abs(torto) - .45) / .35) : 0);
+      /* o giro da curva mais o que os pneus da frente escorregam a mais que os de trás; perto da máxima o carro antigo
+         fica arisco, e essa segunda parte não pode mandar na conta */
+      const raio = Math.atan(sp.L * lat * u / (v * v)), giro = raio + Math.min((sp.ap - sp.apR) * u, raio * 2), todo = C2D.Carro.dmax(c, v, chuva);
+      return C2D.mix(Math.min(1, giro / todo), 1, solta);
     },
 
     /* a cor de cada trecho da linha à frente: 0 acelerar, 1 aliviar, 2 frear */
